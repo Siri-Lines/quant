@@ -17,6 +17,12 @@
     "测试套件实测：1122 tests / 7 failures / 0 errors / 3 skipped。7 个失败中 6 个由「协议 1.0.14 孤儿」（P17 后 PATCH 未登记，与本轮无关）引起；1 个由本轮新增 PIT 脚本未登记为已接线写盘脚本引起。详见停机报告 §3.6–§3.8。"
   ],
   "changed": {
+    "scripts/quantlab/frozen_preflight.py": {
+      "sha256_before": "05e2e45dadb18be8eaa977c17a0465467a9e4c5b37a5603944ad3295f9fb77d1",
+      "sha256_after": "41261a101d25ae3dad88dd852657a7f45650f2fec3e2136ca37f01c25e4b4c0e",
+      "changed": true,
+      "reason": "Step 2（2026-10-02）：写入前防护内核改造 —— ① _PHASE_MANIFEST_FILES 补齐 P14–P18（此前停在 P13，导致 P14–P18 的 write_before_protection 登记从未被读入）；② current_round_manifest() 由硬编码 P15 改为自动发现最新期（此前 P16–P18 授权登记永不生效）；③ not_modified_evidence/regenerated_evidence 只收「文件形态」条目（目录条目曾误冻结 data/raw/binance/futures ⇒ download_data.py fail-closed）。以上均为守卫自身缺陷修复，不改任何研究配置与台账内容。"
+    },
     "knowledge/phase2-canonical-protocol.md": {
       "sha256_before": "f7487234752e5b309404a6789fe6ffd5eaf7bded374905607e941632861a0bf1",
       "sha256_after": "97208631b6cd0cbdd794fa773f773b2523a3119f9ac23cec446c227f953fcb7a",
