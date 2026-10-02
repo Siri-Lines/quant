@@ -45,9 +45,10 @@ git **逐字节原样存取**。这保证
 | `core.autocrlf` | `false` |
 | `core.eol` | `lf` |
 | 跟踪文件数 | **307** |
-| 提交 | `d7c6068` `p18-closed: Phase 2 P1-P18 快照` |
+| 提交 | `d7c6068` `p18-closed: Phase 2 P1-P18 快照`（标签 `p18-closed` 指向此提交） |
 | 标签 | `p18-closed`（annotated） |
 | 跟踪总量 | 11.76 MB（最大文件 1.29 MB，均为证据/台账） |
+| 后续准备提交 | `6a3fd0d` `P18 pre-Step2: …`（本轮三项任务，位于标签之上） |
 
 **`freqtrade/` 已排除**：它是一次**外部 git clone**（内含自己的 `.git`，体积 582M+）。
 若纳入，git 会把它当成**嵌套仓库/残缺 submodule**（clone 后拿不到内容）。已整目录排除。
@@ -55,7 +56,7 @@ git **逐字节原样存取**。这保证
 **验证（三重）**：
 
 1. **字节级 clone 比对**：`git clone --no-local` 到临时目录，逐文件 sha256 比对
-   → **307 个文件比对，0 处字节不一致**。
+   → **308 个文件比对，0 处字节不一致**。
 2. **扫描类测试不受 `.git` 影响**：
    - `test_no_repo_pollution`（只读哨兵，监控 `experiments/`/`configs/`/`data/` + 指定文件）→ ✅
    - `test_A_no_nan_literal_in_production_scripts`（仅扫 `scripts/`）→ ✅

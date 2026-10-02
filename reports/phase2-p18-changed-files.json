@@ -172,7 +172,7 @@
       "baseline_note": "首次纳入守卫：P18；本轮**停机报告**（新旧 universe 差异、K 线连续性、dsr_n 三项、选参对比、零副作用证明）"
     },
     "reports/phase2-p18-pre-step2-preparation.md": {
-      "sha256": "d547f24c86e613e8949583ecace54df7ecfd124218124a094c79f18b2d96d1e7",
+      "sha256": "104db74e1e51d39301d706dde5ead4a28550839b6b1d56d71211ee4009697bf9",
       "covered_by_hash_guard": false,
       "baseline_note": "首次纳入守卫：P18（Step 2 开工前准备）。版本快照（git+字节稳定 .gitattributes）、amend_evidence_status 接口与手填时间戳如实披露、MEMORY.md B 节下沉（7498→7309 B）。"
     },
