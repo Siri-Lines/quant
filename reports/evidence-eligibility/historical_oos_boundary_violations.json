@@ -1,0 +1,348 @@
+{
+  "schema_version": "EVIDENCE-ELIGIBILITY-1.0.0",
+  "generated_at_utc": "2026-09-23T00:38:32.819149+00:00",
+  "phase": "PHASE_1.5_RULING_Q2_HISTORICAL_OOS_BOUNDARY",
+  "purpose": "对 OOS 相位门建立之前生成的历史 WFO 产物，**隔离其证据资格**：历史结果保留，但越入被锁 OOS 段的窗口不得作为当前 OOS evidence 聚合入任何结论。",
+  "policy": {
+    "decision": "RETAIN_HISTORY_ISOLATE_ELIGIBILITY",
+    "retain_original_files": true,
+    "modify_original_values": false,
+    "files_bytes_changed_by_this_ruling": 0,
+    "expression_mechanism": "sidecar_manifest（因 experiments/ 与 data/ 冻结，且改原文件会破坏 immutable evidence）"
+  },
+  "forbidden_actions": [
+    "删除历史产物",
+    "修改历史产物中的任何数值",
+    "把越界窗口重新解释为有效 OOS",
+    "把越界窗口纳入当前 OOS evidence aggregation",
+    "为匹配协议而迁移/重写历史实验记录"
+  ],
+  "schema_status_field_note": "窗口产物 schema **确有** status 列（本处取值均为 OK）。裁定允许「若 schema 支持则可增加状态」，但**优先级更低**：修改历史 CSV 会破坏 immutable evidence，故本轮选择 sidecar。原始 status 列一字未改，已逐文件登记 sha256。",
+  "locked_oos_segment": {
+    "range": {
+      "start": "2025-07-01T00:00:00+00:00",
+      "end": "2026-09-01T00:00:00+00:00"
+    },
+    "half_open_semantics": "[start, end)",
+    "declared_in": [
+      "configs/split_config.yaml",
+      "data/processed/OOS/segment_manifest.json"
+    ],
+    "read_allowed_research_phase": false
+  },
+  "source_artifacts": {
+    "experiments/walk_forward_rolling.json": {
+      "sha256": "b373b5e4835f9e75563925ec03f6e1670000aefc09a01951de332458dbb94d9b",
+      "size_bytes": 13130,
+      "mtime_utc": "2026-09-22T10:45:04.070173+00:00",
+      "modified_by_this_ruling": false
+    },
+    "experiments/walk_forward_rolling_windows.csv": {
+      "sha256": "11375eca5168c059fcc593782fb7f7c426de34c7dc75f4e7e80f51eb3f7bb5ae",
+      "size_bytes": 2119,
+      "mtime_utc": "2026-09-22T10:45:04.090967+00:00",
+      "modified_by_this_ruling": false
+    },
+    "experiments/walk_forward_rolling_is_trials.csv": {
+      "sha256": "e49cc249b3729e08fce6dda96b488f7fc35bd6163f090d8b442be3655125d1b2",
+      "size_bytes": 20844,
+      "mtime_utc": "2026-09-22T10:45:04.112792+00:00",
+      "modified_by_this_ruling": false
+    },
+    "experiments/walk_forward_expanding.json": {
+      "sha256": "2c6b09028fb326afa0b834bf0edbb16499635ecd579a7874d5826a02e12c7bf4",
+      "size_bytes": 13165,
+      "mtime_utc": "2026-09-22T10:45:27.002173+00:00",
+      "modified_by_this_ruling": false
+    },
+    "experiments/walk_forward_expanding_windows.csv": {
+      "sha256": "e09e87c2aeaaf86ee6e78a0e12af97e3c579ba7cbece154d0d7c31ae7f181034",
+      "size_bytes": 2124,
+      "mtime_utc": "2026-09-22T10:45:27.024289+00:00",
+      "modified_by_this_ruling": false
+    },
+    "experiments/walk_forward_expanding_is_trials.csv": {
+      "sha256": "0005d0b1453d6959d2e5a09fde39c2f4a4920175f4f69b2e57a6956bec304a01",
+      "size_bytes": 21241,
+      "mtime_utc": "2026-09-22T10:45:27.046962+00:00",
+      "modified_by_this_ruling": false
+    }
+  },
+  "scan_summary": {
+    "windows_scanned": 12,
+    "windows_intersecting_locked_oos": 6,
+    "methods": [
+      "expanding",
+      "rolling"
+    ]
+  },
+  "violations": [
+    {
+      "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_04",
+      "window_status_in_artifact": "OK",
+      "oos_start": "2025-06-26T00:00:00+00:00",
+      "oos_end": "2025-08-25T00:00:00+00:00",
+      "window_length_days": 60.0,
+      "conflicts_with_segment": "OOS",
+      "locked_segment_range": {
+        "start": "2025-07-01T00:00:00+00:00",
+        "end": "2026-09-01T00:00:00+00:00",
+        "half_open_semantics": "[start, end)"
+      },
+      "overlap_start": "2025-07-01T00:00:00+00:00",
+      "overlap_end": "2025-08-25T00:00:00+00:00",
+      "overlap_days": 55.0,
+      "fully_inside_locked_segment": false,
+      "oos_evidence_eligible": false,
+      "eligible_as": [
+        "historical_engine_record_only"
+      ],
+      "reason": "该窗口生成于 OOS 相位门建立之前（产物 mtime 2026-09-22T18:45Z；相位门于 Phase 1.5 才接线到 utils.slice_range）。其 OOS 区间与已声明并上锁的 OOS 段相交，故其 OOS 数值**不得**作为当前 OOS evidence 使用。原始数值保留、不作修改、不重新解释为有效 OOS。",
+      "generated_before_gate": true
+    },
+    {
+      "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_05",
+      "window_status_in_artifact": "OK",
+      "oos_start": "2025-08-25T00:00:00+00:00",
+      "oos_end": "2025-10-24T00:00:00+00:00",
+      "window_length_days": 60.0,
+      "conflicts_with_segment": "OOS",
+      "locked_segment_range": {
+        "start": "2025-07-01T00:00:00+00:00",
+        "end": "2026-09-01T00:00:00+00:00",
+        "half_open_semantics": "[start, end)"
+      },
+      "overlap_start": "2025-08-25T00:00:00+00:00",
+      "overlap_end": "2025-10-24T00:00:00+00:00",
+      "overlap_days": 60.0,
+      "fully_inside_locked_segment": true,
+      "oos_evidence_eligible": false,
+      "eligible_as": [
+        "historical_engine_record_only"
+      ],
+      "reason": "该窗口生成于 OOS 相位门建立之前（产物 mtime 2026-09-22T18:45Z；相位门于 Phase 1.5 才接线到 utils.slice_range）。其 OOS 区间与已声明并上锁的 OOS 段相交，故其 OOS 数值**不得**作为当前 OOS evidence 使用。原始数值保留、不作修改、不重新解释为有效 OOS。",
+      "generated_before_gate": true
+    },
+    {
+      "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_06",
+      "window_status_in_artifact": "OK",
+      "oos_start": "2025-10-24T00:00:00+00:00",
+      "oos_end": "2025-12-23T00:00:00+00:00",
+      "window_length_days": 60.0,
+      "conflicts_with_segment": "OOS",
+      "locked_segment_range": {
+        "start": "2025-07-01T00:00:00+00:00",
+        "end": "2026-09-01T00:00:00+00:00",
+        "half_open_semantics": "[start, end)"
+      },
+      "overlap_start": "2025-10-24T00:00:00+00:00",
+      "overlap_end": "2025-12-23T00:00:00+00:00",
+      "overlap_days": 60.0,
+      "fully_inside_locked_segment": true,
+      "oos_evidence_eligible": false,
+      "eligible_as": [
+        "historical_engine_record_only"
+      ],
+      "reason": "该窗口生成于 OOS 相位门建立之前（产物 mtime 2026-09-22T18:45Z；相位门于 Phase 1.5 才接线到 utils.slice_range）。其 OOS 区间与已声明并上锁的 OOS 段相交，故其 OOS 数值**不得**作为当前 OOS evidence 使用。原始数值保留、不作修改、不重新解释为有效 OOS。",
+      "generated_before_gate": true
+    },
+    {
+      "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_04",
+      "window_status_in_artifact": "OK",
+      "oos_start": "2025-06-26T00:00:00+00:00",
+      "oos_end": "2025-08-25T00:00:00+00:00",
+      "window_length_days": 60.0,
+      "conflicts_with_segment": "OOS",
+      "locked_segment_range": {
+        "start": "2025-07-01T00:00:00+00:00",
+        "end": "2026-09-01T00:00:00+00:00",
+        "half_open_semantics": "[start, end)"
+      },
+      "overlap_start": "2025-07-01T00:00:00+00:00",
+      "overlap_end": "2025-08-25T00:00:00+00:00",
+      "overlap_days": 55.0,
+      "fully_inside_locked_segment": false,
+      "oos_evidence_eligible": false,
+      "eligible_as": [
+        "historical_engine_record_only"
+      ],
+      "reason": "该窗口生成于 OOS 相位门建立之前（产物 mtime 2026-09-22T18:45Z；相位门于 Phase 1.5 才接线到 utils.slice_range）。其 OOS 区间与已声明并上锁的 OOS 段相交，故其 OOS 数值**不得**作为当前 OOS evidence 使用。原始数值保留、不作修改、不重新解释为有效 OOS。",
+      "generated_before_gate": true
+    },
+    {
+      "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_05",
+      "window_status_in_artifact": "OK",
+      "oos_start": "2025-08-25T00:00:00+00:00",
+      "oos_end": "2025-10-24T00:00:00+00:00",
+      "window_length_days": 60.0,
+      "conflicts_with_segment": "OOS",
+      "locked_segment_range": {
+        "start": "2025-07-01T00:00:00+00:00",
+        "end": "2026-09-01T00:00:00+00:00",
+        "half_open_semantics": "[start, end)"
+      },
+      "overlap_start": "2025-08-25T00:00:00+00:00",
+      "overlap_end": "2025-10-24T00:00:00+00:00",
+      "overlap_days": 60.0,
+      "fully_inside_locked_segment": true,
+      "oos_evidence_eligible": false,
+      "eligible_as": [
+        "historical_engine_record_only"
+      ],
+      "reason": "该窗口生成于 OOS 相位门建立之前（产物 mtime 2026-09-22T18:45Z；相位门于 Phase 1.5 才接线到 utils.slice_range）。其 OOS 区间与已声明并上锁的 OOS 段相交，故其 OOS 数值**不得**作为当前 OOS evidence 使用。原始数值保留、不作修改、不重新解释为有效 OOS。",
+      "generated_before_gate": true
+    },
+    {
+      "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_06",
+      "window_status_in_artifact": "OK",
+      "oos_start": "2025-10-24T00:00:00+00:00",
+      "oos_end": "2025-12-23T00:00:00+00:00",
+      "window_length_days": 60.0,
+      "conflicts_with_segment": "OOS",
+      "locked_segment_range": {
+        "start": "2025-07-01T00:00:00+00:00",
+        "end": "2026-09-01T00:00:00+00:00",
+        "half_open_semantics": "[start, end)"
+      },
+      "overlap_start": "2025-10-24T00:00:00+00:00",
+      "overlap_end": "2025-12-23T00:00:00+00:00",
+      "overlap_days": 60.0,
+      "fully_inside_locked_segment": true,
+      "oos_evidence_eligible": false,
+      "eligible_as": [
+        "historical_engine_record_only"
+      ],
+      "reason": "该窗口生成于 OOS 相位门建立之前（产物 mtime 2026-09-22T18:45Z；相位门于 Phase 1.5 才接线到 utils.slice_range）。其 OOS 区间与已声明并上锁的 OOS 段相交，故其 OOS 数值**不得**作为当前 OOS evidence 使用。原始数值保留、不作修改、不重新解释为有效 OOS。",
+      "generated_before_gate": true
+    }
+  ],
+  "window_scan": [
+    {
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_01",
+      "artifact_status_field": "OK",
+      "oos_start": "2024-12-28T00:00:00+00:00",
+      "oos_end": "2025-02-26T00:00:00+00:00",
+      "intersects_locked_oos": false
+    },
+    {
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_02",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-02-26T00:00:00+00:00",
+      "oos_end": "2025-04-27T00:00:00+00:00",
+      "intersects_locked_oos": false
+    },
+    {
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_03",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-04-27T00:00:00+00:00",
+      "oos_end": "2025-06-26T00:00:00+00:00",
+      "intersects_locked_oos": false
+    },
+    {
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_04",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-06-26T00:00:00+00:00",
+      "oos_end": "2025-08-25T00:00:00+00:00",
+      "intersects_locked_oos": true
+    },
+    {
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_05",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-08-25T00:00:00+00:00",
+      "oos_end": "2025-10-24T00:00:00+00:00",
+      "intersects_locked_oos": true
+    },
+    {
+      "artifact": "experiments/walk_forward_rolling_windows.csv",
+      "method": "rolling",
+      "window_id": "WF_06",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-10-24T00:00:00+00:00",
+      "oos_end": "2025-12-23T00:00:00+00:00",
+      "intersects_locked_oos": true
+    },
+    {
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_01",
+      "artifact_status_field": "OK",
+      "oos_start": "2024-12-28T00:00:00+00:00",
+      "oos_end": "2025-02-26T00:00:00+00:00",
+      "intersects_locked_oos": false
+    },
+    {
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_02",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-02-26T00:00:00+00:00",
+      "oos_end": "2025-04-27T00:00:00+00:00",
+      "intersects_locked_oos": false
+    },
+    {
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_03",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-04-27T00:00:00+00:00",
+      "oos_end": "2025-06-26T00:00:00+00:00",
+      "intersects_locked_oos": false
+    },
+    {
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_04",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-06-26T00:00:00+00:00",
+      "oos_end": "2025-08-25T00:00:00+00:00",
+      "intersects_locked_oos": true
+    },
+    {
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_05",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-08-25T00:00:00+00:00",
+      "oos_end": "2025-10-24T00:00:00+00:00",
+      "intersects_locked_oos": true
+    },
+    {
+      "artifact": "experiments/walk_forward_expanding_windows.csv",
+      "method": "expanding",
+      "window_id": "WF_06",
+      "artifact_status_field": "OK",
+      "oos_start": "2025-10-24T00:00:00+00:00",
+      "oos_end": "2025-12-23T00:00:00+00:00",
+      "intersects_locked_oos": true
+    }
+  ],
+  "verdict": "HISTORICAL_RESULTS_RETAINED_EVIDENCE_ELIGIBILITY_ISOLATED"
+}

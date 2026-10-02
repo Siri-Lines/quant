@@ -1,0 +1,69 @@
+{
+  "phase": "PHASE_1.5_Q5_SILENT_NAN",
+  "purpose": "证明 Q5（静默 NaN 契约）对**成功路径**零影响：数值逐位兼容。",
+  "method": "pre = 改动前 --smoke 产物快照；post = 当前代码同命令重跑；逐叶子路径比 float64 位模式",
+  "ignored_paths": [
+    "$.env.generated_at",
+    "$.generated_at"
+  ],
+  "csv": [
+    {
+      "file": "walk_forward_rolling_windows.csv",
+      "byte_identical": true,
+      "sha256_pre": "67b5ba55653a0208601f43de7f9bc0f951e19873276fa52c3958a95b8c082af7",
+      "sha256_post": "67b5ba55653a0208601f43de7f9bc0f951e19873276fa52c3958a95b8c082af7"
+    },
+    {
+      "file": "walk_forward_expanding_windows.csv",
+      "byte_identical": true,
+      "sha256_pre": "b0ffd36ead198f031e3ac8582f4c529ad43442cec58b998ad7cbc11a0fee6752",
+      "sha256_post": "b0ffd36ead198f031e3ac8582f4c529ad43442cec58b998ad7cbc11a0fee6752"
+    },
+    {
+      "file": "walk_forward_rolling_is_trials.csv",
+      "byte_identical": true,
+      "sha256_pre": "b2f2e3bbb715b19311888560d31143b5ae081107f78540a4766312f1e674cda8",
+      "sha256_post": "b2f2e3bbb715b19311888560d31143b5ae081107f78540a4766312f1e674cda8"
+    },
+    {
+      "file": "walk_forward_expanding_is_trials.csv",
+      "byte_identical": true,
+      "sha256_pre": "302b24a638c4b64dc133c7e59d219faea1f02e38a3816c6b9f839daf5926948a",
+      "sha256_post": "302b24a638c4b64dc133c7e59d219faea1f02e38a3816c6b9f839daf5926948a"
+    }
+  ],
+  "json": [
+    {
+      "file": "walk_forward_rolling.json",
+      "n_leaf_paths_pre": 306,
+      "n_leaf_paths_post": 306,
+      "added_keys": [],
+      "removed_keys": [],
+      "value_changes_excluding_timestamps": 0,
+      "changes": [],
+      "timestamp_only_changes": [
+        "$.env.generated_at",
+        "$.generated_at"
+      ],
+      "bitwise_compatible": true
+    },
+    {
+      "file": "walk_forward_expanding.json",
+      "n_leaf_paths_pre": 306,
+      "n_leaf_paths_post": 306,
+      "added_keys": [],
+      "removed_keys": [],
+      "value_changes_excluding_timestamps": 0,
+      "changes": [],
+      "timestamp_only_changes": [
+        "$.env.generated_at",
+        "$.generated_at"
+      ],
+      "bitwise_compatible": true
+    }
+  ],
+  "csv_all_byte_identical": true,
+  "json_all_leaf_values_identical_except_timestamps": true,
+  "success_path_bitwise_compatible": true,
+  "verdict": "PASS"
+}

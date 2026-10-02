@@ -1,0 +1,7 @@
+﻿DELETED : D:\Project\quant\_deltest
+DELETED : D:\Project\quant\_envcheck.txt
+DELETED : D:\Project\quant\_proxy.txt
+DELETED : D:\Project\quant\logs\bench
+DELETED : D:\Project\quant\logs\cleanup.txt
+DELETED : D:\Project\quant\logs\deltest.txt
+DELETED : C:\Users\Siri\_deltest

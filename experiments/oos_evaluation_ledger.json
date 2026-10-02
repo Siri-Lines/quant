@@ -1,0 +1,121 @@
+{
+  "evaluations": [
+    {
+      "experiment_id": "EXP-20260925-01-ma-first-pass",
+      "segment": "OOS",
+      "evaluated_at": "2026-09-25T02:02:55+00:00",
+      "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "66f8f226bbad0e9b17e3dc94022ec8ea1110fa9b3b15f78ea1da38036aaf3a78",
+      "freeze_hash": "18294546d1b9031d64b870c472b81d8650e15cc036e14b4f9a6be27759996768",
+      "freeze": {
+        "strategy_frozen": true,
+        "parameters_frozen": true,
+        "data_processing_frozen": true,
+        "execution_assumptions_frozen": true,
+        "transaction_costs_frozen": true,
+        "universe_frozen": true,
+        "experiment_id": "EXP-20260925-01-ma-first-pass",
+        "missing": [],
+        "complete": true
+      },
+      "result_hash": "bca793873b926e2181183028810be0d170ef72c2b2859ce97f868265398892e4",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "EXP-20260925-02-mr-second-pass",
+      "segment": "OOS",
+      "evaluated_at": "2026-09-25T04:16:12+00:00",
+      "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "2738f081d4973ef0dfcedcffe979e26dcb025521c58fa453179183d87fd2040d",
+      "freeze_hash": "f8c752ec44dd659b91e3f3ef3e351faaaa75bc0127e49743e9cac74d6c473ec8",
+      "freeze": {
+        "strategy_frozen": true,
+        "parameters_frozen": true,
+        "data_processing_frozen": true,
+        "execution_assumptions_frozen": true,
+        "transaction_costs_frozen": true,
+        "universe_frozen": true,
+        "experiment_id": "EXP-20260925-02-mr-second-pass",
+        "missing": [],
+        "complete": true
+      },
+      "result_hash": "58aa56dfc479cc03e4dc1b02e856065f1107ae46659d825c16b86c90e6612f5c",
+      "status": "COMPLETED"
+    },
+    {
+      "experiment_id": "EXP-20260926-02-cs-final",
+      "segment": "OOS",
+      "evaluated_at": "2026-09-26T04:31:56+00:00",
+      "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "99ec7f6c129e20990159831796411d938124bd25faf717df36c49c8c09138a3e",
+      "freeze_hash": "e649ebf4291e1050f59c34a35d33077122ea0116c0dc3df7f1c8e24260afa984",
+      "freeze": {
+        "strategy_frozen": true,
+        "parameters_frozen": true,
+        "data_processing_frozen": true,
+        "execution_assumptions_frozen": true,
+        "transaction_costs_frozen": true,
+        "universe_frozen": true,
+        "experiment_id": "EXP-20260926-02-cs-final",
+        "missing": [],
+        "complete": true
+      },
+      "result_hash": "05f253c3fc7d2c283af3a4e060747b05d004f559a406622c19239027638cf638",
+      "status": "COMPLETED",
+      "evidence_status": {
+        "status": "UNTRUSTED_REFERENCE",
+        "reason": "universe 构建存在时点不一致的 look-ahead，非策略逻辑或执行环节缺陷，详见 look-ahead 审计报告",
+        "references": [
+          "reports/phase2-p15-lookahead-audit.md"
+        ],
+        "annotated_at": "2026-09-26T09:40:43+00:00",
+        "annotation_nature": "metadatum_only: 不撤销、不重跑、不改既有字段；记录本身仍是真实发生过的一次性评估（协议 §21quinquies）"
+      }
+    },
+    {
+      "experiment_id": "EXP-20261001-02-cs-final-pit",
+      "segment": "OOS",
+      "evaluated_at": "2026-10-02T04:19:22+00:00",
+      "data_version": "41e8ca7da29f95c55e22df102f7101dc305c9313ef47f86b6bae01255cf369bd",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "3c8667e9a60d88b4b421f436e4279dcbc6d0bec5010024635c16eb3f2a32cd29",
+      "freeze_hash": "96b220364c71f60368463bdf30308f5456b3bcdfa0fb7138494ef2a68426bb40",
+      "freeze": {
+        "strategy_frozen": true,
+        "parameters_frozen": true,
+        "data_processing_frozen": true,
+        "execution_assumptions_frozen": true,
+        "transaction_costs_frozen": true,
+        "universe_frozen": true,
+        "experiment_id": "EXP-20261001-02-cs-final-pit",
+        "missing": [],
+        "complete": true
+      },
+      "result_hash": "9bb2c4c9017002780deaf82b0f637f07a5f897f88a0646bb9742078c03b57a4d",
+      "status": "COMPLETED",
+      "evidence_status": {
+        "status": "TRUSTED",
+        "reason": "universe look-ahead(LA-1)已修复：改用向前 30d 回看窗口 [T0-30d, T0) 的 K 线作为唯一时点事实源。限制：①候选池残余幸存者偏差未量化、不存在下界（已彻底下架的合约不在池内）；入选40个中有3个(BAKE/FTM/STORJ, 7.5%)当前为 SETTLING；残余偏差大小与方向均未知，不得描述为可忽略或不构成问题。②统计功效：OOS 仅约 1.2 年，年化 Sharpe 标准误约 1，无法区分于 0（IS_Train 年内、TRUE_OOS 年内调仓次数分别为 15/14）。③不含 funding。详见依据说明。④【时点纪律】TRUSTED 的决定作于运行之前，系统标注于运行之后补写（运行前预先承诺的解读状态，非事后追认）。",
+        "references": [
+          "reports/phase2-ud17-step2-pit-evidence-note.md",
+          "reports/phase2-p15-lookahead-audit.md"
+        ],
+        "annotated_at": "2026-10-02T04:25:23+00:00",
+        "annotation_nature": "metadatum_only: 不撤销、不重跑、不改既有字段；记录本身仍是真实发生过的一次性评估（协议 §21quinquies）",
+        "amended_at": "2026-10-02T07:22:00+00:00",
+        "revisions": [
+          {
+            "amended_at": "2026-10-02T07:22:00+00:00",
+            "field": "reason",
+            "from": "②调仓频率720h ⇒ IS_Train 仅15次调仓、TRUE_OOS 仅14次 ⇒ 统计功效很低：过了是弱证据、没过也是弱证据。",
+            "to": "②统计功效：OOS 仅约 1.2 年，年化 Sharpe 标准误约 1，无法区分于 0（IS_Train 年内、TRUE_OOS 年内调仓次数分别为 15/14）。",
+            "rationale": "原表述「有效样本约 15 次独立下注」把调仓次数当作有效下注数，口径不严谨。改为按年化 Sharpe 标准误陈述：OOS≈1.2 年、SE≈1，故与 0 无法区分。数值依据 true_oos_evaluation.json（ann Sharpe 0.5349、SE≈0.925、duration 1.17 年）。"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "phase": "PHASE_2_P7",
+  "generated_at_utc": "2026-09-24T14:10:00+00:00",
+  "latest_update_reason": "IS_VALIDATE_PASSED 判据定义（纯流程完整性，无阈值）+ IR-7 修复（PARAMETER_FROZEN 改为系统写入、绑定参数指纹、不可逆台账）",
+  "authorization": "用户任务书（2026-09-24）：① IS_VALIDATE_PASSED = 纯流程完整性检查（不引入任何性能/指标阈值；判据写进协议并写明局限：通过 ≠ 策略质量，加门槛需新裁定）；② IR-7：参照 IR-10 模式，把「参数已冻结」从调用方自报改成系统写入的不可逆台账记录，冻结后同一 Experiment 参数不可再改（改参数须新建 Experiment）；TRUE_OOS 入口该前置改为验证系统台账记录；补两条点名测试；③ 顺带把 test_phase2_canonical_protocol.py 补进哈希守卫参数化列表。未开新一轮协议裁定；协议措辞按 patch 递增。",
+  "purpose": "登记 Phase 2 P7（IS_VALIDATE_PASSED + IR-7 修复轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 / P5 / P6 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json"
+  ],
+  "version_chain": [
+    "reports/evaluation/phase1_baseline.json[rel].sha256",
+    "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+    "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+    "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+    "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点，若被 P5 改过)",
+    "-> reports/phase2-p6-changed-files.json[rel].sha256_after             (P6 端点，若被 P6 改过)",
+    "-> reports/phase2-p7-changed-files.json[rel].sha256_after             (P7 端点)"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P7 允许：以「系统写入记录」替换调用方自报布尔判据（IR-7，与 IR-10 同源）—— 这是授权明文要求的语义替换，不是意外破坏；`parameters_frozen` 布尔字段保留（协议 §2.2 字段兼容）但不再是 TRUE_OOS 判据。",
+    "P7 允许：`is_validate.py` 追加 `IS_VALIDATE_PASSED` 的**纯流程**判据（无阈值）—— 属 additive；既有 `IS_VALIDATE_COMPLETED` 语义与判定不变。"
+  ],
+  "changed": {
+    "scripts/quantlab/evaluation/oos.py": {
+      "sha256_before": "9698e5ab830c3b0acceb2d6974d30537bdc6ff63d71a8f84417df3a3489ff3f7",
+      "sha256_after": "045ddde894c10d267d20e7b275feb292568fb329d3380f6051dca29854673a34",
+      "changed": true,
+      "reason": "IR-7 修复主体：`_build_checklist` 的 `parameters_frozen` 一项**不再**读 `FreezeDeclaration.parameters_frozen`，改为调用 `param_freeze.require_parameters_frozen(exp_id)` 判定（捕获 `ParamFreezeError` 写入 details，使九项前置可一次看全）。`evaluate_true_oos` 新增形参 `param_freeze_ledger: ParamFreezeLedger | None = None`（台账注入点，便于测试隔离）—— **没有**对应的布尔形参。产出 `governance` 新增 `param_freeze_record` 回显（证明前置来自记录而非声明）。模块 docstring 的九项前置清单第 4 项与 notes 同步更新。**行为变更**：此前 `parameters_frozen=True` 即通过；现在无系统冻结记录即拒绝。依据：用户任务书（2026-09-24）第 2 条。",
+      "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。"
+    },
+    "scripts/quantlab/evaluation/__init__.py": {
+      "sha256_before": "e25dad5677fb77f21b8e894c956e7426ca3ad616404a00dfdd28f68fbf7b8ccd",
+      "sha256_after": "e3af35034741931c1952030be3ee1e35989f352cf8757e64019f900dc4b5becc",
+      "changed": true,
+      "reason": "导出面：`from . import ... param_freeze ...` + `from .param_freeze import (...)`（PARAM_FREEZE_VERSION / PARAM_FREEZE_LEDGER_FILENAME / PARAM_FREEZE_RECORD_KIND / PARAM_FREEZE_REVOCATION_KIND / PARAMETERS_ALREADY_FROZEN / ParamFreezeError / ParametersAlreadyFrozen / ParamFreezeLedger / param_hash / param_freeze_record / parameters_frozen / require_parameters_frozen / assert_parameters_match）；`from .is_validate import (...) ` 追加 IS_VALIDATE_PASSED_DEFINITION / IS_VALIDATE_PASSED_LIMITATIONS / is_validate_passed / is_validate_passed_record / require_is_validate_passed；`__all__` 同步（含子模块名 'param_freeze'）。依据用户任务书（2026-09-24）第 1、2 条。",
+      "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。"
+    },
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "sha256_before": "47ee350d720d53f3f240d61216b4a67f2231ce7f9f987fdc80224a5adb85ab23",
+      "sha256_after": "40fd9c78c6eeaaa9c81076d646b312d644d5afff930820da507090c4afcccc8f",
+      "changed": true,
+      "reason": "`IS_VALIDATE_PASSED` 纯流程完整性判据（版本 ISV-0.1.0 -> ISV-0.2.0）：新增常量 IS_VALIDATE_PASSED_DEFINITION / IS_VALIDATE_PASSED_LIMITATIONS（后者明文写「不代表策略质量」+「加门槛需新的协议裁定」+「sanity check 不是 selection filter」）；新增 `_judge_is_validate_passed`（三条件：未中途报错[只认 FAILED/INVALIDATED 与 failure_reason]**、未跳过应覆盖的数据段、未跳数据[观测数 == 声明段应有 bar 数，用 utils.bars_per_day]）；`append_completion` 新增 `passed`/`passed_reasons` 字段（默认 False = fail-closed）；`run_is_validate` 计算并写入判定 + payload 回显 passed/passed_limitations；新增 `is_validate_passed` / `is_validate_passed_record` / `require_is_validate_passed`。**关键**：`INSUFFICIENT_DATA` / `NOT_APPLICABLE`（如占位策略的 NO_TRADES）**不**算流程失败 —— 否则该判定会偷偷变成质量门槛（授权禁止）。**additive**：`IS_VALIDATE_COMPLETED` 语义不变。依据：用户任务书（2026-09-24）第 1 条。",
+      "baseline_note": "sha256_before 取自 P6 清单 [added][scripts/quantlab/evaluation/is_validate.py].sha256_after —— 该文件是 P6 新增，P7 是它诞生后的第一次修改。"
+    },
+    "tests/unit/test_p3_true_oos.py": {
+      "sha256_before": "c31f98a8b02861525effde72c997f9ea2161dbc304e4afb901eb02f5f55ac090",
+      "sha256_after": "8b0de71254ec3a5540fb8ea28059e49ec631293bbe94acbe0ad32741f96b7757",
+      "changed": true,
+      "reason": "IR-7 + IS_VALIDATE_PASSED 回归测试：新增 `_seeded_param_ledger` / `_ledgers` 夹具；所有需要「前置齐备」的用例改注入两组台账（is_validate + param_freeze）。新增 12 项：① `test_parameters_frozen_without_system_record_is_rejected`（用户点名场景①：调用方声明已冻结但系统未记录 -> 拒绝 + 断言布尔形参不在签名）；② `test_parameters_frozen_record_from_non_system_writer_is_rejected`（written_by != SYSTEM -> 拒绝）；③ `test_parameters_cannot_be_changed_after_freeze`（用户点名场景②：冻结后再 freeze_parameters 换参数 -> ParametersAlreadyFrozen；改过的参数 assert_parameters_match -> 指纹不匹配拒绝）；④ `test_frozen_parameters_state_is_irreversible`（撤销为追加事实、不重开冻结窗口）；⑤ `test_param_freeze_writer_is_not_a_parameter`；⑥ `test_param_hash_binds_content_not_key_order`；⑦ `test_default_param_freeze_ledger_points_at_production_path`；⑧ `test_param_freeze_requires_experiment_id`；⑨ `test_is_validate_passed_definition_has_no_threshold`；⑩ `test_passed_judgment_is_pure_process_no_metric_threshold`；⑪ `test_passed_judgment_rejects_midrun_error`；⑫ `test_passed_judgment_ignores_insufficient_data_and_no_trades`（关键：INSUFFICIENT_DATA 不算流程失败）；外加 `test_passed_judgment_rejects_skipped_segment` / `test_require_is_validate_passed_requires_system_record` / `test_run_is_validate_computes_passed_from_flow_only`。依据：用户任务书（2026-09-24）第 1、2 条。",
+      "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。",
+      "id_set_note": "20 项 -> 35 项。既有 ID 全部保留（含 P6 保留的 test_is_validate_not_completed_is_rejected），因此 (classname,name) 集合差中**消失 0**；新增 15 项见 reason。test_incomplete_freeze_is_rejected_before_any_data_access 的触发项从 parameters_frozen 改为 freeze_declaration_complete（IR-7 后前者不再由 FreezeDeclaration 判定），ID 不变。"
+    },
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "sha256_before": "",
+      "sha256_after": "6e134b165357524307145d123eebb1426e9f191888934c47d82dc90791659abc",
+      "changed": true,
+      "reason": "本轮范围 3：把本文件正式纳入哈希守卫（参数化列表 + P7 端点条目）。此前它只在 P6 清单的 first_time_entries 里登记为 covered_by_hash_guard=false，后续改动无人校验。内容更新：`test_d5_current_gap_is_registered_as_backlog` 从「IR-7 仍是 backlog」改为「IR-7 与 IR-10 均已修复」，并断言 §5.5 写明参数指纹 / PARAMETERS_ALREADY_FROZEN / IS_VALIDATE_PASSED 无阈值；新增 `test_d5_is_validate_passed_is_pure_process_check`（§5.4：三条件 + 不含性能阈值 + sanity check/selection filter + 不代表策略质量 + 新裁定 + 反例方向 策略表现差->PASSED + 参数指纹）。依据：用户任务书（2026-09-24）第 3 条。",
+      "baseline_note": "sha256_before 留空：该文件**此前从未被任何一期清单登记为可追溯端点**（P6 仅在 first_time_entries 里记为 covered_by_hash_guard=false，无 sha256）。P7 是它的**首次纳入期**，因此起点无端点可比 —— 按本清单规则，before 留空 + 本 baseline_note 说明。从 P7 起它是可追溯端点。",
+      "verified_against": "sha256_after 与当前工作区哈希一致；其内容仅在本轮修订（P6 的断言 + P7 新增 1 项），未被守卫覆盖期间（P6->P7）无其它改动。原 P6 端点 86ee5c7c…（见 phase2-p6-changed-files.json.first_time_entries）在其被纳入守卫前即为该值。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "43bc03e1b6bda37a1f34aa88176380400aa7b9fcbd296a39c6a899f6cd35fdd1",
+      "sha256_after": "df774be01acc5db16677592835714412480aca2b9042d52d0a85236b24ffa44c",
+      "changed": true,
+      "reason": "P7 哈希守卫接续：新增 `_phase2_p7_changed_files()`；`_authorized_change` 优先级改为 P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P7；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P7 分支（含『before != after』与『before == 上一期端点』两条断言 + 首次纳入的 before 留空特例）；参数化列表补入 `tests/unit/test_phase2_canonical_protocol.py`（用户点名范围 3）；`test_all_phase2_p4/p5/p6_declared_changes_are_verified` 各增加 P7 继任分支；新增 `test_all_phase2_p7_declared_changes_are_verified` / `test_phase2_p7_does_not_modify_previous_ledgers` / `test_phase2_p7_is_not_a_self_declared_freeze_guard` / `test_phase2_p7_parameter_freeze_is_content_bound` / `test_phase2_p7_is_validate_passed_has_no_threshold`。依据用户任务书（2026-09-24）第 3 条 + 哈希守卫链要求。",
+      "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。"
+    }
+  },
+  "added_note": "以下为 P7 新增文件（含新机制与测试）。",
+  "added": {
+    "scripts/quantlab/evaluation/param_freeze.py": {
+      "reason": "IR-7 核心新机制（PFZ-0.1.0）：`freeze_parameters`（产生「参数已冻结」的唯一入口；`written_by` 硬编码 SYSTEM；**一次性**，已有冻结记录即抛 ParametersAlreadyFrozen）、`param_hash`（参数内容指纹 = sha256(canonical_json)，键序无关）、`ParamFreezeLedger`（append-only；冻结记录绑定 parameters_hash；`append_revocation` 为追加事实）、`param_freeze_record` / `parameters_frozen` / `require_parameters_frozen`（三步 fail-closed：experiment_id 非空 / 有冻结记录 / 记录确由系统写入）、`assert_parameters_match`（证明「手上的参数 == 被冻结的那组」，指纹不同即拒 —— 「冻结后改参数」的可判定落点）。不变式：只有系统能产生冻结；冻结后同一 Experiment 参数不可变（改参数须新建 Experiment，协议 §14.2）；撤销不重开冻结窗口；指纹绑定参数内容。依据用户任务书（2026-09-24）第 2 条。",
+      "sha256_after": "95c38587c6d733751d0f6ba03fdac832e334263d41e9b2055a874fe8a9f7ea77"
+    },
+    "reports/phase2-p7-changed-files.json": {
+      "reason": "本清单自身。规则与 P4/P5/P6 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+    }
+  },
+  "regenerated_evidence": {},
+  "not_modified_evidence": [
+    "data/manifests/manifest.json",
+    "configs/split_config.yaml",
+    "configs/wf_config.yaml",
+    "configs/search_space.yaml",
+    "results.tsv",
+    "data/processed/IS_Validate/segment_manifest.json",
+    "experiments/walk_forward_rolling.json",
+    "experiments/walk_forward_expanding.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.3",
+    "protocol_version_after": "1.0.4",
+    "change_class": "patch (§16.2: wording / documentation)",
+    "reason": "① §5.4 明确定义 IS_VALIDATE_PASSED 的判据（纯流程完整性三条件 + 无性能阈值 + sanity check 非 selection filter + PASSED 不代表策略质量 + 加门槛需新裁定 + 反例方向）；并写明 PARAMETER_FROZEN 的自证形式是系统写入记录且绑定参数指纹；② §5.5 现状登记表新增两行（IS_VALIDATE_PASSED 判据、PARAMETER_FROZEN 来源与不可变性），IR-7 行由「已登记 backlog」改为「已修复」，并补 IR-7 契约段与 IS_VALIDATE_PASSED 局限段；③ §19.1 IR-7 行标注已修复；④ 文件头新增 v1.0.4 迁移注记。不改变任何裁定内容。",
+    "sha256_after": "25f27c8291c7adb5dcd4695368fdc2fc1f9cfa6647d71a13be97a5f42308bd95",
+    "sha256_before": "36b777b52d88f3edb86fe7df2c9be7bb72b6b6ce0a1ae5b28c42cca7ced0619c",
+    "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。sha256_before 取自 P6 清单 protocol_version_bump.sha256_after。"
+  }
+}

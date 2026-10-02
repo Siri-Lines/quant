@@ -1,0 +1,207 @@
+{
+  "phase": "PHASE_2_P15",
+  "generated_at_utc": "2026-09-26T09:45:16+00:00",
+  "latest_update_reason": "P15 证据解读状态标注复核修正（P15-D3 换行翻译 + trial 台账误标注），协议 1.0.10→1.0.11（用户授权 2026-09-26/27）",
+  "authorization": "用户任务书：授权：横截面策略——正式开始 IS_Train 迭代",
+  "purpose": "在 40 标的宇宙上实现并迭代一个市场中性横截面多空策略：① 每尝试一版参数/排序方式都登记为 T-01 trial；② 选出一版冻结，走 IS_Validate → Freeze → TRUE_OOS；③ 重算 DSR（dsr_n 应由 2 升至 3）。",
+  "predecessor_ledgers": [
+    "reports/phase2-p14-changed-files.json"
+  ],
+  "version_chain": "phase1 -> phase15 -> p4 -> ... -> p13 -> p14 -> p15",
+  "changed": {
+    "scripts/quantlab/frozen_preflight.py": {
+      "sha256_before": "05e2e45dadb18be8eaa977c17a0465467a9e4c5b37a5603944ad3295f9fb77d1",
+      "sha256_after": "05910a8eb3a408c2cfa71f8e54f4dd5469b67cd2a58da3f4961e0920737e8139",
+      "changed": true,
+      "reason": "把默认「当前轮」清单由 P14 推进到 P15（`_DEFAULT_CURRENT_ROUND_MANIFEST`）；生产脚本据此把写入授权对到本轮清单，而非已过期的 P14 清单。"
+    },
+    "scripts/quantlab/trials.py": {
+      "sha256_before": "b15770007506eabb83e6375918a5739b5fe4e08988c34d67c46fd5e0bcf14b0c",
+      "sha256_after": "2b5e15220533457e78511f0cab0dc59c058817050b4f65353cb04d43f46c2a0b",
+      "changed": true,
+      "reason": "**P15-D1 缺陷修复**：`TrialLedger.append` 原先只在文件为空时写表头 ⇒ 当 schema 由 38 列 additive 扩到 47 列后，旧账本收到 47 列新行会变成「38 列表头 + 47 列行」的损坏状态，`load()` 抛 ParserError。新增 `_migrate_header_if_needed`：按 §20.6 把旧表头与既有行**补空串**对齐到当前列数（additive/backward compatible，不改任何既有字段值）。"
+    },
+    "tests/unit/test_dsr_n_multiple_testing.py": {
+      "sha256_before": "de6cd0e9dc88d9053efa497676335cd276169a70447c6d2eaeef6a457073c21f",
+      "sha256_after": "805fda99ce9edd1c1501fba4340f416585c32492475ed3f71e2728e210ef3932",
+      "changed": true,
+      "reason": "**后继续任同步**：该文件含「生产 dsr_n == 2」的活体事实断言；P15 合法把 dsr_n 推到 272（270 条横截面网格），断言必须随事实前进为 272 且注明由来。"
+    },
+    "tests/unit/test_p13_cross_sectional_infrastructure.py": {
+      "sha256_before": "73096436df2a02874c3e7b1dd27c0a89ef554caa91af1bb58b5e3dc758839412",
+      "sha256_after": "76c6070a75c188d6df7bbbc7ea921dad78eb61649b40379dd726882de03c0d4d",
+      "changed": true,
+      "reason": "**后继续任同步**：把两条「P13 本身未写策略 / 未注册 trial」的负向断言改为**只看 P13 自己的清单**（而非当前文件系统状态），以便 P15 首次真正实现横截面策略时不被历史断言误伤；并放宽「台账恰好 2 条」为「≥2 且历史行仍在」。 【P15 evidence_status 轮追加】schema 版本断言前向兼容化：「== 1.2.0」→「>= 1.2.0（逐段数值比较）」、47 列→「>= 47 列且 P13 的 47 列保持为前缀」，以容纳 P15 additive 尾列 evidence_status（1.3.0 / 48 列）。"
+    },
+    "scripts/quantlab/strategies/__init__.py": {
+      "sha256_before": "d15cb35cb7308cf73ad2281c09f613cfbfecd610e647c48876ee1092ec181426",
+      "sha256_after": "9fda6954a25a4c42d836d6ab89c8d2d79926bb228b584e118899e738cc2e064d",
+      "changed": true,
+      "reason": "导出 `cross_sectional` 策略符号（P15 第三个真实策略，加 `cs_`/`CS_` 前缀避免同名冲突）。"
+    },
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "79170590293a444e49b9f982a814deb8f71c878b4a33ab4fca2b3391e8d723b5",
+      "sha256_after": "194103a2ca4c1d24089ad7d945388e414bf58c4145f6196b2f4c58b77be11366",
+      "changed": true,
+      "reason": "版本 1.0.8 → 1.0.9（PATCH）：新增 §21quater 迁移注记，说明 P15 把「横截面策略 IS_Train 迭代」这一**执行动作**登记为已发生，不改任何裁定。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": null,
+      "sha256_after": null,
+      "changed": true,
+      "reason": "守卫链扩展至 P15（`successor15` 块 + P15 专项守卫 + P14 `dsr_n==2` 断言随事实前进为「P14 当时为 2」）。",
+      "self_referential": true,
+      "baseline_note": "自指文件：无法登记自身哈希（不动点问题，实测 8 轮不收敛）。守卫跳过对其哈希校验。"
+    },
+    "experiments/trial_ledger.tsv": {
+      "sha256_before": null,
+      "sha256_after": "3cf0b2dab44f9d0f094c26c7c7ff3dc552741e07dd5e201a6487a54663ac6a24",
+      "changed": true,
+      "reason": "P15 迭代在 IS_Train 上尝试 270 个参数组合，逐格追加一条 T-01 trial（append-only）。既有 2 条历史行逐字节不变。",
+      "first_time_entry": true,
+      "baseline_note": "首次纳入守卫：此前不在任何 phase 清单 / Phase-1 基线 ⇒ before 留空。"
+    },
+    "experiments/is_validate_ledger.json": {
+      "sha256_before": null,
+      "sha256_after": "d09e3c31bcfc8c53ab72044b1509a0bedd210ff56193ece9c7d03ad48eedce98",
+      "changed": true,
+      "reason": "P15 终局对横截面组合权益执行 IS_Validate，系统追加一条记录（append-only）。",
+      "first_time_entry": true,
+      "baseline_note": "首次纳入守卫：此前不在任何 phase 清单 / Phase-1 基线 ⇒ before 留空。"
+    },
+    "experiments/param_freeze_ledger.json": {
+      "sha256_before": null,
+      "sha256_after": "f04b8eee68dd1a1ce9745c2acc0a3c8256843044983b6266b4ac0821ee49e3e3",
+      "changed": true,
+      "reason": "P15 终局冻结选定版参数，系统追加一条 PARAMETER_FROZEN 记录（append-only）。",
+      "first_time_entry": true,
+      "baseline_note": "首次纳入守卫：此前不在任何 phase 清单 / Phase-1 基线 ⇒ before 留空。"
+    },
+    "experiments/oos_evaluation_ledger.json": {
+      "sha256_before": null,
+      "sha256_after": "f541c46d5042fc1691ad266d77935e4d3deed3cbd460e6e5000aaaef3b3f9e2b",
+      "changed": true,
+      "reason": "P15 终局执行 TRUE_OOS（一次性），系统追加一条记录（append-only）。",
+      "first_time_entry": true,
+      "baseline_note": "首次纳入守卫：此前不在任何 phase 清单 / Phase-1 基线 ⇒ before 留空。"
+    },
+    "scripts/quantlab/evaluation/governance.py": {
+      "sha256_before": "666a523ba086b7206326dd7a00e91d348c9afc0036fba0207d9874e925377b4d",
+      "sha256_after": "6e63f960d1667c597642b402cfce8efb95bac3c331c5080018fe7b3110501483",
+      "changed": true,
+      "reason": "additive：新增证据解读状态受控取值域（EVIDENCE_STATUS_TRUSTED / EVIDENCE_STATUS_UNTRUSTED_REFERENCE、EVIDENCE_STATUS_VALUES、EvidenceStatus）与 OOSLedger 只读查询 evidence_status_of()、唯一写入口 annotate_evidence_status()（fail-closed：非法 status→ValueError、空 reason→ValueError、目标不存在→KeyError(\"EVIDENCE_STATUS_TARGET_NOT_FOUND\")）。此标注是**元数据**（回答「已发生记录应如何被解读」），不撤销/不重跑/不改既有字段，不影响 dsr_n。协议 §21quinquies。"
+    },
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "sha256_before": "7a2edb151781083ef500e63fff2fb6c00efb2c74cdc96a8e90fcd6ab772cd2da",
+      "sha256_after": "e9e08843ff4d075af6a1c2d5d2b5efe8d8a85a4f3b41c82c669fb6db87528d2b",
+      "changed": true,
+      "reason": "P15 evidence_status 轮：D14 测试的 schema 断言前向兼容化 —— 原硬钉 `LEDGER_SCHEMA_VERSION == \"TRIAL-LEDGER-1.2.0\"` 与「恰好 47 列」，改为「>= 1.2.0（逐段数值比较）+ P13 的 47 列保持为前缀」，以容纳 P15 additive 追加 evidence_status 尾列（1.3.0 / 48 列）。不放行任何实质不变式：列名不重复、旧 38 列前缀不变、dsr_n 可计算全部保留。"
+    }
+  },
+  "added": {
+    "scripts/quantlab/strategies/cross_sectional.py": {
+      "sha256": "8bb23bedf05aceaedd19e955a4278a56eeb87b1f5304fc404b7a07f88434ab81",
+      "covered_by_hash_guard": false,
+      "reason": "横截面市场中性多空策略模块（P15 第三个真实策略）。"
+    },
+    "scripts/run_cross_sectional_iteration.py": {
+      "sha256": "8025f80547324599dbae085baccafa8051a4172488089c75deaebd38fd1a2dba",
+      "covered_by_hash_guard": false,
+      "reason": "IS_Train 迭代 harness：270 格完整网格逐格评估并**逐格登记** trial（T-01，counts_toward_dsr_n 由 §2.4 矩阵派生）。"
+    },
+    "scripts/run_cross_sectional_final.py": {
+      "sha256": "4666e882cfdb310c2c3432f177bdef3c7a68f8bfa83d47d4b689f2655359ae2d",
+      "covered_by_hash_guard": false,
+      "reason": "终局脚本：IS_Validate → Freeze → TRUE_OOS（一次性）+ 重算 DSR。"
+    },
+    "tests/unit/test_cross_sectional_strategy.py": {
+      "sha256": "a74438af27c2b9a11a3f6e575ad937e0fea39e23e20877a6a4a21b57cd8e2705",
+      "covered_by_hash_guard": false,
+      "reason": "横截面策略模块单测（防未来函数 / 市场中性 / 网格登记不变式）。"
+    },
+    "tests/unit/test_p15_cross_sectional_iteration.py": {
+      "sha256": "f7e714454b4e33f9e5b92ea2a9a41220618e4afb32926aa3b4b7cb86f4ff1554",
+      "covered_by_hash_guard": false,
+      "reason": "P15 迭代与登记契约测试（每版必登记、无跳过分支、dsr_n 口径）。"
+    }
+  },
+  "ledger_append_authorization": {
+    "path": "experiments/trial_ledger.tsv",
+    "mode": "APPEND_ONLY",
+    "authority": "knowledge/phase2-canonical-protocol.md §20.1 + §21quater",
+    "reason": "P15 迭代在 IS_Train 上尝试 270 个参数组合，每格登记一条 T-01 trial。台账以 append 模式增长，既有 2 条历史行**逐字段不变**（append-only 不可销毁历史）。注：本轮实测暴露 P15-D1（表头未随schema 38→47 列迁移），已修复为 additive 表头迁移：旧表头与既有行补空串对齐，**不改任何既有字段值**。",
+    "expected_new_rows": 270,
+    "rows_before": 2,
+    "rows_after_actual": 272,
+    "actual_new_rows": 270,
+    "dsr_n_before": 2,
+    "dsr_n_after": 272,
+    "dsr_n_note": "协议 §3.1 的 dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n==true)。每一个被尝试的参数网格（T-01）都计 1 ⇒ 272（2 历史 + 270 横截面网格）。用户任务书写的「应涨到 3」是指**策略族**由 2（MA/MR）增至 3（+横截面），而 dsr_n 的计数单位是 trial_id、不是策略族；两者口径不同，本清单按协议口径登记。"
+  },
+  "new_reports": {
+    "reports/phase2-p15-delivery.md": "P15 交付报告：迭代轮数、每轮思路变化、最终排序方式与参数、台账 trial 总数、dsr_n 变化、TRUE_OOS 结果、测试结果、新缺陷。",
+    "reports/phase2-cross-sectional-is-train/is_train_iteration_summary.json": "IS_Train 迭代摘要（270 版指标 + 选择结果 + dsr_n 前后）。",
+    "reports/phase2-cross-sectional-true-oos/final_summary.json": "终局摘要（IS_Validate / Freeze / TRUE_OOS / DSR）。",
+    "reports/phase2-cross-sectional-true-oos/true_oos_evaluation.json": "TRUE_OOS 正式评估产物。",
+    "reports/phase2-p15-lookahead-audit.md": "P15 look-ahead 专项审计报告：确认 universe 构建存在时点不一致的 look-ahead（严重），信号/执行对齐干净；本标注的依据。",
+    "reports/phase2-p15-evidence-status-annotation.md": "本轮交付报告：evidence_status 字段定义、协议 §21quinquies 条文、台账改动前后对比、测试结果。"
+  },
+  "cross_sectional_final": {
+    "experiment_id": "EXP-20260926-02-cs-final",
+    "selected_trial_id": "EXP-20260926-01-cs-is-iter::is-train::momentum-w72-q8-r336-equal_weight",
+    "frozen_parameters": {
+      "signal_family": "momentum",
+      "ranking_window": 72,
+      "n_quantiles": 8,
+      "rebalance_frequency": 336,
+      "weighting": "equal_weight"
+    },
+    "parameters_hash": "308625b4117a20f854930d8581e25c725a89f1f55e99571a8d220cc48eb58ed3",
+    "is_validate_passed": true,
+    "is_validate_status": "INSUFFICIENT_DATA（§7 契约：数据属性，非流程失败）",
+    "param_frozen": true,
+    "true_oos_oneshot": true,
+    "true_oos_result_hash": "05f253c3fc7d2c283af3a4e060747b05d004f559a406622c19239027638cf638",
+    "true_oos_metrics": {
+      "total_return": 0.9337712854442493,
+      "sharpe": 2.1334000054665467,
+      "max_drawdown": -0.19811281198295083,
+      "cagr": 0.7572892231380068,
+      "n_observations": 10248
+    },
+    "dsr": {
+      "method": "BLP2014-DSR",
+      "method_version": "dsr@DSR-1.0.0",
+      "dsr_n": 272,
+      "value": 0.10072056701593504,
+      "status": "COMPLETED"
+    },
+    "note": "TRUE_OOS 为一次性评估；重复运行被系统 fail-closed 拒绝（IS_VALIDATE_ALREADY_CLOSED / PARAMETERS_ALREADY_FROZEN / OOS_ALREADY_EVALUATED）。选定版 trial 在迭代中已登记，终局为幂等 no-op。"
+  },
+  "not_modified_evidence": [
+    "data/manifests/manifest.json",
+    "configs/universe.yaml",
+    "configs/split_config.yaml",
+    "data/raw/binance/futures"
+  ],
+  "write_before_protection": {
+    "module": "scripts/quantlab/frozen_preflight.py",
+    "authority": "knowledge/phase2-canonical-protocol.md §21ter",
+    "wired_scripts": [
+      "scripts/run_cross_sectional_iteration.py",
+      "scripts/run_cross_sectional_final.py"
+    ]
+  },
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "from": "1.0.10",
+    "to": "1.0.11",
+    "change_type": "PATCH",
+    "reason": "新增 §21quinquies.6「落盘换行必须 LF」实现不变式（P15-D3），并在 §21quinquies.4 明确 trial 台账 evidence_status 列本轮必须全空；修正账本写盘 Path.write_text 的 Windows 换行翻译缺陷与 trial 台账误标注。不改任何裁定。",
+    "sha256_before": "0aecdfdab56d1afde4359c48b4b736c6ee5b2f00ac90e9adfe560b97abebf2e0",
+    "sha256_after": "194103a2ca4c1d24089ad7d945388e414bf58c4145f6196b2f4c58b77be11366",
+    "protocol_version_before": "1.0.10",
+    "protocol_version_after": "1.0.11",
+    "change_class": "PATCH"
+  }
+}

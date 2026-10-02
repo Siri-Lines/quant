@@ -1,0 +1,100 @@
+{
+  "phase": "PHASE_2_P6",
+  "generated_at_utc": "2026-09-24T13:20:00+00:00",
+  "latest_update_reason": "IR-10 修复（IS_Validate 改为系统写入状态；状态不可逆；TRUE_OOS 入口校验记录来源）",
+  "authorization": "用户任务书（2026-09-24）：把 is_validate_completed 从调用方自报的布尔值改成系统写入状态；状态一旦写入即不可逆；TRUE_OOS 前置检查改为验证状态确为系统写入；补两条回归测试。未开新一轮协议裁定。",
+  "purpose": "登记 Phase 2 P6（IR-10 修复轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 / P5 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json"
+  ],
+  "version_chain": [
+    "reports/evaluation/phase1_baseline.json[rel].sha256",
+    "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+    "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+    "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+    "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点，若被 P5 改过)",
+    "-> reports/phase2-p6-changed-files.json[rel].sha256_after             (P6 端点)"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P6 允许：删除一个公开形参（is_validate_completed）—— 这是授权明文要求的语义替换，不是意外破坏；旧签名在该形参被显式传入时会抛 TypeError（fail-closed，而非静默忽略）。"
+  ],
+  "changed": {
+    "scripts/quantlab/evaluation/oos.py": {
+      "sha256_before": "dfdb7f569add4cf2cfe455926828e0b795e5c5aea5c613212f85a60e46499b6d",
+      "sha256_after": "9698e5ab830c3b0acceb2d6974d30537bdc6ff63d71a8f84417df3a3489ff3f7",
+      "changed": true,
+      "reason": "IR-10 修复主体：`evaluate_true_oos` **删除**形参 `is_validate_completed: bool`，改为 `is_validate_ledger: IsValidateLedger | None = None`（台账注入点，便于测试隔离）。`_build_checklist` 的 `is_validate_completed` 一项改为调用 `is_validate.require_is_validate_completed(exp_id)` 判定（捕获 `IsValidateError` 写入 details，使九项前置可一次看全）。产出新增 `governance.is_validate_record` 回显，证明前置来自记录而非声明。模块 docstring 与 notes 同步更新。**行为变更**：此前传 True 即通过；现在无系统记录即拒绝。**签名变更**：旧调用 `evaluate_true_oos(..., is_validate_completed=True)` 会抛 TypeError（fail-closed）。依据：用户任务书（2026-09-24）第 1、3 条。",
+      "baseline_note": "sha256_before 取自 P5 清单 [added][scripts/quantlab/evaluation/oos.py].sha256_after —— 该文件是 P5 新增（无 P4/P15 端点），P6 是它诞生后的第一次修改。"
+    },
+    "scripts/quantlab/evaluation/__init__.py": {
+      "sha256_before": "176132e67f343133a18c1f3b3c7d08b1676bf7335a50b95d96480ac516dd2695",
+      "sha256_after": "e25dad5677fb77f21b8e894c956e7426ca3ad616404a00dfdd28f68fbf7b8ccd",
+      "changed": true,
+      "reason": "导出面：`from . import ... is_validate ...` + `from .is_validate import (...)`（IS_VALIDATE_VERSION / IS_VALIDATE_SEGMENT / IS_VALIDATE_ALREADY_CLOSED / SYSTEM_WRITER / IsValidateError / IsValidateAlreadyClosed / IsValidateLedger / IsValidateResult / run_is_validate / is_validate_record / is_validate_completed / require_is_validate_completed）及对应 `__all__` 条目（含子模块名 'is_validate'）。依据用户任务书（2026-09-24）IR-10 修复。",
+      "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点）。"
+    },
+    "tests/unit/test_p3_true_oos.py": {
+      "sha256_before": "5414fc55d560d989a2120e54e04c9d63e8dc24ca5037e8d3892ae2cf9c0b9773",
+      "sha256_after": "c31f98a8b02861525effde72c997f9ea2161dbc304e4afb901eb02f5f55ac090",
+      "changed": true,
+      "reason": "IR-10 回归测试：8 处 `is_validate_completed=` 调用全部替换为注入临时 IS_Validate 台账（`_seeded_ledger` 夹具）。新增 6 项覆盖用户点名的两条场景：① 无系统记录 -> 拒绝（并断言 `is_validate_completed` 已不在签名中）；② `written_by != SYSTEM`（外部声明）-> 拒绝；③ 验证完成后撤销 -> 完成记录失效且 `run_is_validate` 拒绝重跑（不可覆写回未完成再触发）；④ `run_is_validate` 是产生完成的唯一途径且同一 experiment 不可二次执行；⑤ `written_by` 不是任何公开形参（不可伪造系统身份）；⑥ 默认台账路径指向生产位置。依据：用户任务书（2026-09-24）第 4 条。",
+      "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点）。",
+      "id_set_note": "13 项 -> 20 项。原 test_is_validate_not_completed_is_rejected 保留（改为「无完成记录」这一更强等价条件），因此 (classname,name) 集合差中**消失 0**；新增 7 项见 added/reason。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "0cd72137ad46ea1656695f7fae6bc576cc3e97d0461d0adef92a0d6e613af770",
+      "sha256_after": "43bc03e1b6bda37a1f34aa88176380400aa7b9fcbd296a39c6a899f6cd35fdd1",
+      "changed": true,
+      "reason": "P6 哈希守卫接续：新增 `_phase2_p6_changed_files()` 与 `PHASE_2_P6` 分支（`_authorized_change` 优先级改为 P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P6）；`test_all_phase2_p4_declared_changes_are_verified` 与 `test_all_phase2_p5_declared_changes_are_verified` 增加 P6 继任分支；`added` 区块的哈希校验也改为「以 P6 端点优先」；新增 `test_all_phase2_p6_declared_changes_are_verified`、`test_phase2_p6_does_not_modify_previous_ledgers`、以及 `test_phase2_p6_is_not_a_required_param_guard`（把「IR-10 签名契约」放进回归层，防止未来为兼容而把形参加回）。依据用户任务书（2026-09-24）IR-10 修复 + 哈希守卫链要求。",
+      "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点）。"
+    }
+  },
+  "added_note": "以下为 P6 新增文件（含新机制与测试）。",
+  "added": {
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "reason": "IR-10 核心新机制（ISV-0.1.0）：`run_is_validate`（系统执行 IS_Validate 的唯一入口，取数复用 `governance.load_segment_series` G1–G7，不新建旁路）、`IsValidateLedger`（append-only；`append_completion` 硬编码 `written_by = SYSTEM`，无对应形参）、`append_revocation`（撤销为追加事实，不删除历史）、`is_validate_record` / `is_validate_completed` / `require_is_validate_completed`（三步 fail-closed 校验：experiment_id 非空 / 有完成记录 / 记录确由系统写入）。不变式：只有系统能产生完成；完成不可逆；同一 experiment 只允许闭环一次（`IS_VALIDATE_ALREADY_CLOSED`）。依据用户任务书（2026-09-24）第 1、2、3 条。",
+      "sha256_after": "47ee350d720d53f3f240d61216b4a67f2231ce7f9f987fdc80224a5adb85ab23"
+    },
+    "reports/phase2-p6-changed-files.json": {
+      "reason": "本清单自身。规则与 P4/P5 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+    }
+  },
+  "regenerated_evidence": {},
+  "not_modified_evidence": [
+    "data/manifests/manifest.json",
+    "configs/split_config.yaml",
+    "configs/wf_config.yaml",
+    "configs/search_space.yaml",
+    "results.tsv",
+    "data/processed/IS_Validate/segment_manifest.json",
+    "experiments/walk_forward_rolling.json",
+    "experiments/walk_forward_expanding.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p5-changed-files.json"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.2",
+    "protocol_version_after": "1.0.3",
+    "change_class": "patch (§16.2: wording / documentation)",
+    "reason": "① §5.4 注明 IS_VALIDATE_COMPLETED 的自证形式是系统写入记录；② §5.5 现状登记表新增两行（completion 来源 = 系统写入；状态不可逆），并把 IR-10 行从「未锁」修订为「无可信状态来源、已修复」；③ §19.1 IR-10 行标注已修复并说明「段本身不加磁盘锁」的理由（§14.3 规定 RESEARCH 相可读 IS_Validate）；④ 文件头新增 v1.0.3 迁移注记。不改变任何裁定内容。",
+    "sha256_after": "36b777b52d88f3edb86fe7df2c9be7bb72b6b6ce0a1ae5b28c42cca7ced0619c",
+    "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。"
+  },
+  "first_time_entries": {
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "reason": "IR-10 修复同步修订测试断言（§5.5 的「本轮不做」-> 已修复契约）。该文件不在任何哈希守卫的参数化列表中，本轮**不**把它纳入守卫（纳入需要 sha256_before，而它此前无任何端点，会引入一条永久豁免）。登记为「已修改但未被哈希守卫覆盖」，以便下一轮决定是否补入。",
+      "changed_in_phase": "PHASE_2_P6",
+      "covered_by_hash_guard": false
+    }
+  }
+}

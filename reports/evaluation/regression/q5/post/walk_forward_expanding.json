@@ -1,0 +1,464 @@
+{
+  "generated_at": "2026-09-23T00:34:11+00:00",
+  "engine": "MA_CROSSOVER_WFO",
+  "engine_note": "第一版 ENGINE TEST：双均线交叉。用途是验证 WFO 引擎正确性，其绩效数字不得解释为真实策略结论。",
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "method": "expanding",
+  "bars_per_day": 24.0,
+  "annualization_factor": 8760.0,
+  "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+  "config_hash": "eb86066abfd5b6ac255f4ad8e3725e9cfee725e90b0fef511a6a086bb376c6b9",
+  "wf_config_hash": "31bdf9edb2693437e036eb3437a4b7ecac162cbe358f354bf4f8db12429e0a78",
+  "wf_config_path": "D:\\Project\\quant\\configs\\wf_config.yaml",
+  "wf_config_source": "configs",
+  "split_config_path": "D:\\Project\\quant\\configs\\split_config.yaml",
+  "split_config_source": "configs",
+  "wf_config_version": "CONFIG-20260922-V01",
+  "is_train_boundary": {
+    "policy": "strict",
+    "is_train": {
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2025-03-31T00:00:00+00:00"
+    },
+    "windows_generated": 2,
+    "windows_kept": 2,
+    "windows_dropped": 0,
+    "violations": [],
+    "enforced": true
+  },
+  "boundary_semantics": "UTC half-open [start, end)",
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005
+  },
+  "init_cash": 10000,
+  "parameter_grid": {
+    "fast_window": [
+      5,
+      10
+    ],
+    "slow_window": [
+      20,
+      30
+    ]
+  },
+  "n_param_combos": 4,
+  "min_trades_is": 30,
+  "min_trades_oos": 10,
+  "ranking": {
+    "primary": "sharpe",
+    "secondary": "total_return",
+    "tertiary": "max_drawdown",
+    "ascending": [
+      false,
+      false,
+      false
+    ]
+  },
+  "ranking_spec": {
+    "fields": [
+      "sharpe",
+      "total_return",
+      "max_drawdown"
+    ],
+    "ascending": [
+      false,
+      false,
+      false
+    ],
+    "source": "wf.ranking.primary/secondary/tertiary + wf.ranking.ascending",
+    "metrics_used": "IS_ONLY"
+  },
+  "wfe_config": {
+    "denominator_min_abs_sharpe": 0.1
+  },
+  "metric_authority": {
+    "authority": "quantlab.evaluation.metrics",
+    "metric_method_version": "METRICS-1.0.0",
+    "trade_basis": "positions",
+    "field_map": [
+      {
+        "field": "total_return",
+        "metric": "total_return",
+        "trade_basis": null
+      },
+      {
+        "field": "sharpe",
+        "metric": "sharpe",
+        "trade_basis": null
+      },
+      {
+        "field": "max_drawdown",
+        "metric": "max_drawdown",
+        "trade_basis": null
+      },
+      {
+        "field": "trades",
+        "metric": "trade_count",
+        "trade_basis": "positions"
+      },
+      {
+        "field": "win_rate",
+        "metric": "win_rate",
+        "trade_basis": "positions"
+      }
+    ],
+    "vectorbt_role": "portfolio_simulation_and_reconciliation_only",
+    "declared_per_window": "canonical_provenance"
+  },
+  "trial_ledger": {
+    "enabled": false,
+    "schema_version": "TRIAL-LEDGER-1.0.0",
+    "status": "SKIPPED",
+    "trial_count_definition": "Trial Count = 已尝试的 trial 总数（含 COMPLETED/REJECTED/FAILED/INVALID/ABORTED），不是「最终选中的策略数」",
+    "ledger_semantics": "append_only; 每行 = 一个被尝试的参数组合"
+  },
+  "windows": [
+    {
+      "window_id": "WF_01",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-05-30T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-05-30T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "is_bars": 3600,
+      "oos_bars": 720,
+      "n_param_combos": 4,
+      "n_eligible_is": 4,
+      "selected_params": {
+        "fast_window": 5,
+        "slow_window": 30
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-05-30T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-05-30T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": -0.792170221238438,
+        "total_return": -0.13894062334309443,
+        "max_drawdown": -0.24100101533784113,
+        "trades": 99,
+        "win_rate": 0.26262626262626265
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": -0.12269396574749225,
+        "sharpe": -6.595225785353543,
+        "max_drawdown": -0.13132212853154523,
+        "trades": 17,
+        "win_rate": 0.11764705882352941
+      },
+      "wfe": 8.325515916317716,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true,
+      "canonical_provenance": {
+        "is": {
+          "engine": "quantlab.evaluation.metrics",
+          "metric_method_version": "METRICS-1.0.0",
+          "trade_basis": "positions",
+          "field_map": [
+            {
+              "field": "total_return",
+              "metric": "total_return",
+              "trade_basis": null
+            },
+            {
+              "field": "sharpe",
+              "metric": "sharpe",
+              "trade_basis": null
+            },
+            {
+              "field": "max_drawdown",
+              "metric": "max_drawdown",
+              "trade_basis": null
+            },
+            {
+              "field": "trades",
+              "metric": "trade_count",
+              "trade_basis": "positions"
+            },
+            {
+              "field": "win_rate",
+              "metric": "win_rate",
+              "trade_basis": "positions"
+            }
+          ],
+          "vectorbt_role": "portfolio_simulation_and_reconciliation_only",
+          "metric_values_source": "canonical_engine",
+          "segment": "Full_Sample",
+          "timeframe": "1h",
+          "starting_capital": 10000.0,
+          "default_trade_basis_when_unspecified": "closed",
+          "n_bars": 3600,
+          "open_trades": 0,
+          "closed_trades": 99
+        },
+        "oos": {
+          "engine": "quantlab.evaluation.metrics",
+          "metric_method_version": "METRICS-1.0.0",
+          "trade_basis": "positions",
+          "field_map": [
+            {
+              "field": "total_return",
+              "metric": "total_return",
+              "trade_basis": null
+            },
+            {
+              "field": "sharpe",
+              "metric": "sharpe",
+              "trade_basis": null
+            },
+            {
+              "field": "max_drawdown",
+              "metric": "max_drawdown",
+              "trade_basis": null
+            },
+            {
+              "field": "trades",
+              "metric": "trade_count",
+              "trade_basis": "positions"
+            },
+            {
+              "field": "win_rate",
+              "metric": "win_rate",
+              "trade_basis": "positions"
+            }
+          ],
+          "vectorbt_role": "portfolio_simulation_and_reconciliation_only",
+          "metric_values_source": "canonical_engine",
+          "segment": "Full_Sample",
+          "timeframe": "1h",
+          "starting_capital": 10000.0,
+          "default_trade_basis_when_unspecified": "closed",
+          "n_bars": 720,
+          "open_trades": 0,
+          "closed_trades": 17
+        }
+      }
+    },
+    {
+      "window_id": "WF_02",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-06-29T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "is_bars": 4320,
+      "oos_bars": 720,
+      "n_param_combos": 4,
+      "n_eligible_is": 4,
+      "selected_params": {
+        "fast_window": 5,
+        "slow_window": 30
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-06-29T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": -1.5118865313187853,
+        "total_return": -0.2553892511672058,
+        "max_drawdown": -0.3434028708600577,
+        "trades": 118,
+        "win_rate": 0.23728813559322035
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": 0.07433979373493704,
+        "sharpe": 2.7694694859804008,
+        "max_drawdown": -0.0747512654717497,
+        "trades": 15,
+        "win_rate": 0.4666666666666667
+      },
+      "wfe": -1.83179718094628,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true,
+      "canonical_provenance": {
+        "is": {
+          "engine": "quantlab.evaluation.metrics",
+          "metric_method_version": "METRICS-1.0.0",
+          "trade_basis": "positions",
+          "field_map": [
+            {
+              "field": "total_return",
+              "metric": "total_return",
+              "trade_basis": null
+            },
+            {
+              "field": "sharpe",
+              "metric": "sharpe",
+              "trade_basis": null
+            },
+            {
+              "field": "max_drawdown",
+              "metric": "max_drawdown",
+              "trade_basis": null
+            },
+            {
+              "field": "trades",
+              "metric": "trade_count",
+              "trade_basis": "positions"
+            },
+            {
+              "field": "win_rate",
+              "metric": "win_rate",
+              "trade_basis": "positions"
+            }
+          ],
+          "vectorbt_role": "portfolio_simulation_and_reconciliation_only",
+          "metric_values_source": "canonical_engine",
+          "segment": "Full_Sample",
+          "timeframe": "1h",
+          "starting_capital": 10000.0,
+          "default_trade_basis_when_unspecified": "closed",
+          "n_bars": 4320,
+          "open_trades": 0,
+          "closed_trades": 118
+        },
+        "oos": {
+          "engine": "quantlab.evaluation.metrics",
+          "metric_method_version": "METRICS-1.0.0",
+          "trade_basis": "positions",
+          "field_map": [
+            {
+              "field": "total_return",
+              "metric": "total_return",
+              "trade_basis": null
+            },
+            {
+              "field": "sharpe",
+              "metric": "sharpe",
+              "trade_basis": null
+            },
+            {
+              "field": "max_drawdown",
+              "metric": "max_drawdown",
+              "trade_basis": null
+            },
+            {
+              "field": "trades",
+              "metric": "trade_count",
+              "trade_basis": "positions"
+            },
+            {
+              "field": "win_rate",
+              "metric": "win_rate",
+              "trade_basis": "positions"
+            }
+          ],
+          "vectorbt_role": "portfolio_simulation_and_reconciliation_only",
+          "metric_values_source": "canonical_engine",
+          "segment": "Full_Sample",
+          "timeframe": "1h",
+          "starting_capital": 10000.0,
+          "default_trade_basis_when_unspecified": "closed",
+          "n_bars": 720,
+          "open_trades": 1,
+          "closed_trades": 14
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "n_windows_total": 2,
+    "n_windows_evaluated": 2,
+    "is_sharpe_mean": -1.1520283762786117,
+    "oos_sharpe_mean": -1.9128781496865712,
+    "wfe_denominator_min_abs_sharpe": 0.1,
+    "wfe_valid_count": 2,
+    "wfe_unstable_count": 0,
+    "wfe_mean": 3.246859367685718,
+    "wfe_median": 3.246859367685718,
+    "wfe_min": -1.83179718094628,
+    "wfe_max": 8.325515916317716,
+    "oos_total_return_mean": -0.024177086006277604,
+    "oos_sharpe_positive_ratio": 0.5,
+    "is_oos_degradation": -0.6604436045800597
+  },
+  "leakage_audit": {
+    "OOS_leakage_detected": false,
+    "flags": [],
+    "policy": "OOS_USED_ONLY_AFTER_PARAMETER_LOCK",
+    "statement": "OOS 仅用于参数锁定后的评估；未参与参数选择/排序/阈值/特征/策略选择"
+  },
+  "env": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas": "3.0.6",
+    "generated_at": "2026-09-23T00:34:11+00:00",
+    "numpy": "2.4.6",
+    "vectorbt": "1.1.0",
+    "freqtrade": null
+  }
+}

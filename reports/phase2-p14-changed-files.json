@@ -1,0 +1,234 @@
+{
+  "phase": "PHASE_2_P14",
+  "generated_at_utc": "2026-09-26T02:36:35+00:00",
+  "latest_update_reason": "P13-D1 断裂的正式登记 + 通用写入前防护（用户授权 2026-09-26）",
+  "authorization": "用户任务书：P13-D1 断裂的正式登记 + 通用写入前防护",
+  "purpose": "① 把 manifest.json 的冻结校验由字节级正式降级为语义级，并在协议中独立成节登记这次真实资产损失；② 建立通用写入前防护（frozen-path preflight），把所有写入类脚本的防护前移到写盘之前。",
+  "predecessor_ledgers": [
+    "reports/phase2-p13-changed-files.json"
+  ],
+  "version_chain": "phase1 -> phase15 -> p4 -> ... -> p12 -> p13 -> p14",
+  "changed": {
+    "scripts/quantlab/__init__.py": {
+      "sha256_before": "94487cfc3c94d2539c793006f6afe30a5a9dc85eb745950af272c979aa891321",
+      "sha256_after": "7807c6adf4ae13b4d188c8cf7376a5de60d983163485440725fde789b58e6ec9",
+      "changed": true,
+      "reason": "导出 `frozen_preflight` 子模块（§21ter 接线）。"
+    },
+    "scripts/quantlab/utils.py": {
+      "sha256_before": "989f45586548e87c533957bbe39ee8cfccf9afb870b52ec300e50b23e0be7b66",
+      "sha256_after": "a15a6475e3c20404d5a76ea454ab096b0df1bee7c7fff71d1373903bfda8b44c",
+      "changed": true,
+      "reason": "`write_json` / `write_json_strict` 默认接入 frozen-path preflight（§21ter）。新增 `preflight` / `intent` 形参，默认 `preflight=True`。"
+    },
+    "scripts/build_manifest.py": {
+      "sha256_before": "71a6cd74a6d98f94f343bd28b9b288db74161460a0c31c41e14985ce767578cb",
+      "sha256_after": "cc5757dfe1ce83117a4e24fff9cbdb9adea174eac62d83824d1e073780964afa",
+      "changed": true,
+      "reason": "写盘前显式 `assert_writable`（§21ter）。**P13-D1 事故的直接防护点**：默认目标 `manifest.json` 现被 fail-closed 拒绝。"
+    },
+    "scripts/download_data.py": {
+      "sha256_before": "febda7a641af00af0b82d4c37d1cfebf37ec2fa01f552e5d2c0cd5c12fe1e903",
+      "sha256_after": "9f473588875547964e67cf9cf5620038227260cc7381272c4c03f824a01ab6ba",
+      "changed": true,
+      "reason": "`write_raw_parquet` 写盘前过 frozen-path 门（§21ter）。RAW 仍为独占写入领域。"
+    },
+    "scripts/resolve_universe.py": {
+      "sha256_before": "303999609a36749aa9b2209815b42e67e7c280261ad84b2daa792252f2fde931",
+      "sha256_after": "8f1a0ba75ff01e4a5d72d9c152e784e11fe2ae7ff6a2a096b4d744bc65b1fabf",
+      "changed": true,
+      "reason": "`--write` 写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/build_segment_manifests.py": {
+      "sha256_before": "c8cc4c1373317dcdfd75fb3a6c181a60d3c69cb27b440ac45d54b4edd1008b53",
+      "sha256_after": "ff5aeeaf3a5607931b6bfbf4a804022c7c03e22fd92293947044965a160b8356",
+      "changed": true,
+      "reason": "写出 segment_manifest 前过 frozen-path 门，intent=`AUTHORIZED_CURRENT_ROUND`（§21ter）。"
+    },
+    "scripts/walk_forward.py": {
+      "sha256_before": "a1655466b5d542e8be0a9efe15f461594af38f1cab71106aa97cb13d67058a47",
+      "sha256_after": "78d2b54d20f8d4ca197f2ea88f9c90aadc600a7c66966f3195a3248bf52cbeda",
+      "changed": true,
+      "reason": "JSON / 两份 CSV 写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/recompute_p11d1_metrics.py": {
+      "sha256_before": "320d34bbba521544de56998de34d2215426cd57ca827742a6f5deeb79fd355ee",
+      "sha256_after": "89926e732ce7f8ee101a67d881e8ebb7936049fd9d8676e5bf138e75b1bcd3c7",
+      "changed": true,
+      "reason": "recompute 产物写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/run_dsr_wiring.py": {
+      "sha256_before": "ed4a4640db2a6056a1ed9b2ebe6a8b4e11fff9be2270fa7ec6a19ce25beff623",
+      "sha256_after": "9e8ba4b3d8fa4a379f91f43828e5f6e9ae92d96178a8930a6a9bd5303feca7dd",
+      "changed": true,
+      "reason": "DSR 接线产物写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/run_ma_crossover_first_pass.py": {
+      "sha256_before": "b4c0ebcda7ca9a9832edef09abf715956baf3578b9a6598ed65527c7aac75a19",
+      "sha256_after": "f53788e96b7ee7e071646ef020f0e89f1b0e2afaa70fc309bd7dde6eef406170",
+      "changed": true,
+      "reason": "MA 首轮摘要写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/run_mean_reversion_second_pass.py": {
+      "sha256_before": "7552845de8a59e739dcf7676d04b73a8145b7cd8c993e577f55ce3af9c8145f7",
+      "sha256_after": "e6445fe4da7f0fd40bfb04c229dc310737ad7ded1dc9a30bbde2358ff93e5810",
+      "changed": true,
+      "reason": "MR 二轮摘要写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/smoke_vbt_backtest.py": {
+      "sha256_before": "e074de5c3aa57c98d37f219c7c6e5648f3940736ff1079738559140a487681d0",
+      "sha256_after": "7531a5d8635e2b33d66b8f83f39f1145278dc5eb925ccd4618cc134651be5b67",
+      "changed": true,
+      "reason": "冒烟产物写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/run_freqtrade_smoke.py": {
+      "sha256_before": "96b491474befd3847983058b9b00a1c601e1fcab36b24e3f577574a1c50187f4",
+      "sha256_after": "0b77b3943feeae5a64f3033a3d13ae775794cfaba7102d3f6ac4c0562d8eadcc",
+      "changed": true,
+      "reason": "freqtrade 冒烟 stdout 写出前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/log_result.py": {
+      "sha256_before": "a72e2b047e41e4b5a901e96b6facdd80fb559336738b5905b7b2b504a9422935",
+      "sha256_after": "97cf10f76b09f114efd61373287dd3676e22baf13208a4baa0b009e3732c87ce",
+      "changed": true,
+      "reason": "`append_row` 写盘（append 模式）前过 frozen-path 门（§21ter）。**注意**：`results.tsv` 是受保护路径 —— append-only 是它的合法变更模式，但仍须显式授权（intent=`AUTHORIZED_CURRENT_ROUND`），不得默认放行。"
+    },
+    "scripts/quantlab/evaluation/schema.py": {
+      "sha256_before": "a922b789c6ec2c1d2de88a7b45e9c2b770da9bedca77f772583fc016c4f316c7",
+      "sha256_after": "1e0e47b215e718b73aaeb0d18ac9d6d64ba1f7e61fab3f3e823eeca4059123a6",
+      "changed": true,
+      "reason": "`write_evaluation_json`（evaluation 包的中心写盘原语）写盘前过 frozen-path 门（§21ter）—— 所有 Evaluation Output 的汇聚点。"
+    },
+    "scripts/quantlab/evaluation/governance.py": {
+      "sha256_before": "7235def83a5da380b798fbdbb7bcc034d7cadf3cb103941bb6b5e09d9888ea87",
+      "sha256_after": "666a523ba086b7206326dd7a00e91d348c9afc0036fba0207d9874e925377b4d",
+      "changed": true,
+      "reason": "`OOSLedger.record_evaluation` 写盘前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "sha256_before": "7d5948cc6b22bcd1c336ffd42311cf1b0bba9b6b2ae304eb097b18afddb1ab4e",
+      "sha256_after": "277088ef095d8fa9b5de398bb5f4043e9413513756d80170c9300ac60a41e929",
+      "changed": true,
+      "reason": "`IsValidateLedger._write` 写盘前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/quantlab/evaluation/param_freeze.py": {
+      "sha256_before": "6128a4c6d5c6de477a463cc1ba7ec924fe6f88fba03f2c4d865c2c6b6f614d67",
+      "sha256_after": "00d8070044aa9b907f0e5ce51aad60067c5ee56b20df79288cb04c8eafffd191",
+      "changed": true,
+      "reason": "`ParamFreezeLedger._write` 写盘前过 frozen-path 门（§21ter）。"
+    },
+    "scripts/quantlab/evaluation/oos.py": {
+      "sha256_before": "f6472b40969fa9b6b54cb01fc30aef297e2fbf8d3a4e1cea49093ab7eeecc302",
+      "sha256_after": "87cd1595d766a04d8d43fbb15d4b4113f27cf4517818417ced06667e21732626",
+      "changed": true,
+      "reason": "TRUE_OOS 结果文件写出前过 frozen-path 门（§21ter，locked OOS 相关）。"
+    },
+    "scripts/quantlab/trials.py": {
+      "sha256_before": "ee8b4f3b924108a631c6a6271065f9d2b89dfad78ad142c8f6cfbac7d5b1cdc1",
+      "sha256_after": "b15770007506eabb83e6375918a5739b5fe4e08988c34d67c46fd5e0bcf14b0c",
+      "changed": true,
+      "reason": "`TrialLedger.append` 写盘前过 frozen-path 门（§21ter）；仍保持 append-only。"
+    },
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "d328071f795a27d80c258ac7d756f6a6b121f39137c4d689d1d7128db7db95a8",
+      "sha256_after": "79170590293a444e49b9f982a814deb8f71c878b4a33ab4fca2b3391e8d723b5",
+      "changed": true,
+      "reason": "新增 §21bis（P13-D1 资产损失登记，独立成节）与 §21ter（写入前防护契约）；版本 1.0.7 → 1.0.8（PATCH）。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": null,
+      "sha256_after": null,
+      "changed": true,
+      "reason": "守卫链扩展至 P14（`successor14` 块 + P14 专项守卫 + manifest.json 语义断言）。",
+      "baseline_note": "自指文件：无法登记自身哈希（不动点问题）。守卫跳过对其哈希校验。"
+    },
+    "tests/acceptance/test_acceptance_criteria.py": {
+      "sha256_before": "2798172ca38d1dcb465a3cdc99ac228ca4e371648d28c140da64d919ccfd58c7",
+      "sha256_after": "2e9d3575197013b80b8f75bed82908d709adc63aaa17664ba40bc3014b3528da",
+      "changed": true,
+      "reason": "A26/A27 与 §21bis 语义断言对齐（manifest.json 走语义级）。"
+    },
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "sha256_before": "3d61faa6c4b6d52e11b45fd18537a91c66a5a1b645e3b4705af08d8210f1190a",
+      "sha256_after": "7a2edb151781083ef500e63fff2fb6c00efb2c74cdc96a8e90fcd6ab772cd2da",
+      "changed": true,
+      "reason": "`test_change_scope_frozen_assets_unchanged` 的 `walk_forward.py` 硬编码端点更新为 P14 端点（§21ter 接线导致该脚本被合法改动）。"
+    }
+  },
+  "added": {
+    "scripts/quantlab/frozen_preflight.py": {
+      "sha256": "05e2e45dadb18be8eaa977c17a0465467a9e4c5b37a5603944ad3295f9fb77d1",
+      "covered_by_hash_guard": false,
+      "reason": "写入前防护内核（协议 §21ter）。"
+    },
+    "tests/unit/test_p14_frozen_path_preflight.py": {
+      "sha256": "bdd108b9f8f99b150b5c0fd65f819852d7c0f8c11c49423116f0b66f2ab67298",
+      "covered_by_hash_guard": false,
+      "reason": "P14 写入前防护测试（模拟冻结路径，不碰真实 locked OOS）。"
+    }
+  },
+  "regenerated_evidence": {
+    "data/manifests/manifest.json": "P13 曾就地覆盖（原始字节永久丢失，见 §21bis）。本轮**不重新生成**，仅将其冻结校验由字节级降级为语义级。"
+  },
+  "new_reports": {
+    "reports/phase2-p14-delivery.md": "P14 交付报告：协议登记内容、台账记录、写入前防护实现、其它写入脚本纳入情况、测试结果、新发现缺陷。"
+  },
+  "frozen_check_downgrade": {
+    "path": "data/manifests/manifest.json",
+    "from": "BYTE_IDENTICAL",
+    "to": "SEMANTIC_DATA_VERSION",
+    "authority": "knowledge/phase2-canonical-protocol.md §21bis",
+    "data_version_archived": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+    "reason": "Phase-1 原始字节在 P13 轮因 `build_manifest.py --universe` 的原地覆盖而**永久丢失**（不可逆、无字节相同副本）。这是**真实的历史资产损失**，不是常规变更；字节级断言已不可能满足。",
+    "irreversible": true
+  },
+  "write_before_protection": {
+    "module": "scripts/quantlab/frozen_preflight.py",
+    "module_version": "FROZEN-PREFLIGHT-0.1.0",
+    "authority": "knowledge/phase2-canonical-protocol.md §21ter",
+    "wired_scripts": [
+      "scripts/build_manifest.py",
+      "scripts/build_segment_manifests.py",
+      "scripts/download_data.py",
+      "scripts/log_result.py",
+      "scripts/quantlab/__init__.py",
+      "scripts/quantlab/evaluation/governance.py",
+      "scripts/quantlab/evaluation/is_validate.py",
+      "scripts/quantlab/evaluation/oos.py",
+      "scripts/quantlab/evaluation/param_freeze.py",
+      "scripts/quantlab/evaluation/schema.py",
+      "scripts/quantlab/trials.py",
+      "scripts/quantlab/utils.py",
+      "scripts/recompute_p11d1_metrics.py",
+      "scripts/resolve_universe.py",
+      "scripts/run_dsr_wiring.py",
+      "scripts/run_freqtrade_smoke.py",
+      "scripts/run_ma_crossover_first_pass.py",
+      "scripts/run_mean_reversion_second_pass.py",
+      "scripts/smoke_vbt_backtest.py",
+      "scripts/walk_forward.py"
+    ],
+    "reviewed_exclusions": {
+      "scripts/diskbench.py": "一次性磁盘基准诊断：只写入 `tempfile` 创建的临时目录，写入路径在结构上不可能落入本仓冻结路径。",
+      "scripts/fetch_freqtrade.py": "下载 Freqtrade 发行包到第三方 vendor 目录（`freqtrade/`），不写本仓任何受冻结/受保护路径。"
+    }
+  },
+  "not_modified_evidence": [
+    "experiments/trial_ledger.tsv",
+    "experiments/is_validate_ledger.json",
+    "experiments/param_freeze_ledger.json",
+    "experiments/oos_evaluation_ledger.json"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "from": "1.0.7",
+    "to": "1.0.8",
+    "change_type": "PATCH",
+    "reason": "新增 §21bis（P13-D1 资产损失登记，独立成节）+ §21ter（写入前防护契约）。不开新裁定，不改判定逻辑/阈值/公式。",
+    "sha256_before": "d328071f795a27d80c258ac7d756f6a6b121f39137c4d689d1d7128db7db95a8",
+    "sha256_after": "79170590293a444e49b9f982a814deb8f71c878b4a33ab4fca2b3391e8d723b5",
+    "protocol_version_before": "1.0.7",
+    "protocol_version_after": "1.0.8",
+    "change_class": "PATCH"
+  }
+}

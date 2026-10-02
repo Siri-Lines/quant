@@ -1,0 +1,407 @@
+{
+  "strategy_id": "ma_crossover",
+  "strategy_version": "ma_crossover-0.1.0",
+  "experiment_id": "EXP-20260925-01-ma-first-pass",
+  "parameters": {
+    "fast_window": 12,
+    "slow_window": 26
+  },
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005
+  },
+  "starting_capital": 10000.0,
+  "steps": {
+    "is_train": {
+      "declared_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2025-03-31T00:00:00+00:00"
+      },
+      "n_bars": 10920,
+      "n_bars_in_market": 5740,
+      "n_position_changes": 474,
+      "total_return": -0.3843792635373804,
+      "note": "参数直接取常见值，未做搜索（用户授权明确不要搜索）"
+    },
+    "is_validate": {
+      "executed": true,
+      "passed": true,
+      "passed_reasons": [],
+      "n_observations": 2160,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "written_by": "SYSTEM",
+      "ledger_path": "D:\\Project\\quant\\experiments\\is_validate_ledger.json",
+      "ledger_created": true,
+      "equity_meta": {
+        "starting_capital": 10000.0,
+        "fees": 0.001,
+        "slippage": 0.0005,
+        "n_bars": 2160,
+        "n_bars_in_market": 1186,
+        "n_position_changes": 95,
+        "total_cost_rate": 0.14250000000000002
+      }
+    },
+    "freeze": {
+      "executed": true,
+      "parameters_hash": "57ce72bb4d9df0d9185ca02c10c7828b1ffc5d7df4aba12d4e8f52a70a6dc526",
+      "parameters_raw": "{\"fast_window\": 12, \"slow_window\": 26}",
+      "parameters_keys": [
+        "fast_window",
+        "slow_window"
+      ],
+      "written_by": "SYSTEM",
+      "ledger_path": "D:\\Project\\quant\\experiments\\param_freeze_ledger.json",
+      "ledger_created": true
+    },
+    "true_oos": {
+      "executed": true,
+      "experiment_id": "EXP-20260925-01-ma-first-pass",
+      "n_observations": 10248,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "output_path": "reports\\phase2-real-strategy-01\\true_oos_evaluation.json",
+      "oos_ledger_created": true,
+      "equity_meta": {
+        "starting_capital": 10000.0,
+        "fees": 0.001,
+        "slippage": 0.0005,
+        "n_bars": 10248,
+        "n_bars_in_market": 5272,
+        "n_position_changes": 435,
+        "total_cost_rate": 0.6525000000000001
+      },
+      "metrics": {
+        "total_return": {
+          "value": -0.4819393244708988,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "cagr": {
+          "value": -0.4300608812059039,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "annualized_return": {
+          "value": -0.1788527741290494,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "volatility": {
+          "value": 0.4194045073325627,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "sharpe": {
+          "value": -0.4264445684348114,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "sortino": {
+          "value": -0.5973750463303904,
+          "status": "WARNING",
+          "reason": "MAR_CONVENTION_UNRATIFIED"
+        },
+        "max_drawdown": {
+          "value": -0.5921795730242356,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "max_drawdown_duration": {
+          "value": 398.1666666666667,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "recovery_time": {
+          "value": null,
+          "status": "NOT_APPLICABLE",
+          "reason": "NOT_RECOVERED_BY_END_OF_SAMPLE"
+        },
+        "calmar": {
+          "value": -0.7262339006555081,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "profit_factor": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "win_rate": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "average_win": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "average_loss": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "trade_count": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "turnover": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "transaction_costs": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "downside_deviation": {
+          "value": 0.29939779913426656,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "average_drawdown": {
+          "value": -0.38365889773049217,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "longest_underwater_period": {
+          "value": 413.6666666666667,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "skewness": {
+          "value": -0.08198250711981965,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "kurtosis_excess": {
+          "value": 9.708949793912913,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "kurtosis_raw": {
+          "value": 12.708949793912913,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "worst_period_return": {
+          "value": -0.04848373965146591,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "best_period_return": {
+          "value": 0.03988278428301717,
+          "status": "COMPLETED",
+          "reason": null
+        }
+      },
+      "risk": {
+        "layer": "P2",
+        "p2_version": "P2-RISK-0.1.0",
+        "definition": "Risk Aggregation Layer (protocol §6 / D6)",
+        "consumes_p1_metrics": [
+          "total_return",
+          "cagr",
+          "annualized_return",
+          "volatility",
+          "sharpe",
+          "sortino",
+          "max_drawdown",
+          "max_drawdown_duration",
+          "recovery_time",
+          "calmar",
+          "profit_factor",
+          "win_rate",
+          "average_win",
+          "average_loss",
+          "trade_count",
+          "turnover",
+          "transaction_costs",
+          "downside_deviation",
+          "average_drawdown",
+          "longest_underwater_period",
+          "skewness",
+          "kurtosis_excess",
+          "kurtosis_raw",
+          "worst_period_return",
+          "best_period_return"
+        ],
+        "out_of_scope": {
+          "risk_of_ruin": "归 P10（§6.4）；P2 第一版不做",
+          "max_position_concentration": "归 P10 Concentration（§6.4）；P2 仅做收益集中度",
+          "liquidity_risk": "归 P2 但第一版不做 —— 需要订单簿/成交量历史，当前输入契约不含",
+          "funding_cost": "项目成本模型缺 funding（既有审计已登记）；P2 不发明"
+        },
+        "metrics": {
+          "exposure": {
+            "value": 0.9999024199843872,
+            "status": "WARNING",
+            "reason": "NOT_RECORDED_AT_TIME_OF_RUN",
+            "unit": "ratio",
+            "method_version": "exposure@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 10248,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "nonzero_bars": 10247,
+            "caveat": "由非零收益 bar 占比近似 —— 输入契约无仓位/持仓时间字段，故本值**不是**精确持仓时间占比"
+          },
+          "leverage": {
+            "value": 16.59557098126072,
+            "status": "WARNING",
+            "reason": "NOT_RECORDED_AT_TIME_OF_RUN",
+            "unit": "dimensionless",
+            "method_version": "leverage@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 10248,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "mean_abs_return": 0.0029214866849843527,
+            "max_abs_return": 0.04848373965146591,
+            "caveat": "收益幅度代理 —— **不是真实杠杆**。输入契约无 position size / margin / notional 字段，故不得解读为账户杠杆倍数"
+          },
+          "tail_risk": {
+            "value": 0.006687900116732056,
+            "status": "COMPLETED",
+            "reason": null,
+            "unit": "ratio",
+            "method_version": "tail_risk@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 10248,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "confidence": 0.95,
+            "var": 0.006687900116732056,
+            "cvar": 0.010883394406736302,
+            "worst_bar_return": -0.04848373965146591,
+            "n_tail_observations": 513,
+            "method": "historical_quantile (non-parametric)"
+          },
+          "risk_concentration": {
+            "value": 0.00268298463206436,
+            "status": "COMPLETED",
+            "reason": null,
+            "unit": "ratio",
+            "method_version": "risk_concentration@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 5112,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "top_bar_share": 0.00268298463206436,
+            "hhi": 0.000456612072507206,
+            "n_positive_bars": 5112,
+            "scope_note": "return concentration（非 position concentration；后者归 P10）"
+          },
+          "risk_adjusted_aggregation": {
+            "value": null,
+            "status": "INSUFFICIENT_DATA",
+            "reason": "INSUFFICIENT_OBSERVATIONS",
+            "unit": "dimensionless",
+            "method_version": "risk_adjusted_aggregation@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": null,
+            "ratification": "NOT_APPLICABLE",
+            "layer": "P2",
+            "parts": {
+              "return_per_unit_turnover": null,
+              "calmar_over_mdd_duration": -0.0018239444972511713,
+              "recovery_to_dd_ratio": null
+            },
+            "missing_inputs": [
+              "recovery_time",
+              "turnover"
+            ]
+          }
+        },
+        "risk_status": "WARNING",
+        "metric_status_counts": {
+          "COMPLETED": 2,
+          "WARNING": 2,
+          "NOT_PERFORMED": 0,
+          "NOT_APPLICABLE": 0,
+          "INSUFFICIENT_DATA": 1,
+          "INVALIDATED": 0,
+          "FAILED": 0
+        },
+        "metadata_completeness": {
+          "exposure": false,
+          "leverage": false,
+          "tail_risk": true,
+          "risk_concentration": true,
+          "risk_adjusted_aggregation": false
+        },
+        "release_note": "P2 第一版（v0.1.0）：能跑的最小实现，尚未达到协议 §6.5 的元数据完备度。部分指标为近似代理（见各指标 caveat）。",
+        "verdict_block": {
+          "layer": "P2",
+          "verdict": "LOW_RISK_SIGNAL",
+          "all_signals": [
+            "LOW_RISK_SIGNAL"
+          ],
+          "flags": [],
+          "ratification": "UNRATIFIED",
+          "note": "启发式解读（阈值 0.05 / 0.5 为本版经验值，**未经项目批准**），不得作为权威口径引用；仅用于『值得进一步看』的提示。"
+        }
+      },
+      "governance": {
+        "phase": "FROZEN_EVALUATION",
+        "gate": "governance.load_segment_series (G1–G7)",
+        "ledger": {
+          "path": "D:\\Project\\quant\\experiments\\oos_evaluation_ledger.json",
+          "exists": true,
+          "n_evaluations": 1,
+          "experiment_ids": [
+            "EXP-20260925-01-ma-first-pass"
+          ]
+        },
+        "is_validate_record": {
+          "record_kind": "IS_VALIDATE_COMPLETED",
+          "experiment_id": "EXP-20260925-01-ma-first-pass",
+          "segment": "IS_Validate",
+          "executed_at": "2026-09-25T02:02:55+00:00",
+          "written_by": "SYSTEM",
+          "is_validate_version": "ISV-0.3.0",
+          "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+          "configuration_version": "CONFIG-20260922-V01",
+          "code_version": "66f8f226bbad0e9b17e3dc94022ec8ea1110fa9b3b15f78ea1da38036aaf3a78",
+          "declared_range": {
+            "start": "2025-04-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "observed_range": {
+            "start": "2025-04-01T00:00:00+00:00",
+            "end": "2025-06-29T23:00:00+00:00"
+          },
+          "n_observations": 2160,
+          "evaluation_status": "INSUFFICIENT_DATA",
+          "result_hash": "1c0a5cb94ee877c435faf0338635759a44b60d6f562806df15c7376d372b1a0f",
+          "passed": true,
+          "passed_reasons": [],
+          "passed_definition": "IS_Validate 阶段被完整执行、未中途报错、未跳过应覆盖的数据段 -> PASSED。纯流程完整性检查，不含任何性能/指标阈值。",
+          "status": "COMPLETED"
+        },
+        "param_freeze_record": {
+          "record_kind": "PARAMETER_FROZEN",
+          "experiment_id": "EXP-20260925-01-ma-first-pass",
+          "frozen_at": "2026-09-25T02:02:55+00:00",
+          "written_by": "SYSTEM",
+          "param_freeze_version": "PFZ-0.2.0",
+          "parameters": "{\"fast_window\": 12, \"slow_window\": 26}",
+          "parameters_hash": "57ce72bb4d9df0d9185ca02c10c7828b1ffc5d7df4aba12d4e8f52a70a6dc526",
+          "parameters_keys": [
+            "fast_window",
+            "slow_window"
+          ],
+          "strategy_id": "ma_crossover",
+          "strategy_version": "ma_crossover-0.1.0",
+          "search_space_hash": "",
+          "parameter_grid_hash": "",
+          "evaluation_type": "TRUE_OOS"
+        }
+      }
+    }
+  }
+}

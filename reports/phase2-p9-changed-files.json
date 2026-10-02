@@ -1,0 +1,126 @@
+{
+  "phase": "PHASE_2_P9",
+  "generated_at_utc": "2026-09-25T02:10:00+00:00",
+  "latest_update_reason": "首个真实策略接入：MA 交叉跑通 IS_Train → IS_Validate → Freeze → TRUE_OOS，并把 P3/IS_Validate 的占位权益替换为真实策略权益（可选注入路径）",
+  "authorization": "用户任务书（2026-09-25）：接入首个真实策略——简单双均线交叉，跑通完整流程。范围：① 策略=最简单双均线交叉，只用 fast/slow 两个参数，上穿开多/下穿平仓，不做空、不加止损、不加仓位管理、不加过滤条件；② 标的=延续 BTC/USDT:USDT，1h；③ 数据窗口=沿用既有 Research Config 已定义的 IS_Train / IS_Validate / TRUE_OOS，不重定义边界；④ **真实权益曲线**（硬性要求）=P3 目前用占位符 close/close[0]*capital，本轮必须替换为基于策略实际持仓/信号计算的真实权益（在场内跟随价格、不在场内权益不变）；⑤ 完整走一遍流程（IS_Train 定参 / IS_Validate 写入 is_validate_ledger / Freeze 写入 param_freeze_ledger / TRUE_OOS 产出 P2 风险与终局结果）；⑥ 确认两条台账首次产生生产记录。明确不做：不做参数优化、不做多组比较、不修改协议、不新增 IR、不因结果好看或不好看调整判定逻辑或阈值。",
+  "purpose": "登记 Phase 2 P9（首个真实策略接入轮）对既有生产代码与测试的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 / P8 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json"
+  ],
+  "version_chain": [
+    "PHASE_1_BASELINE",
+    "PHASE_1_5",
+    "PHASE_2_P4",
+    "PHASE_2_P4",
+    "PHASE_2_P5",
+    "PHASE_2_P6",
+    "PHASE_2_P7",
+    "PHASE_2_P8",
+    "PHASE_2_P9"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P8 -> P7 -> P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P9 允许：为 `evaluate_true_oos` / `run_is_validate` 增加**可选** `equity` 注入形参（默认 `None`）—— 这是用户任务书第 4 条（真实权益硬性要求）的唯一实现路径；`None` 时逐位保持既有代理权益行为，故 868 基线中的既有断言不受影响。",
+    "P9 允许：`tests/unit/test_phase2_canonical_protocol.py::test_experiments_dir_artifacts_unchanged` 的期望集合新增三条系统写入台账 —— 它们正是本轮被授权产出的**生产记录**（IR-10 / IR-7+UD-9 / P3 留痕），不是漂移；`trial_ledger.tsv` 仍必须不存在（本轮未做参数搜索）。"
+  ],
+  "changed": {
+    "scripts/quantlab/evaluation/oos.py": {
+      "sha256_before": "045ddde894c10d267d20e7b275feb292568fb329d3380f6051dca29854673a34",
+      "sha256_after": "8ab1d41ca1c4b7fe93f995846dd10d458b7cbddbc7574089c7d36d9c8e475d46",
+      "changed": true,
+      "reason": "用户任务书（2026-09-25）第 4 条（真实权益曲线硬性要求）。`evaluate_true_oos` 新增 keyword-only 形参 `equity: pd.Series | None = None`；原 `equity = _equity_from_close(close, cap)` 一行替换为 `equity = _resolve_equity(equity, close, cap, segment=TRUE_OOS_SEGMENT)`。新增 `_resolve_equity`（选取真实权益或代理权益；给出时做**索引逐位一致性**校验，不一致抛 `FreezeViolation`）。**为什么强校验而非对齐/重排/ffill**：权益与观测段错位会**静默**产出错误指标，而 TRUE_OOS 是一次性终局评估、不存在「下次再修」的机会。`_equity_from_close` 保留原样（`equity=None` 路径逐位不变 ⇒ 既有 44 项 P3 单测不受影响）；其 docstring 补充说明「真实策略接入时本函数不被调用」。",
+      "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点；P8 未改本文件）。"
+    },
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "sha256_before": "05e84fc15363d6a81fe4f896775d19f95224215fd38ba8994553de9f665b2039",
+      "sha256_after": "55e4397cba573861d2a6833359592fd25b1c6e521a0d0a6fd6b9e57f7b3f8941",
+      "changed": true,
+      "reason": "用户任务书（2026-09-25）第 4 条（真实权益曲线硬性要求）。`run_is_validate` 新增 keyword-only 形参 `equity: pd.Series | None = None`；原 `equity = _equity_from_close(close, cap)` 一行替换为 `equity = _resolve_equity(equity, close, cap, segment=IS_VALIDATE_SEGMENT)`。新增 `_resolve_equity`（与 P3 同构：`None` -> 代理权益逐位不变；给出 -> 索引逐位一致性校验，不一致抛 `FreezeError`）。`_equity_from_close` 保留原样。**注意**：本改动**不**触碰 `IS_VALIDATE_PASSED` 判定逻辑（`_judge_is_validate_passed` 的入参仍全部是流程量、无任何指标数值）—— 授权明文禁止因结果调整判定逻辑。模块版本号 `ISV-0.3.0` **不变**（无语义变更，纯新增可选形参）。",
+      "baseline_note": "sha256_before 取自 P8 清单中本文件的 sha256_after（P8 端点）。"
+    },
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "sha256_before": "6e134b165357524307145d123eebb1426e9f191888934c47d82dc90791659abc",
+      "sha256_after": "26caa4fbdf4e9b71a0117f702a83bca69c895cacf26a93f26543089a462c9a87",
+      "changed": true,
+      "reason": "`test_experiments_dir_artifacts_unchanged` 的期望集合新增三条**系统写入台账**（`is_validate_ledger.json` / `param_freeze_ledger.json` / `oos_evaluation_ledger.json`）。这三条是 P9 被授权产出的生产记录（用户在任务书第 6 条明确要求确认它们首次产生），不是漂移；该断言原本的语义是「本轮未新增实验产物」，本轮**确实**新增了 —— 断言必须随事实前进，否则会**阻止**被授权的工作。同时保留 `trial_ledger.tsv` 必须不存在（本轮未做参数搜索，见 `test_no_production_trial_ledger_was_created`）。另：期望集合改用 `sorted(...)` 包裹以匹配 `glob()` 的字母序（原写法靠巧合正确）。",
+      "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点 `6e134b16…`）—— 本文件在 P8 未被改动，故 P9 的紧邻上期端点回退至 P7。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "a4991a86fd05d5391a21bfcd774fa8c89a5bad6bc68356b0fb38ae9b8d5071c3",
+      "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+      "changed": true,
+      "self_referential": true,
+      "reason": "P9 哈希守卫接续：新增 `_phase2_p9_changed_files()`；`_authorized_change` 优先级改为 P9 > P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P9；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P9 分支与**自指豁免**；`test_all_phase2_p4/p5/p6/p7/p8_declared_changes_are_verified` 各增加 P9 继任分支；新增 `test_all_phase2_p9_declared_changes_are_verified` / `test_phase2_p9_does_not_modify_previous_ledgers` / `test_phase2_p9_records_no_protocol_bump`。",
+      "baseline_note": "**自指哈希（self-referential）**：本文件是守卫本体，若在清单里登记自己的 sha256_after，登记这一动作本身即改变文件内容 ⇒ 哈希立刻失效。项目实测 8 轮不收敛 ⇒ 数学上不可能自洽。故 sha256_after 写占位 `PLACEHOLDER_SELF_REFERENTIAL`，并在守卫中以 `_SELF_REFERENTIAL_FILES` 显式豁免其哈希校验（该豁免本身要求本条目声明自指性质，不是静默放行）。sha256_before 取自 P8 清单中本文件的 sha256_after（P8 端点）。",
+      "reason_guard_self_reference": "守卫已把本文件纳入 `_SELF_REFERENTIAL_FILES`；`test_untouched_files_match_frozen_baseline` 对该文件只校验「reason 非空 + baseline_note 声明自指」，不校验哈希。"
+    }
+  },
+  "added_note": "以下为 P9 新增文件。`scripts/quantlab/strategies/**` 与 `scripts/run_ma_crossover_first_pass.py` 是首次纳入 `code_version` scope 的新代码（scope = `scripts/quantlab/**/*.py`）；`run_ma_crossover_first_pass.py` 位于 `scripts/` 顶层、**不在** code_version scope 内（与既有 `scripts/*.py` 惯例一致）。",
+  "added": {
+    "scripts/quantlab/strategies/__init__.py": {
+      "sha256": "3be8e98cd3e693c2fcc58c40ca4222b9ac7abd928e12364b199c49bc71f61852",
+      "covered_by_hash_guard": false,
+      "reason": "策略适配层包入口（新包）。首个真实策略 `ma_crossover` 的导出面。本包**不属于**评估引擎：策略只产生目标仓位/权益曲线，评估通过 `EvaluationInput` 消费，两者解耦（D15 命名约束：strategy_id != trial_id != experiment_id）。`covered_by_hash_guard: false` —— 新文件不动守卫基线；**下一轮**正式纳入。"
+    },
+    "scripts/quantlab/strategies/ma_crossover.py": {
+      "sha256": "caf9c4ea73448852e2d6096a34218eb4eb8ecee9d8aa368d377baf3bf02a1d0e",
+      "covered_by_hash_guard": false,
+      "reason": "双均线交叉策略（首个真实策略）。`MACrossoverParams`（仅 fast_window / slow_window，`__post_init__` 强制 fast < slow 且 fast >= 2）；`compute_signals`（状态式判定 `fast > slow`，warm-up 期置 0）；`signals_to_equity`（**唯一时序转换点**：`pos = target.shift(1)`，`equity_t = equity_{t-1} * (1 + pos_{t-1} * r_t - cost_t)`，成本在仓位变化的 bar 上单边扣除）；`build_equity_for_segment`。首 bar 归属为 0（保守，无未来函数）。`covered_by_hash_guard: false` —— 下一轮纳入。"
+    },
+    "scripts/run_ma_crossover_first_pass.py": {
+      "sha256": "b4c0ebcda7ca9a9832edef09abf715956baf3578b9a6598ed65527c7aac75a19",
+      "covered_by_hash_guard": false,
+      "reason": "首个真实策略完整流程的可复现执行脚本（`--outdir reports/phase2-real-strategy-01`）。逐步执行 IS_Train 定参 -> run_is_validate -> freeze_parameters -> evaluate_true_oos，并把每步的**台账写入是否成功**与 OOS 结果写入 `first_pass_summary.json`。不含参数搜索、不含多组比较。`covered_by_hash_guard: false`；且位于 `scripts/` 顶层 ⇒ 不在 `CODE_VERSION_SCOPE_INCLUDE` 内。",
+      "note": "该脚本产出 `reports/phase2-real-strategy-01/`（首次运行证据），已随后落盘。"
+    },
+    "reports/phase2-p9-changed-files.json": {
+      "reason": "本清单自身。规则与 P4/P5/P6/P7/P8 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+    }
+  },
+  "regenerated_evidence": {
+    "reports/phase2-real-strategy-01/true_oos_evaluation.json": {
+      "sha256": null,
+      "reason": "**首次真实策略 TRUE_OOS 终局评估产出**（P3 写入，`evaluate_true_oos(outdir=...)`）。这是本轮的核心证据：证明流水线被真实策略数据流经。注意本次运行**不是**测试夹具——它是生产台账的第一条记录所对应的评估。其 sha256 记录在 `experiments/oos_evaluation_ledger.json` 的 `result_hash`（bca793873b926e2181183028810be0d170ef72c2b2859ce97f868265398892e4）。"
+    },
+    "reports/phase2-real-strategy-01/first_pass_summary.json": {
+      "sha256": null,
+      "reason": "本轮逐步执行摘要（各步台账写入结果 + OOS 指标 + P2 风险块）。由 `scripts/run_ma_crossover_first_pass.py` 写出，供报告引用。"
+    }
+  },
+  "not_modified_evidence": [
+    "scripts/quantlab/evaluation/param_freeze.py",
+    "scripts/quantlab/evaluation/engine.py",
+    "scripts/quantlab/evaluation/contracts.py",
+    "scripts/quantlab/evaluation/governance.py",
+    "scripts/quantlab/evaluation/metrics.py",
+    "scripts/quantlab/evaluation/risk.py",
+    "scripts/quantlab/evaluation/schema.py",
+    "scripts/quantlab/evaluation/status.py",
+    "scripts/quantlab/evaluation/wfa.py",
+    "scripts/quantlab/utils.py",
+    "scripts/quantlab/access.py",
+    "scripts/quantlab/versioning.py",
+    "configs/split_config.yaml",
+    "configs/wf_config.yaml",
+    "knowledge/phase2-canonical-protocol.md"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.5",
+    "protocol_version_after": "1.0.5",
+    "change_class": "NO_CHANGE",
+    "reason": "用户任务书（2026-09-25）明文「不修改协议、不新增 IR」。本轮为**实现层**改动（新增可选形参 + 新增策略代码 + 首次生产记录），未产生任何新的语义裁定，故协议**保持 1.0.5 不变**。真实策略接入不改变任何既有条款的含义：IS_VALIDATE_PASSED 仍是纯流程判定（本轮未触碰其判据）、PARAMETER_FROZEN 仍由系统写入记录满足（本轮未触碰其实现）、TRUE_OOS 仍 one-shot。",
+    "sha256_after": null,
+    "sha256_before": null,
+    "note": "协议文件未改动 ⇒ 前后哈希相同；此处登记以显式声明「本轮无协议变更」这一事实，避免被误读为漏登记。"
+  }
+}

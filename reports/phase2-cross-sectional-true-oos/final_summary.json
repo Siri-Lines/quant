@@ -1,0 +1,156 @@
+{
+  "phase": "P15-cross-sectional-final",
+  "experiment_id": "EXP-20260926-02-cs-final",
+  "strategy_id": "cross_sectional",
+  "strategy_version": "cross_sectional-0.1.0",
+  "parameters": {
+    "signal_family": "momentum",
+    "ranking_window": 72,
+    "n_quantiles": 8,
+    "rebalance_frequency": 336,
+    "weighting": "equal_weight"
+  },
+  "selected_trial_id": "EXP-20260926-01-cs-is-iter::is-train::momentum-w72-q8-r336-equal_weight",
+  "universe_ref": "configs/universe.yaml",
+  "universe_hash": "c0f77436fde53f92d968b917879f7f30e6c800dda49771772eb8a0fd814ecb2a",
+  "universe_size": 40,
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005,
+    "funding": null
+  },
+  "code_version": "99ec7f6c129e20990159831796411d938124bd25faf717df36c49c8c09138a3e",
+  "steps": {
+    "is_validate": {
+      "executed": false,
+      "error_type": "IsValidateAlreadyClosed",
+      "error": "IS_VALIDATE_ALREADY_CLOSED: experiment_id='EXP-20260926-02-cs-final' 的 IS_Validate 已由系统执行过（闭环）。协议 §5.2 第 5 条禁止反复读取验证窗口形成隐性 selection loop；撤销**不会**重新开放该窗口，如需重新验证请新建 Experiment ID（协议 §14.2 同源规则）。"
+    },
+    "freeze": {
+      "executed": false,
+      "error_type": "ParametersAlreadyFrozen",
+      "error": "PARAMETERS_ALREADY_FROZEN: experiment_id='EXP-20260926-02-cs-final' 的参数已由系统冻结过。协议 §14.2 规定 TRUE_OOS 之后不得修改策略参数；同理，**冻结之后如需调整参数必须新建 Experiment ID**。撤销不会重新开放冻结窗口 —— 否则「撤销 + 换参数重冻结」将绕过本条。"
+    },
+    "true_oos": {
+      "executed": false,
+      "error_type": "EvaluationAlreadyPerformed",
+      "error": "OOS_ALREADY_EVALUATED: experiment_id='EXP-20260926-02-cs-final' 已评估过 TRUE_OOS（已于 2026-09-26T04:31:56+00:00 评估）。须新建 Experiment ID（协议 §7.3 / §14.2）。"
+    },
+    "final_trial": {
+      "trial_id": "EXP-20260926-01-cs-is-iter::is-train::momentum-w72-q8-r336-equal_weight",
+      "trial_added_this_run": false,
+      "already_registered": true
+    }
+  },
+  "dsr_n": {
+    "execution_count": 272,
+    "trial_count": 272,
+    "unique_parameter_count": 2,
+    "selection_opportunity_count": 272,
+    "dsr_n": 272,
+    "dsr_n_status": "COMPUTED",
+    "dsr_n_source": "trial_ledger(unique trial_id with counts_toward_dsr_n==true; rows_true=272, unique_ids=272)",
+    "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。",
+    "dsr_n_definition_version": "DSR-N-1.0.0",
+    "counts_toward_dsr_n_true_rows": 272,
+    "counts_toward_dsr_n_unknown_rows": 0,
+    "forbidden_n_sources_note": [
+      "len(df)",
+      "number of windows",
+      "number of executions",
+      "number of rows",
+      "number of simulations"
+    ],
+    "history_has_unknown_rows": false,
+    "historical_dsr_n": "NOT_APPLICABLE",
+    "ledger_path": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+  },
+  "dsr": {
+    "value": 0.10072056701593504,
+    "status": "COMPLETED",
+    "reason": null,
+    "method": "BLP2014-DSR",
+    "formula": "Φ((SR_obs − SR*)/σ(SR))",
+    "source": "Bailey & López de Prado (2014), JPM 40(5); PSR: Bailey & López de Prado (2012), JOR 15(2); SE: Mertens (2002); approved by Phase 2 DSR Prerequisite Authorization (2026-09-23)",
+    "method_version": "dsr@DSR-1.0.0",
+    "n_observations": 10920,
+    "inputs": {
+      "observed_sharpe": {
+        "value": 0.015162240071715925,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "cross_sectional(EXP-20260926-01-cs-is-iter::is-train::momentum-w72-q8-r336-equal_weight)",
+        "frequency": "per_bar"
+      },
+      "trial_count": {
+        "value": 272,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+      },
+      "sample_size": {
+        "value": 10920,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "IS_Train bar count"
+      },
+      "skewness": {
+        "value": 0.2617095972978295,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "population_moments",
+        "estimator": "population"
+      },
+      "kurtosis": {
+        "value": 10.253388330372903,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "population_moments",
+        "estimator": "population"
+      },
+      "annualization_factor": null,
+      "return_frequency": {
+        "value": "1h",
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "config"
+      },
+      "expected_max_sharpe": null,
+      "conversions": {
+        "observed_sharpe_per_bar": 0.015162240071715925,
+        "observed_sharpe_frequency": "per_bar",
+        "expected_max_sharpe_per_bar": 0.027366381122966806,
+        "annualization_factor": null,
+        "rule": "SR_bar = SR_ann / √AF；SE(SR_ann) = √AF·SE(SR_bar)（估计量线性缩放）"
+      }
+    },
+    "intermediate": {
+      "sr_per_bar": 0.015162240071715925,
+      "se_sharpe_per_bar": 0.00955346909999016,
+      "se_sharpe_annualized": null,
+      "e_max_z": 2.8645490801864835,
+      "expected_max_sharpe_per_bar": 0.027366381122966806,
+      "expected_max_sharpe_source": "derived: E[max Z_N]·σ(SR_obs)",
+      "z_score": -1.277456484499798
+    },
+    "known_approximations": [
+      "emax_blp2014_closed_form",
+      "plugin_moments_error_not_propagated",
+      "independent_trials_assumption",
+      "v_srn_approximated_by_se_squared"
+    ]
+  },
+  "psr_counterfactual": {
+    "value": 0.9437541626915524,
+    "intermediate": {
+      "sr_per_bar": 0.015162240071715925,
+      "se_sharpe_per_bar": 0.00955346909999016,
+      "se_sharpe_annualized": null,
+      "e_max_z": 0.0,
+      "expected_max_sharpe_per_bar": 0.0,
+      "expected_max_sharpe_source": "derived: E[max Z_N]·σ(SR_obs)",
+      "z_score": 1.5870925956866853
+    }
+  },
+  "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。"
+}

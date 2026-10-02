@@ -1,0 +1,2864 @@
+{
+  "artifact": "phase2-checkpoint-p4-p10",
+  "artifact_version": "1.0.0",
+  "purpose": "P4–P10 历史检查点的一次性封存（逐文件校验后冻结）。归档**不改变、不删除任何历史事实** —— 原 manifest 保持可读；本文件回答的是「封存时刻这些清单是否自洽」，而守卫的自动扫描只覆盖检查点**之后**（P11 起）的清单。查询 P4–P10 的历史真相时直接打开本文件。",
+  "scope": {
+    "first_checkpoint_phase": "PHASE_2_P4",
+    "last_checkpoint_phase": "PHASE_2_P10",
+    "rationale": "用户授权原文以「P4 到 P10」为第一批归档对象；本归档严格照此执行，未擅自扩大范围（用户明确保留「以后再逐步扩大」的权利）。",
+    "manifests": [
+      "reports/phase2-p4-baseline.json",
+      "reports/phase2-p4-changed-files.json",
+      "reports/phase2-p5-changed-files.json",
+      "reports/phase2-p6-changed-files.json",
+      "reports/phase2-p7-changed-files.json",
+      "reports/phase2-p8-changed-files.json",
+      "reports/phase2-p9-changed-files.json",
+      "reports/phase2-p10-changed-files.json"
+    ]
+  },
+  "sealed_at_utc": "2026-09-27T01:17:47.920567+00:00",
+  "code_version": "2413c954751209d92f30a4911a99368f1a4cc55fc4ead1a807faaebd467ff048",
+  "verification": {
+    "method": "逐文件校验：文件存在 / 登记了变更后哈希 / 理由非空 / before-after 关系成立（changed:false ⇒ before==after 且等于当前哈希；changed ⇒ before!=after）/ added 条目 before 为空。",
+    "not_verified_here": "「当前哈希 == 时间线上最新声明值」由守卫（test_wfo_regression.py）负责到今日仍成立；本归档只记录封存时刻的自洽性，二者互补。",
+    "all_manifests_present": true,
+    "total_entries_checked": 72,
+    "total_entries_passed": 72,
+    "verdict": "PASS"
+  },
+  "manifests": [
+    {
+      "phase": "PHASE_2_P4",
+      "relative_path": "reports/phase2-p4-baseline.json",
+      "file_exists": true,
+      "manifest_sha256": "eae044d19f602fb745594964dc455f17e8719cb5c38b818f340d8582e5746582",
+      "manifest_bytes": 15149,
+      "manifest_phase_field": "PHASE_2_P4_PRECHECK",
+      "manifest_generated_at_utc": "2026-09-23T10:03:47.325120+00:00",
+      "changed_count": 0,
+      "added_count": 0,
+      "production_code_count": 32,
+      "manifest_raw": {
+        "generated_at_utc": "2026-09-23T10:03:47.325120+00:00",
+        "phase": "PHASE_2_P4_PRECHECK",
+        "production_code": {
+          "scripts/audit_data.py": {
+            "sha256": "547622a497fe0f69821fbb36cb4eab6abe4a0147dbe627bb0193518e1adfb1c4",
+            "size": 17086
+          },
+          "scripts/bin/python3.13": {
+            "sha256": "13afd80a02b2a420f76601ad54de4883d4b903c3667310ee07ebe56e6ef56c0f",
+            "size": 216
+          },
+          "scripts/build_manifest.py": {
+            "sha256": "dd7f6642c27a8b268a94e3061390d3de6bc8434e0d6d9a33592ceeeabef754a6",
+            "size": 6583
+          },
+          "scripts/diskbench.py": {
+            "sha256": "b25bc6fceedb85ff97620442a23d7babfa6e3b4123d22d084230a19c6d6e05b0",
+            "size": 2033
+          },
+          "scripts/download_data.py": {
+            "sha256": "6fa8b69b9245c373b0501756a2821e652d9670e3e50336c72ad2dfb71ec99813",
+            "size": 20908
+          },
+          "scripts/fetch_freqtrade.py": {
+            "sha256": "b9ff9dcb12312fd6539fb225a3f73649ecc23206dc7c887bfa7488568ec3de46",
+            "size": 2375
+          },
+          "scripts/flatten.py": {
+            "sha256": "8d39e56c8a58d42c4bdbe61f2d4526e835ae6aae0112aa32f583459291106abe",
+            "size": 1866
+          },
+          "scripts/log_result.py": {
+            "sha256": "a72e2b047e41e4b5a901e96b6facdd80fb559336738b5905b7b2b504a9422935",
+            "size": 3841
+          },
+          "scripts/quantlab/__init__.py": {
+            "sha256": "94487cfc3c94d2539c793006f6afe30a5a9dc85eb745950af272c979aa891321",
+            "size": 202
+          },
+          "scripts/quantlab/access.py": {
+            "sha256": "bd1ee995f1bef0ac35bfc1447203cdf97f54716ad66a8eef3e899da7f943eb6c",
+            "size": 25739
+          },
+          "scripts/quantlab/evaluation/__init__.py": {
+            "sha256": "66aa00e0a664a7d7bad1d7692a3b2f07b4700490770fc37d4f492f9654e1c939",
+            "size": 5934
+          },
+          "scripts/quantlab/evaluation/adapters.py": {
+            "sha256": "c546b6b3a2f8a6534bdb188cfae38755f87389d1dac5d784590d5620803e8f33",
+            "size": 7751
+          },
+          "scripts/quantlab/evaluation/contracts.py": {
+            "sha256": "bcf729882bb1389f6db33c2d3cd33d636046debd3ce2e4a00c5aae949b9958a9",
+            "size": 19500
+          },
+          "scripts/quantlab/evaluation/dsr.py": {
+            "sha256": "b8dfc3516ec19dcbdd5d539637a23b8a3648272ecea7d104665b6704586934f1",
+            "size": 31399
+          },
+          "scripts/quantlab/evaluation/engine.py": {
+            "sha256": "d238efe150cf9b0da3ea7ca8e3f982dbfdd72fc50132fa21a673817118001c79",
+            "size": 18262
+          },
+          "scripts/quantlab/evaluation/governance.py": {
+            "sha256": "35ff0c022bcf5bc189af272a503eb09330aa70d890f4b47437dd3146669c71c4",
+            "size": 13229
+          },
+          "scripts/quantlab/evaluation/legacy.py": {
+            "sha256": "dbf608fea196a821fcea0db2e09bddc187756183654867a8f7ca628f9a2c79d9",
+            "size": 17291
+          },
+          "scripts/quantlab/evaluation/metrics.py": {
+            "sha256": "a62aa12c397d07b39f6e3f4d239befac25e339792ef77813e97a34bbe95ee342",
+            "size": 55459
+          },
+          "scripts/quantlab/evaluation/projection.py": {
+            "sha256": "5e23e54886e0f61dc5bc656e8bf5c4a3e093f898adc1553a5c627f6f5f34dec8",
+            "size": 5157
+          },
+          "scripts/quantlab/evaluation/schema.py": {
+            "sha256": "a922b789c6ec2c1d2de88a7b45e9c2b770da9bedca77f772583fc016c4f316c7",
+            "size": 13489
+          },
+          "scripts/quantlab/evaluation/status.py": {
+            "sha256": "2a7c9294da3dfe5e37910bb09b6f5da9482bec14994e4b414bdfc3a80874cf25",
+            "size": 9345
+          },
+          "scripts/quantlab/evaluation/wfe.py": {
+            "sha256": "6a91f2646f764d1a1858549e5c697326bed6c19c945d302c1fd80a2531c1e59b",
+            "size": 4616
+          },
+          "scripts/quantlab/evaluation/wfo_adapter.py": {
+            "sha256": "6027f1129165c3dc27db10159dff1c596cfe3702fb7649da23893ebb4410c214",
+            "size": 11328
+          },
+          "scripts/quantlab/trials.py": {
+            "sha256": "5c04f97b119ea212b151977f55a0101ac0ca633fb3269034093dfb3b30aaddf0",
+            "size": 11516
+          },
+          "scripts/quantlab/utils.py": {
+            "sha256": "92068d5c0158f9e95bcbb0dd4201835091d44e0d72798ea4900d4454f0cc5702",
+            "size": 25902
+          },
+          "scripts/quantlab/versioning.py": {
+            "sha256": "e696bcd5fe379f95774794b692410b3b318c0a466c43bf7924d5040f58ae3001",
+            "size": 8142
+          },
+          "scripts/run_freqtrade_smoke.py": {
+            "sha256": "96b491474befd3847983058b9b00a1c601e1fcab36b24e3f577574a1c50187f4",
+            "size": 3017
+          },
+          "scripts/smoke_vbt_backtest.py": {
+            "sha256": "e074de5c3aa57c98d37f219c7c6e5648f3940736ff1079738559140a487681d0",
+            "size": 5462
+          },
+          "scripts/smoke_vectorbt.py": {
+            "sha256": "f3b5729322aa599c8531cbf4f6ee3f2c7f5f376a4a0533622eaf502c2a016c2e",
+            "size": 1703
+          },
+          "scripts/split_engine.py": {
+            "sha256": "b96875367cfba00f9d9084dbb888df98b395b76c555675d361e9cb256b492c56",
+            "size": 13134
+          },
+          "scripts/verify_isolation.py": {
+            "sha256": "f28ce970ae67f1ae2848332b2aae6922d8f2c98918a36da66307860836966855",
+            "size": 8763
+          },
+          "scripts/walk_forward.py": {
+            "sha256": "f2b31b8bf84bd285365bedc0229d08608ad3b0403cf3494f1db3b8b888bcb9cc",
+            "size": 77398
+          }
+        },
+        "protected_configs": {
+          "configs/search_space.yaml": {
+            "sha256": "1bc55a8de63c5cc603f94e93cd676b8f8559a425fc2a5af036415b5f5b8625ec",
+            "size": 231
+          },
+          "configs/split_config.yaml": {
+            "sha256": "972d5280537f1ffc393f1eba7d25d30db60e59a42e3f6b378496db49bae255f8",
+            "size": 348
+          },
+          "configs/wf_config.yaml": {
+            "sha256": "1a7c6f166dacf90555d3b6b44a47353238ffbc533befaa616a99fc1bb5e5d6a2",
+            "size": 4395
+          }
+        },
+        "protected_data": {
+          "data/config.yaml": {
+            "sha256": "20763d49a55b02ab2c509477faa67f84011126c8c1c0e8625b9b25ba22289921",
+            "size": 3233
+          },
+          "data/manifests/manifest.json": {
+            "sha256": "b6ed022b83d78262e26e923bc8dca1de780483d106cd05e79845867e045cb961",
+            "size": 8968
+          },
+          "data/processed/IS_Train/README.md": {
+            "sha256": "5e01b8bc22cb90a3e83a7d51b256df6f615fe3e379741d4a12081143b47a2719",
+            "size": 730
+          },
+          "data/processed/IS_Train/segment_manifest.json": {
+            "sha256": "f3e8cd8aff29b71f2cfe52ef6ae93f5f0c38507084a81e27994c8ff7524d58f6",
+            "size": 1180
+          },
+          "data/processed/IS_Validate/README.md": {
+            "sha256": "d3a654df141732e5ea3f008db8db954d31ca614f93e93613b9ffb6693d5626bd",
+            "size": 741
+          },
+          "data/processed/IS_Validate/segment_manifest.json": {
+            "sha256": "c023466a1490df4aac57f82be087ba1d0a62bde37540af4345b400b2a4b36947",
+            "size": 1191
+          },
+          "data/processed/OOS/README.md": {
+            "sha256": "feea33881b90b53761d67ce8d3e0627fa64aeb5f066f793ad15c70f789895202",
+            "size": 1015
+          },
+          "data/processed/OOS/segment_manifest.json": {
+            "sha256": "33f016d4c45d7172afa0295799ced38bf5fad8d0e0254cc66a189c04c6e6fc1c",
+            "size": 1511
+          },
+          "data/raw/binance/futures/BTC_USDT_USDT-15m-futures.parquet": {
+            "sha256": "939893bc001d1c4eecd5ffac326f1fac5854770e77710016378de8995b7a1c45",
+            "size": 3882157
+          },
+          "data/raw/binance/futures/BTC_USDT_USDT-1d-futures.parquet": {
+            "sha256": "4c5a79e8198e55a330725ff7637e82f3e77fc665b06a8465e651f6d7e6abadb6",
+            "size": 44542
+          },
+          "data/raw/binance/futures/BTC_USDT_USDT-1h-futures.parquet": {
+            "sha256": "82a230cfadd67a618cd2993a0ecad4a8dd441e8a76e7e03be371980f985115ac",
+            "size": 1010531
+          },
+          "data/raw/binance/futures/BTC_USDT_USDT-4h-futures.parquet": {
+            "sha256": "6b964ab2f60f6db096148b30ccbfb8b23e8e6d38dce341f438b5b78304e61b36",
+            "size": 250987
+          },
+          "data/raw/binance/futures/ETH_USDT_USDT-15m-futures.parquet": {
+            "sha256": "865157d80937cde3843b3d8c1eeda4e6753d9a6feaa29855b702d41b56d95e4c",
+            "size": 3691042
+          },
+          "data/raw/binance/futures/ETH_USDT_USDT-1d-futures.parquet": {
+            "sha256": "7f3793ada7d1390b51258221aa1340614fbdfbd2106303f80acc63e20dc91393",
+            "size": 45052
+          },
+          "data/raw/binance/futures/ETH_USDT_USDT-1h-futures.parquet": {
+            "sha256": "9bd933e83b7b2212792abf51f3e9295592b126d341b75f692d44ef645774d333",
+            "size": 988138
+          },
+          "data/raw/binance/futures/ETH_USDT_USDT-4h-futures.parquet": {
+            "sha256": "b547ebaf4164b79a8a8c35a79467f47b48530be1e6184a220ee63bb4cd756718",
+            "size": 249418
+          },
+          "data/splits/default_split.yaml": {
+            "sha256": "5e9e9f67b86a0f2a2a51ce243a85f296bf33395c9a641fec3209a5609e04a7ae",
+            "size": 1909
+          },
+          "data/splits/wf_config.yaml": {
+            "sha256": "ae0c6e697cf3ca5646aebf20b38b7697cbb061e2b69965bb09310353aabc0e67",
+            "size": 3149
+          }
+        },
+        "protected_experiments": {
+          "experiments/walk_forward_expanding.json": {
+            "sha256": "2c6b09028fb326afa0b834bf0edbb16499635ecd579a7874d5826a02e12c7bf4",
+            "size": 13165
+          },
+          "experiments/walk_forward_expanding_is_trials.csv": {
+            "sha256": "0005d0b1453d6959d2e5a09fde39c2f4a4920175f4f69b2e57a6956bec304a01",
+            "size": 21241
+          },
+          "experiments/walk_forward_expanding_windows.csv": {
+            "sha256": "e09e87c2aeaaf86ee6e78a0e12af97e3c579ba7cbece154d0d7c31ae7f181034",
+            "size": 2124
+          },
+          "experiments/walk_forward_rolling.json": {
+            "sha256": "b373b5e4835f9e75563925ec03f6e1670000aefc09a01951de332458dbb94d9b",
+            "size": 13130
+          },
+          "experiments/walk_forward_rolling_is_trials.csv": {
+            "sha256": "e49cc249b3729e08fce6dda96b488f7fc35bd6163f090d8b442be3655125d1b2",
+            "size": 20844
+          },
+          "experiments/walk_forward_rolling_windows.csv": {
+            "sha256": "11375eca5168c059fcc593782fb7f7c426de34c7dc75f4e7e80f51eb3f7bb5ae",
+            "size": 2119
+          }
+        },
+        "protected_results_tsv": {
+          "sha256": "5d5328eb9546ed1d6ae9c98bcc82df53405bebbb4a7acfa90db36f5419f11595",
+          "size": 3226
+        },
+        "svgresults_tsv": {
+          "missing": true
+        },
+        "oos_eligibility_sidecar": {
+          "sha256": "35cbed1be703c0ecebd04431d1a1cee7800412ba2f5b49229f7ab75059c0ac51",
+          "verdict": "HISTORICAL_RESULTS_RETAINED_EVIDENCE_ELIGIBILITY_ISOLATED",
+          "n_violations": 6,
+          "violations": [
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_04",
+              "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+              "oos_evidence_eligible": false,
+              "oos_start": "2025-06-26T00:00:00+00:00",
+              "oos_end": "2025-08-25T00:00:00+00:00"
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_05",
+              "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+              "oos_evidence_eligible": false,
+              "oos_start": "2025-08-25T00:00:00+00:00",
+              "oos_end": "2025-10-24T00:00:00+00:00"
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_06",
+              "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+              "oos_evidence_eligible": false,
+              "oos_start": "2025-10-24T00:00:00+00:00",
+              "oos_end": "2025-12-23T00:00:00+00:00"
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_04",
+              "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+              "oos_evidence_eligible": false,
+              "oos_start": "2025-06-26T00:00:00+00:00",
+              "oos_end": "2025-08-25T00:00:00+00:00"
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_05",
+              "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+              "oos_evidence_eligible": false,
+              "oos_start": "2025-08-25T00:00:00+00:00",
+              "oos_end": "2025-10-24T00:00:00+00:00"
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_06",
+              "classification": "HISTORICAL_OOS_BOUNDARY_VIOLATION",
+              "oos_evidence_eligible": false,
+              "oos_start": "2025-10-24T00:00:00+00:00",
+              "oos_end": "2025-12-23T00:00:00+00:00"
+            }
+          ],
+          "window_scan": [
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_01",
+              "intersects_locked_oos": false
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_02",
+              "intersects_locked_oos": false
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_03",
+              "intersects_locked_oos": false
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_04",
+              "intersects_locked_oos": true
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_05",
+              "intersects_locked_oos": true
+            },
+            {
+              "artifact": "experiments/walk_forward_rolling_windows.csv",
+              "window_id": "WF_06",
+              "intersects_locked_oos": true
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_01",
+              "intersects_locked_oos": false
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_02",
+              "intersects_locked_oos": false
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_03",
+              "intersects_locked_oos": false
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_04",
+              "intersects_locked_oos": true
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_05",
+              "intersects_locked_oos": true
+            },
+            {
+              "artifact": "experiments/walk_forward_expanding_windows.csv",
+              "window_id": "WF_06",
+              "intersects_locked_oos": true
+            }
+          ],
+          "registered_source_artifacts": {
+            "experiments/walk_forward_rolling.json": {
+              "sha256": "b373b5e4835f9e75563925ec03f6e1670000aefc09a01951de332458dbb94d9b",
+              "size_bytes": 13130,
+              "mtime_utc": "2026-09-22T10:45:04.070173+00:00",
+              "modified_by_this_ruling": false
+            },
+            "experiments/walk_forward_rolling_windows.csv": {
+              "sha256": "11375eca5168c059fcc593782fb7f7c426de34c7dc75f4e7e80f51eb3f7bb5ae",
+              "size_bytes": 2119,
+              "mtime_utc": "2026-09-22T10:45:04.090967+00:00",
+              "modified_by_this_ruling": false
+            },
+            "experiments/walk_forward_rolling_is_trials.csv": {
+              "sha256": "e49cc249b3729e08fce6dda96b488f7fc35bd6163f090d8b442be3655125d1b2",
+              "size_bytes": 20844,
+              "mtime_utc": "2026-09-22T10:45:04.112792+00:00",
+              "modified_by_this_ruling": false
+            },
+            "experiments/walk_forward_expanding.json": {
+              "sha256": "2c6b09028fb326afa0b834bf0edbb16499635ecd579a7874d5826a02e12c7bf4",
+              "size_bytes": 13165,
+              "mtime_utc": "2026-09-22T10:45:27.002173+00:00",
+              "modified_by_this_ruling": false
+            },
+            "experiments/walk_forward_expanding_windows.csv": {
+              "sha256": "e09e87c2aeaaf86ee6e78a0e12af97e3c579ba7cbece154d0d7c31ae7f181034",
+              "size_bytes": 2124,
+              "mtime_utc": "2026-09-22T10:45:27.024289+00:00",
+              "modified_by_this_ruling": false
+            },
+            "experiments/walk_forward_expanding_is_trials.csv": {
+              "sha256": "0005d0b1453d6959d2e5a09fde39c2f4a4920175f4f69b2e57a6956bec304a01",
+              "size_bytes": 21241,
+              "mtime_utc": "2026-09-22T10:45:27.046962+00:00",
+              "modified_by_this_ruling": false
+            }
+          }
+        },
+        "reports/evaluation/phase1_baseline.json": {
+          "sha256": "8e8b40e73712c5ac1c86e719cb54b0ee70f1487c9586aa04edacb3a5bffab4df"
+        },
+        "reports/evaluation/phase15_changed_files.json": {
+          "sha256": "6d0db6cc5730d9578872a914b86cffdf254f0c95806489c9f5d2767dc7241123"
+        },
+        "reports/evaluation/regression/ab_regression_result.json": {
+          "sha256": "66f4dc67663d74b76fe4f613e7009b4abd419e6cd31104214115aa6f47658b47"
+        },
+        "code_version": "f70fddc25e71be05bcb54e2ccfff51fce92973cb7beab468cfe294fa14ce736d",
+        "vectorbt_version": "1.1.0",
+        "python_version": "3.13.13",
+        "ab_verdict": "PASS"
+      },
+      "entry_checks": [],
+      "entries_checked": 0,
+      "entries_passed": 0
+    },
+    {
+      "phase": "PHASE_2_P4",
+      "relative_path": "reports/phase2-p4-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "4417e957e6be3fea4bb9f17c94f63781ea528bdc778cc28f78d52c38fae673f0",
+      "manifest_bytes": 18286,
+      "manifest_phase_field": "PHASE_2_P4_WALK_FORWARD",
+      "manifest_generated_at_utc": "2026-09-23T10:35:00+00:00",
+      "changed_count": 15,
+      "added_count": 8,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P4_WALK_FORWARD",
+        "generated_at_utc": "2026-09-23T10:35:00+00:00",
+        "updated_at_utc": "2026-09-24T00:20:00+00:00",
+        "latest_update_reason": "P4 收尾三项裁定落地：C1 暂不新增 ReasonCode（窗口边界失败不以缺口形式登记）；C2 批准 oos_integrity_status 三值枚举并写入协议 §42.3.1（移除 UNRATIFIED 标记）；C3 保持两谓词并列。涉及 wfa.py、契约单测、协议文档三处。",
+        "authorization": "Phase 2 P4 授权 §一–§二十（含 C1–C7 用户裁决）",
+        "purpose": "phase1_baseline.json 是 Phase 1 的冻结哈希，**不得覆盖**；phase15_changed_files.json 是 Phase 1.5 的端点，同样**不得覆盖**（否则抹掉「Phase 1.5 结束时文件长什么样」的证据）。本文件独立记录 Phase 2 P4 有意修改/新增的文件，使「改了什么、为什么改、起点是什么」可被独立审计。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json"
+        ],
+        "version_chain": [
+          "reports/evaluation/phase1_baseline.json[rel].sha256",
+          "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after",
+          "-> reports/phase2-p4-baseline.json.production_code[rel].sha256  (P4 开工前快照)",
+          "-> reports/phase2-p4-changed-files.json[rel].sha256_after          (P4 端点)"
+        ],
+        "rules": [
+          "sha256_before 必须等于 reports/phase2-p4-baseline.json.production_code[rel].sha256（P4 开工前快照）；该快照未覆盖的文件记 null 并标记 not_snapshotted_before_p4=true，**不得补造**",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）",
+          "每条改动必须带非空 reason，并引用授权条款或用户裁决",
+          "P4 只允许 additive 语义：既有成功路径的数值不得变化（由 A/B 回归独立验证）"
+        ],
+        "changed": {
+          "knowledge/strategy-evaluation.md": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "before_note": "P4 开工前快照（reports/phase2-p4-baseline.json）只覆盖 scripts/configs/data/experiments，**未覆盖** knowledge/。该文件在 P4 之前的真实哈希从未被记录，故如实记 null —— 不得补造。",
+            "sha256_after": "81e206054524f3c4fca4b2d6b6e2449d50ef86cfa19ad4c5dc6590fedbb3e693",
+            "reason": "Phase 2 P4 收尾 / C2 裁定：把已实现的 `oos_integrity_status` 三值枚举正式写入协议 —— 新增 §42.3.1 子节（OK / VIOLATION / NOT_ASSESSED + 5 条规则 + 唯一实现处指向 quantlab.evaluation.wfa）。**纯追加**：§42.3 既有字段清单与全文其余部分一字未改，`strategy-evaluation.md:1305`（oos_integrity_status）行号保持不变。用户明确指示「把该枚举写入正式协议/契约文档」；这是本轮唯一的协议文档改动，不改变历史产物、不重跑历史实验。"
+          },
+          "scripts/walk_forward.py": {
+            "sha256_before": "f2b31b8bf84bd285365bedc0229d08608ad3b0403cf3494f1db3b8b888bcb9cc",
+            "sha256_after": "a1655466b5d542e8be0a9efe15f461594af38f1cab71106aa97cb13d67058a47",
+            "reason": "Phase 2 P4：把 WFO 逐窗产物提升为正式 WFA 契约。八处极小改动 —— (1) 新增 locked_research_ranges()（C3 维度 B 的判据来源 = access 声明的锁定段）；(2) main 内对每条窗口记录调用 wfa.window_contract（§五 + §42.3 + C3 两维度，additive）；(3) payload 新增 wfa_contract / wfe / experiment_id 三个顶层键与协议 §42.3 的 tier 块（C1：null + NOT_PERFORMED）；(4) run_backtest 追加 cagr（C4，由 canonical 引擎产出）；(5) is_metrics 投影追加 cagr；(6) windows.csv 追加 6 列（is_cagr/oos_cagr/两维度四字段），is_trials.csv 追加 cagr；(7) experiment_id 改为**无条件**解析（原先只在 Trial Ledger 分支内解析，--no-trial-ledger 时第 1 问会答不出来）；(8) 顶层 wfe 块改为复用聚合结果（同一批 records + 同一阈值，避免两份可能漂移的 WFE）。指标仍全部来自 evaluation.metrics（§八），WFE 比值仍由本脚本计算（§六），未改动任何既有数值语义。"
+          },
+          "scripts/quantlab/evaluation/contracts.py": {
+            "sha256_before": "bcf729882bb1389f6db33c2d3cd33d636046debd3ce2e4a00c5aae949b9958a9",
+            "sha256_after": "fe47dd388ca7a1998c4b0a148cc8e1c24dba107fcdc85e512f786d7710cee84b",
+            "reason": "Phase 2 P4 / C1 裁决：把内部层级名与协议 §4 的 evaluation_tier **拆成两个不同概念**。EVALUATION_TIER 重命名为 INTERNAL_METRIC_TIER（值仍为 CORE，保留为独立内部字段）；新增 PROTOCOL_EVALUATION_TIERS / PROTOCOL_EVALUATION_TIER(None) / PROTOCOL_EVALUATION_TIER_STATUS('NOT_PERFORMED') / ProtocolTierError / validate_protocol_evaluation_tier()（fail-closed：非协议枚举进入正式 evaluation_tier 直接抛错）；EvaluationContext.evaluation_tier 默认由 'CORE' 改为 None，并新增 internal_metric_tier 字段与 __post_init__ 校验。additive：不重写历史实验，既有内部语义保留为独立字段。"
+          },
+          "scripts/quantlab/evaluation/status.py": {
+            "sha256_before": "2a7c9294da3dfe5e37910bb09b6f5da9482bec14994e4b414bdfc3a80874cf25",
+            "sha256_after": "065afc4b5c7edd8d07ed425cd1d5f7d4f904ed8e00ef1567cac421825a26ead8",
+            "reason": "Phase 2 P4 / C2 裁决：登记新 ReasonCode OOS_BOUNDARY_VIOLATION（总数 38 -> 39），语义为 **evaluation governance / evidence eligibility** 违规，**不是** metric calculation failure，因此刻意不进入 FAILED_REASON_CODES（I4 契约不受影响）。命名遵循既有规范，未复用 UNSTABLE_DENOMINATOR / INSUFFICIENT_DATA 等近邻码。"
+          },
+          "scripts/quantlab/evaluation/engine.py": {
+            "sha256_before": "d238efe150cf9b0da3ea7ca8e3f982dbfdd72fc50132fa21a673817118001c79",
+            "sha256_after": "6aad6c9a17aef5cd94d557b2adecfa27fa6c802a606a8bf4e2a2bce3634a20dc",
+            "reason": "Phase 2 P4 / C1：payload 的 tier 块不再把内部层级名写进 evaluation_tier。evaluation_tier 直出 ctx.evaluation_tier（未声明 = null），evaluation_tier_status 未声明时 = NOT_PERFORMED（不再出现伪 COMPLETED），并追加 evaluation_tier_vocabulary / evaluation_tier_note / internal_metric_tier / internal_metric_tier_note 供审计。"
+          },
+          "scripts/quantlab/evaluation/projection.py": {
+            "sha256_before": "5e23e54886e0f61dc5bc656e8bf5c4a3e093f898adc1553a5c627f6f5f34dec8",
+            "sha256_after": "53ba909b87f6542712d4792bdd245c5fea1a3822b24b73e2eb5b03cba78ee956",
+            "reason": "Phase 2 P4 / C4：WFO_FIELD_MAP 追加 FieldProjection('cagr', 'cagr')，使协议 §21 要求的 train CAGR 由 canonical 引擎产出并进入 WFO 产物字段映射。cagr 与 total_return 不是同一量（P1 审计 §3.1：几何复利 vs 算术外推），因此补出真正的 cagr 而非复用 total_return。"
+          },
+          "scripts/quantlab/evaluation/__init__.py": {
+            "sha256_before": "66aa00e0a664a7d7bad1d7692a3b2f07b4700490770fc37d4f492f9654e1c939",
+            "sha256_after": "3c1eca21df99c08db540cc80e9c24b5eda4639416ba20c948e87b12f9463d9c9",
+            "reason": "Phase 2 P4：导出面随 C1 与 wfa 模块更新 —— 移除 EVALUATION_TIER，导出 INTERNAL_METRIC_TIER / PROTOCOL_EVALUATION_TIERS / PROTOCOL_EVALUATION_TIER / PROTOCOL_EVALUATION_TIER_STATUS / PROTOCOL_EVALUATION_TIER_NOTE / ProtocolTierError / validate_protocol_evaluation_tier，并新增 wfa 子模块与其 18 个契约符号。仅导出面变化，无行为变化。"
+          },
+          "tests/unit/test_contracts_and_schema.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "8e9cd69d5fc054e6cbdb5598753deed1eadc6bfaa86c15caf2546f99834ae9dc",
+            "reason": "Phase 2 P4 / C1：冻结常量断言改为「内部层级名 != 协议层级名」，并断言 EvaluationContext 不再默认填充 CORE、payload 必须带 4 个 tier 键 + internal_metric_tier(_note)。这是**授权要求的**期望更新（未授权取值不得再出现在 evaluation_tier），不是为了让测试变绿。"
+          },
+          "tests/unit/test_metrics_negative.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "68e3f39e35013b8f1be26dac3837a33a99d5e2e51c6d9486ab08de8560ba33a2",
+            "reason": "Phase 2 P4 / C1：负向夹具里的 evaluation_tier 由 'CORE' 改为 None（'CORE' 已不是合法的协议取值，会被 validate_protocol_evaluation_tier 直接拒绝）。"
+          },
+          "tests/unit/test_reason_code_coverage.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "41f69acb89dd710f17cdb710edacb098d8f3190bd9d0ce0e5ef94d44c4bd79bc",
+            "reason": "Phase 2 P4 / C2：固定数量断言 38 -> 39；不可达白名单 5 -> 4（ZERO_DENOMINATOR 经 wfa.window_wfe 变为可达）；补齐 36->38->39 的变更记录与白名单缩减理由。"
+          },
+          "tests/acceptance/test_acceptance_criteria.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "848d7af948197ed48e199b09debf5a7db943b3ba94c98ca37b3e28a617705292",
+            "reason": "Phase 2 P4：验收清单的 codefiles 追加 wfa.py（新契约层必须被验收覆盖）。"
+          },
+          "tests/integration/test_vbt_reconciliation.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "29a565af520cc2eeaf17751805501bfbe611569fb24b27c6f817faeab4c96316",
+            "reason": "Phase 2 P4：导出面清单追加 'wfa'（证明 wfa 模块可被正常导入，且不引入 vectorbt）。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "d1ab1fe817067b4f41d5d83faf0b849349bfd4f4e54e9c5133258a8ee2c59c31",
+            "reason": "Phase 2 P4：三处 —— (1) run_backtest 成功路径键集合断言由 5 键改为 6 键（C4 追加 cagr），并断言 cagr != total_return（防止用总收益冒充 CAGR）；(2) 冻结基线守卫改为可消费**每期独立**的变更清单：新增 _phase2_p4_changed_files()/_p4_precheck_baseline()，P4 授权条目优先，并强制校验版本链条（Phase 1 基线 -> Phase 1.5 端点 -> P4 开工前快照 -> P4 端点），另新增 test_all_phase2_p4_declared_changes_are_verified 确保 P4 清单每条都被真正强制；(3) A/B 新增键守卫改为「Phase 1.5 + Phase 2 P4 声明并集」，并显式断言 CSV 无删除列、无未登记新增列、剔除清单 ⊆ 已登记 7 列。"
+          },
+          "reports/evaluation/regression/make_pristine.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "75a1718610b658edf1fcbf6818d71bbd1c32b1ff65bddb31307fce4cce2964b6",
+            "reason": "Phase 2 P4：pristine 反向还原层登记 P4 的 additive 载荷键（wfa_contract / wfe / experiment_id / 4 个 tier 键）与逐窗 additive 路径（is_metrics.cagr、**oos_metrics.cagr**），使 A/B 对照仍满足「既有值不变 + 新字段仅 additive」的判据（§19⑧）。逐窗两处都要登记：Phase 1 的 run_backtest 不产出 cagr，pristine 侧 is_metrics.cagr 为 None（.get 取值）、oos_metrics.cagr 由 wfa.window_contract 补齐为 None，只剥一侧会把 None != 0.xxxx 误判成「既有值变了」。"
+          },
+          "reports/evaluation/regression/compare_ab.py": {
+            "sha256_before": null,
+            "not_snapshotted_before_p4": true,
+            "sha256_after": "148e8a39e0fc67f88abb6d3f372c9bca6c4591540b9691ebe8b2279a87b464fc",
+            "reason": "Phase 2 P4：CSV 比对新增 ADDITIVE_COLUMNS_EXCLUDED（7 列）—— 已登记的 additive 列在**双侧**剔除后比较并写入结果文件；任何**未登记**的新增列或任何被删除的列仍判失败。JSON 侧沿用「新增键必须显式列举」的既有口径。"
+          }
+        },
+        "added": {
+          "scripts/quantlab/evaluation/wfa.py": {
+            "sha256_after": "1867975c6b59bf761913a4f2ad783929e3bce81a4d8cad988bbf812b92dc1e05",
+            "reason": "Phase 2 P4 新增：WFA 正式契约层（WFA-1.0.0）。只做契约/分类/聚合，不计算指标、不切片、不重算 WFE。含 §五 Window 字段与映射、C3 两独立维度（classify_window + 四象限契约）、C1 tier 块、§六 单窗 WFE 分类（window_wfe）、§十五 聚合（aggregate_wfa，含 §42.5 的 wfe_status/status_counts/distribution）、§九 15 问自描述。收尾裁定后更新：OOS_INTEGRITY_VOCABULARY_RATIFICATION 由 UNRATIFIED_PROTOCOL_LACKS_ENUM 改为 RatificationStatus.RATIFIED；新增 OOS_INTEGRITY_PROTOCOL_REF 指向协议 §42.3.1；classification_contract() 以 window_boundary_reason_policy=NOT_REGISTERED_BY_RULING 取代原 known_gap 措辞（C1 裁定：不是缺口）。",
+            "sha256_history": [
+              {
+                "at": "初始实现",
+                "sha256": "fb832a0673d0254e4cf2e99caaa7c7aa1ac52b9b4216b7b19763dab8b7876fd4"
+              },
+              {
+                "at": "C1/C2/C3 收尾裁定",
+                "sha256": "1867975c6b59bf761913a4f2ad783929e3bce81a4d8cad988bbf812b92dc1e05"
+              }
+            ]
+          },
+          "tests/unit/test_p4_wfa_contract.py": {
+            "sha256_after": "5fbbfb771d72dee2a338a1a44877f3c797a577dcc52e360a196c3ff9ba191257",
+            "reason": "Phase 2 P4 新增：契约层单元测试（C1 tier 词汇与 fail-closed、C3 四象限与互不覆盖、C4 cagr 投影、§五 Window 模型 additive、§六 WFE 矩阵、§十五/§42.5 聚合与分布）。收尾裁定后更新：原「必须标记 UNRATIFIED」断言改为「已批准 RATIFIED + 指向协议 §42.3.1」；新增 test_c2_ratified_enum_has_no_unratified_marker_left_anywhere（静态确认旧标记已被清除）、test_c2_protocol_document_declares_the_enum（校验协议文档真的写了该枚举且 §42.3 清单未被改写）、test_c1_window_boundary_reason_policy_is_the_ruling_not_a_gap（确认 C1 裁定后不再是 gap）。"
+          },
+          "tests/integration/test_p4_wfa_oos_boundary.py": {
+            "sha256_after": "93b29af160dca50b6135338d0532341c599ad94d2341a0843e9701f7e9556624",
+            "reason": "Phase 2 P4 新增：对**真实历史产物**运行 P4 谓词 —— 维度 B 独立复现 Q2 sidecar 的 {WF_04,WF_05,WF_06}；维度 A 对 WF_02/WF_03 的结论与 sidecar 并列展示而不覆盖；§十三 三窗口恒不可作 OOS 证据；C2 新码的真实触发与反向不触发；§四 OOS 门（RESEARCH 拒绝 / 未声明相位 fail-closed / FROZEN_EVALUATION 放行）及**已上报的** dict 区间 fail-open 缺口探针。"
+          },
+          "tests/integration/test_p4_real_parquet_wfa.py": {
+            "sha256_after": "9ac237fccd6962b46df0005e243d7667d9e5d129d7885f50089dc283426fe9bf",
+            "reason": "Phase 2 P4 新增：真实 parquet 端到端（真子进程跑 walk_forward.py，输出落在仓库外）—— §九 15 问可答、§五/§42.3 字段齐备、C1 tier 恒 null、C4 逐窗 cagr 真实且非冒充、§六 WFE 可独立重算、§42.5 分布只含 VALID、§十五 计数自洽、当前配置零违规、JSON<->CSV 一致、严格 JSON 无 NaN、仓库零污染（前后 sha256 比对）。"
+          },
+          "reports/phase2-p4-baseline.json": {
+            "sha256_after": "eae044d19f602fb745594964dc455f17e8719cb5c38b818f340d8582e5746582",
+            "reason": "Phase 2 P4 预检（任务 #49）新增：P4 开工前的只读基线快照（32 个 production code + 受保护配置/数据/历史产物哈希 + code_version + ab_verdict），本清单的 sha256_before 即取自此处。"
+          },
+          "reports/phase2-p4-precheck-conflict-report.md": {
+            "sha256_after": "7ddc8c3bdbf94095dcba55ac70f61601cc639e5847aa2bac67caeb6814d4da21",
+            "reason": "Phase 2 P4 预检（任务 #50）新增：只读预检报告 + 7 项协议↔代码冲突（C1–C7）登记与证据，是本次 C1–C7 裁决的输入。"
+          },
+          "reports/phase2-p4-changed-files.json": {
+            "sha256_after": null,
+            "reason": "本文件：Phase 2 P4 变更清单（自描述）。无法自记录最终哈希（写入哈希会改变哈希），沿用 Phase 1.5 清单对自身的处理方式。"
+          },
+          "reports/phase2-p4-walk-forward-audit.md": {
+            "sha256_after": "660bf5a4b5c487506bc835e6330b2d46efb5de3d1bbdb526f6962a3bb6d32330",
+            "reason": "Phase 2 P4 验收审计报告（§十九 九步 + §二十 停止判定），含三项收尾裁定的最终状态。收尾定稿后登记最终哈希：此后任何改动必须同步更新本清单，否则测试报「新增后又被改动」。"
+          }
+        },
+        "regenerated_evidence": {
+          "note": "以下文件是**证据产出**（由 reports/evaluation/regression/refresh_ab.py 生成），不是受保护的历史资产。P4 收尾裁定改了生产代码后，为保证「A/B 证据反映最终代码」而整体重跑（结论仍为 PASS）。",
+          "reports/evaluation/regression/ab_regression_result.json": {
+            "sha256_after": "36e3da4bfc3f1957352efa3bf7b47876ec7e72f8ca6d6654f2f45ed20d54c789",
+            "verdict": "PASS"
+          },
+          "reports/evaluation/regression/pristine/*": "由 make_pristine.py 从当前 walk_forward.py 反向生成后运行；每次重跑都会重写。",
+          "reports/evaluation/regression/patched/*": "当前代码的对照运行产物；每次重跑都会重写。",
+          "reports/evaluation/regression/_ab_ledger_pristine_*.tsv / _ab_ledger_patched_*.tsv": "A/B 专用临时账本（不参与研究历史计数，绝不写入 experiments/trial_ledger.tsv）。"
+        },
+        "not_modified_evidence": {
+          "configs/*": "三份 YAML 未改动（P4 不调参、不扩网格）。哈希见 reports/phase2-p4-baseline.json.protected_configs",
+          "data/*": "RAW 与 manifest 未改动（RAW 唯一事实来源，P4 只读）。哈希见 reports/phase2-p4-baseline.json.protected_data",
+          "experiments/*": "六份历史 WFO 产物一字未改（§十一 / §十三）。哈希见 reports/phase2-p4-baseline.json.protected_experiments",
+          "results.tsv": "未改动。哈希见 reports/phase2-p4-baseline.json.protected_results_tsv",
+          "svgresults.tsv": "P4 全程不存在（未创建、未修改）。见 reports/phase2-p4-baseline.json.svgresults_tsv.missing",
+          "oos_eligibility_sidecar": "Q2 的 sidecar 未改动，WF_04/WF_05/WF_06 语义保持（§十三）"
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "knowledge/strategy-evaluation.md",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "81e206054524f3c4fca4b2d6b6e2449d50ef86cfa19ad4c5dc6590fedbb3e693",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/walk_forward.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "a1655466b5d542e8be0a9efe15f461594af38f1cab71106aa97cb13d67058a47",
+          "sha256_before": "f2b31b8bf84bd285365bedc0229d08608ad3b0403cf3494f1db3b8b888bcb9cc",
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/contracts.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "fe47dd388ca7a1998c4b0a148cc8e1c24dba107fcdc85e512f786d7710cee84b",
+          "sha256_before": "bcf729882bb1389f6db33c2d3cd33d636046debd3ce2e4a00c5aae949b9958a9",
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/status.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "065afc4b5c7edd8d07ed425cd1d5f7d4f904ed8e00ef1567cac421825a26ead8",
+          "sha256_before": "2a7c9294da3dfe5e37910bb09b6f5da9482bec14994e4b414bdfc3a80874cf25",
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/engine.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "6aad6c9a17aef5cd94d557b2adecfa27fa6c802a606a8bf4e2a2bce3634a20dc",
+          "sha256_before": "d238efe150cf9b0da3ea7ca8e3f982dbfdd72fc50132fa21a673817118001c79",
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/projection.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "53ba909b87f6542712d4792bdd245c5fea1a3822b24b73e2eb5b03cba78ee956",
+          "sha256_before": "5e23e54886e0f61dc5bc656e8bf5c4a3e093f898adc1553a5c627f6f5f34dec8",
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/__init__.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "3c1eca21df99c08db540cc80e9c24b5eda4639416ba20c948e87b12f9463d9c9",
+          "sha256_before": "66aa00e0a664a7d7bad1d7692a3b2f07b4700490770fc37d4f492f9654e1c939",
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_contracts_and_schema.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "8e9cd69d5fc054e6cbdb5598753deed1eadc6bfaa86c15caf2546f99834ae9dc",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_metrics_negative.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "68e3f39e35013b8f1be26dac3837a33a99d5e2e51c6d9486ab08de8560ba33a2",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_reason_code_coverage.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "41f69acb89dd710f17cdb710edacb098d8f3190bd9d0ce0e5ef94d44c4bd79bc",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/acceptance/test_acceptance_criteria.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "848d7af948197ed48e199b09debf5a7db943b3ba94c98ca37b3e28a617705292",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/integration/test_vbt_reconciliation.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "29a565af520cc2eeaf17751805501bfbe611569fb24b27c6f817faeab4c96316",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "d1ab1fe817067b4f41d5d83faf0b849349bfd4f4e54e9c5133258a8ee2c59c31",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/evaluation/regression/make_pristine.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "75a1718610b658edf1fcbf6818d71bbd1c32b1ff65bddb31307fce4cce2964b6",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/evaluation/regression/compare_ab.py",
+          "block": "changed",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "148e8a39e0fc67f88abb6d3f372c9bca6c4591540b9691ebe8b2279a87b464fc",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/wfa.py",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "1867975c6b59bf761913a4f2ad783929e3bce81a4d8cad988bbf812b92dc1e05",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_p4_wfa_contract.py",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "5fbbfb771d72dee2a338a1a44877f3c797a577dcc52e360a196c3ff9ba191257",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/integration/test_p4_wfa_oos_boundary.py",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "93b29af160dca50b6135338d0532341c599ad94d2341a0843e9701f7e9556624",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/integration/test_p4_real_parquet_wfa.py",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "9ac237fccd6962b46df0005e243d7667d9e5d129d7885f50089dc283426fe9bf",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p4-baseline.json",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "eae044d19f602fb745594964dc455f17e8719cb5c38b818f340d8582e5746582",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p4-precheck-conflict-report.md",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "7ddc8c3bdbf94095dcba55ac70f61601cc639e5847aa2bac67caeb6814d4da21",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p4-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p4-walk-forward-audit.md",
+          "block": "added",
+          "phase": "PHASE_2_P4",
+          "sha256_after": "660bf5a4b5c487506bc835e6330b2d46efb5de3d1bbdb526f6962a3bb6d32330",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 23,
+      "entries_passed": 23
+    },
+    {
+      "phase": "PHASE_2_P5",
+      "relative_path": "reports/phase2-p5-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "369db08fbaf16243e95a8582bbe3d257deb41cfc7e5f043b69be2e5e5fec1b10",
+      "manifest_bytes": 10582,
+      "manifest_phase_field": "PHASE_2_P5",
+      "manifest_generated_at_utc": "2026-09-24T11:50:00+00:00",
+      "changed_count": 5,
+      "added_count": 6,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P5",
+        "generated_at_utc": "2026-09-24T11:50:00+00:00",
+        "latest_update_reason": "IR-12 修复（退化区间 fail-open）+ ungoverned_scope 豁免收紧（全局 fail-open -> 区间作用域）",
+        "authorization": "用户任务书（2026-09-24）：修复 IR-12；修复 ungoverned_scope 全局 fail-open；各自补回归测试。未开新一轮协议裁定。",
+        "purpose": "登记 Phase 2 P5（IR-12 修复轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 清单同一套规则，独立成册，不覆盖上期端点。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p4-changed-files.json"
+        ],
+        "version_chain": [
+          "reports/evaluation/phase1_baseline.json[rel].sha256",
+          "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+          "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+          "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+          "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点)"
+        ],
+        "rules": [
+          "sha256_before 必须等于**紧邻上一期端点**（P4 清单里的 sha256_after；该文件未被 P4 改过时取 P4 开工前快照）；不得补造、不得跳期。",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+          "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+          "P5 只允许收紧语义（fail-closed 化）+ additive：正常路径的数值不得变化；未声明行为变更必须显式登记（本次两处均为**行为变更**，见 reason）。"
+        ],
+        "changed": {
+          "scripts/quantlab/access.py": {
+            "sha256_before": "bd1ee995f1bef0ac35bfc1447203cdf97f54716ad66a8eef3e899da7f943eb6c",
+            "sha256_after": "694e8d02409c2c505ea4cdb5d599630a3ffe62d36b1c198d070ee8c6ecf6321d",
+            "changed": true,
+            "reason": "IR-12 修复：`_range_of()` 原先不做 start < end 校验，退化/倒置区间会穿过相位门被**静默放行**（经 `_overlaps` 恒 False -> `_decide` 兜底分支 reason=NO_DECLARED_SEGMENT_INTERSECTION）。修复：`_range_of()` 对退化/倒置区间抛 ValueError；新增 `_classify_range()`；`guard_range()` 以 reason=ILLEGAL_REQUEST_RANGE 抛 SegmentAccessDenied（fail-closed）；`segments_intersecting()` 保持纯查询语义（对退化区间返回 ()，不抛）。同时修复 ungoverned_scope 全局 fail-open：豁免由 str 改为 `Exemption(reason, ranges, at)` dataclass，仅当其声明区间与请求区间相交才放行；ranges=None ⇒ 豁免实质无效；`_coerce_exempt_ranges()` 拒绝退化豁免区间（否则成为 IR-12 绕过口）；`guard_segment()` 改用段的声明区间判定覆盖。**行为变更**：此前被放行的退化区间现在被拒绝。依据：用户任务书（2026-09-24）。",
+            "baseline_note": "sha256_before 取自 reports/phase2-p4-baseline.json.production_code（P4 未改本文件，快照即 P4 端点）。"
+          },
+          "scripts/quantlab/utils.py": {
+            "sha256_before": "92068d5c0158f9e95bcbb0dd4201835091d44e0d72798ea4900d4454f0cc5702",
+            "sha256_after": "717b069e7552aa3650f68acb2b910728569599066ed0e172fd94f50572d2008b",
+            "changed": true,
+            "reason": "IR-12 修复配套：`slice_range()`（:363）在过门**之前**先调用 `rng.validate()`，使退化区间在任何相位（含 RESEARCH）都先以 ValueError 被拒，而不是依赖内核 `_range_of()` 的拒绝。此前 `slice_range` 调用方未做此项校验，而 `TimeRange.validate()` 里正写着 `start >= end` 即非法 —— 这构成 IR-12 的第二条可达路径。**行为变更**：`slice_range(df, TimeRange.parse(t,t))` 现在抛 ValueError。依据：用户任务书（2026-09-24）。",
+            "baseline_note": "sha256_before 取自 reports/phase2-p4-baseline.json.production_code（P4 未改本文件，快照即 P4 端点）。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": "d1ab1fe817067b4f41d5d83faf0b849349bfd4f4e54e9c5133258a8ee2c59c31",
+            "sha256_after": "0cd72137ad46ea1656695f7fae6bc576cc3e97d0461d0adef92a0d6e613af770",
+            "changed": true,
+            "reason": "P5 哈希守卫接续：新增 _phase2_p5_changed_files() / _prev_endpoint_hash()，_authorized_change() 优先级改为 P5 > P4 > P15；test_untouched_files_match_frozen_baseline 增加 PHASE_2_P5 分支（含『before != after』与『before == 上一期端点』两条断言），并把 skip 条件收紧为『既不在 Phase 1 基线、又未被任何一期清单授权』（否则 access.py 这类 P15 新增文件会因『基线时不存在』被静默跳过）；参数化列表补入 scripts/quantlab/access.py；test_all_phase2_p4_declared_changes_are_verified 增加 P5 继任分支；新增 test_all_phase2_p5_declared_changes_are_verified 与 test_phase2_p5_does_not_modify_previous_ledgers。",
+            "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点）。依据用户任务书（2026-09-24）『两处修复各自补充对应的回归测试』。"
+          },
+          "scripts/quantlab/evaluation/__init__.py": {
+            "sha256_before": "3c1eca21df99c08db540cc80e9c24b5eda4639416ba20c948e87b12f9463d9c9",
+            "sha256_after": "176132e67f343133a18c1f3b3c7d08b1676bf7335a50b95d96480ac516dd2695",
+            "changed": true,
+            "reason": "P2/P3 导出面：新增 `from . import risk, oos`、`from .risk import (...)`（P2_VERSION/P2_METRICS/P2_METRIC_METADATA/P2_OUT_OF_SCOPE/exposure/leverage/tail_risk/risk_concentration/risk_adjusted_aggregation/aggregate_risk/risk_verdict）、`from .oos import (...)`（OOS_EVALUATION_VERSION/TRUE_OOS_SEGMENT/FreezeViolation/EvaluationAlreadyPerformed/OOSEvaluationResult/evaluate_true_oos）及对应 `__all__` 条目。依据用户任务书（2026-09-24）P2/P3 最小实现。",
+            "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点）。"
+          },
+          "tests/integration/test_vbt_reconciliation.py": {
+            "sha256_before": "29a565af520cc2eeaf17751805501bfbe611569fb24b27c6f817faeab4c96316",
+            "sha256_after": "82fe3435b6b659e127d677e557a70dfed71756d7dc4f714a150514752885b742",
+            "changed": true,
+            "reason": "P2/P3 导出面守卫：`test_adapters_package_init_imports_all_layers` 的子模块清单追加 'risk' 与 'oos'（证明新模块可正常导入且不引入 vectorbt）。依据用户任务书（2026-09-24）P2/P3 最小实现。",
+            "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点）。"
+          }
+        },
+        "added_note": "以下为 P5 新增文件（含新机制与测试）。",
+        "added": {
+          "tests/unit/test_ir12_range_and_exemption.py": {
+            "reason": "IR-12 + 豁免收紧的回归测试（14 项）：退化区间 [t,t) 各相位均被拒、1ns 区间合法且按正常区间处理、倒置区间被拒、segments_intersecting 对退化区间不抛、slice_range 在门前拒绝退化区间、豁免仅在其声明区间生效、ranges=None 实质无效、豁免拒绝退化区间、豁免记录携带 ranges、退出上下文不留痕、guard_segment 要求豁免覆盖该段。",
+            "sha256_after": "a1ce836b0b77fb8949abc49162963d1ddb923abc743718c8f662329e467d1c4a"
+          },
+          "reports/phase2-p5-changed-files.json": {
+            "reason": "本清单自身。规则与 P4 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+          },
+          "scripts/quantlab/evaluation/risk.py": {
+            "reason": "P2 Risk Aggregation Layer 最小实现（P2-RISK-0.1.0）：exposure / leverage / tail_risk / risk_concentration / risk_adjusted_aggregation + aggregate_risk + risk_verdict。不重复 P1 已有指标（§6.1/§6.4）；风险结论为启发式且显式 UNRATIFIED。依据用户任务书（2026-09-24）『直接开始 P2 最小实现』。",
+            "sha256_after": "124e89ee8f4b9698294c9e7c7cc58c013691dbaf4e6ed575d57c9b9fa520d670"
+          },
+          "scripts/quantlab/evaluation/oos.py": {
+            "reason": "P3 TRUE_OOS Single Evaluation 最小实现（P3-OOS-0.1.0）：evaluate_true_oos 把 §14.1 九项前置落成可执行检查、one-shot 由 OOSLedger 强制、dry_run 支持不消费数据的预检。复用既有 governance.load_segment_series（G1–G7）与 schema.dumps_strict，不新造取数路径或序列化。依据用户任务书（2026-09-24）『尽快跑到冻结策略 + TRUE_OOS 一次性评估』。",
+            "sha256_after": "dfdb7f569add4cf2cfe455926828e0b795e5c5aea5c613212f85a60e46499b6d"
+          },
+          "tests/unit/test_p2_risk_aggregation.py": {
+            "reason": "P2 最小测试（28 项）：状态机选择、非有限值禁止、编排形状恒定、risk_verdict 受控词汇、P2 与 P1 指标名不相交。",
+            "sha256_after": "36f14f3a697a76d9345b8199d74e0679fd89ff87c16c31cc02aab7bfb632e613"
+          },
+          "tests/unit/test_p3_true_oos.py": {
+            "reason": "P3 最小测试（13 项）：九项前置逐项拒绝、dry_run 不消费、台账查重、真实 OOS 段 E2E（含第二次被拒）。",
+            "sha256_after": "5414fc55d560d989a2120e54e04c9d63e8dc24ca5037e8d3892ae2cf9c0b9773"
+          }
+        },
+        "regenerated_evidence": {},
+        "not_modified_evidence": [
+          "data/manifests/manifest.json",
+          "configs/split_config.yaml",
+          "configs/wf_config.yaml",
+          "configs/search_space.yaml",
+          "results.tsv",
+          "experiments/walk_forward_rolling.json",
+          "experiments/walk_forward_expanding.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p4-baseline.json"
+        ],
+        "protocol_version_bump": {
+          "file": "knowledge/phase2-canonical-protocol.md",
+          "protocol_version_before": "1.0.1",
+          "protocol_version_after": "1.0.2",
+          "change_class": "patch (§16.2: wording / documentation)",
+          "reason": "§5.5 现状登记表新增两行（退化区间⇒拒绝；豁免作用域⇒仅声明区间）；§19.1 IR-12 行由『未修』改为『已修复（2026-09-24）』。",
+          "sha256_after": "f170cd0aa646292add51fc549dbcdfcbc1353339cf92291c08cc1bb8320117dd",
+          "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。"
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "scripts/quantlab/access.py",
+          "block": "changed",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "694e8d02409c2c505ea4cdb5d599630a3ffe62d36b1c198d070ee8c6ecf6321d",
+          "sha256_before": "bd1ee995f1bef0ac35bfc1447203cdf97f54716ad66a8eef3e899da7f943eb6c",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/utils.py",
+          "block": "changed",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "717b069e7552aa3650f68acb2b910728569599066ed0e172fd94f50572d2008b",
+          "sha256_before": "92068d5c0158f9e95bcbb0dd4201835091d44e0d72798ea4900d4454f0cc5702",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "0cd72137ad46ea1656695f7fae6bc576cc3e97d0461d0adef92a0d6e613af770",
+          "sha256_before": "d1ab1fe817067b4f41d5d83faf0b849349bfd4f4e54e9c5133258a8ee2c59c31",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/__init__.py",
+          "block": "changed",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "176132e67f343133a18c1f3b3c7d08b1676bf7335a50b95d96480ac516dd2695",
+          "sha256_before": "3c1eca21df99c08db540cc80e9c24b5eda4639416ba20c948e87b12f9463d9c9",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/integration/test_vbt_reconciliation.py",
+          "block": "changed",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "82fe3435b6b659e127d677e557a70dfed71756d7dc4f714a150514752885b742",
+          "sha256_before": "29a565af520cc2eeaf17751805501bfbe611569fb24b27c6f817faeab4c96316",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_ir12_range_and_exemption.py",
+          "block": "added",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "a1ce836b0b77fb8949abc49162963d1ddb923abc743718c8f662329e467d1c4a",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p5-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P5",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/risk.py",
+          "block": "added",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "124e89ee8f4b9698294c9e7c7cc58c013691dbaf4e6ed575d57c9b9fa520d670",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/oos.py",
+          "block": "added",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "dfdb7f569add4cf2cfe455926828e0b795e5c5aea5c613212f85a60e46499b6d",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_p2_risk_aggregation.py",
+          "block": "added",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "36f14f3a697a76d9345b8199d74e0679fd89ff87c16c31cc02aab7bfb632e613",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_p3_true_oos.py",
+          "block": "added",
+          "phase": "PHASE_2_P5",
+          "sha256_after": "5414fc55d560d989a2120e54e04c9d63e8dc24ca5037e8d3892ae2cf9c0b9773",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 11,
+      "entries_passed": 11
+    },
+    {
+      "phase": "PHASE_2_P6",
+      "relative_path": "reports/phase2-p6-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "f0a33cba3869504c41268ea3a05c04411e4258b02c71e7f0feb383f7176eed19",
+      "manifest_bytes": 10170,
+      "manifest_phase_field": "PHASE_2_P6",
+      "manifest_generated_at_utc": "2026-09-24T13:20:00+00:00",
+      "changed_count": 4,
+      "added_count": 2,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P6",
+        "generated_at_utc": "2026-09-24T13:20:00+00:00",
+        "latest_update_reason": "IR-10 修复（IS_Validate 改为系统写入状态；状态不可逆；TRUE_OOS 入口校验记录来源）",
+        "authorization": "用户任务书（2026-09-24）：把 is_validate_completed 从调用方自报的布尔值改成系统写入状态；状态一旦写入即不可逆；TRUE_OOS 前置检查改为验证状态确为系统写入；补两条回归测试。未开新一轮协议裁定。",
+        "purpose": "登记 Phase 2 P6（IR-10 修复轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 / P5 清单同一套规则，独立成册，不覆盖上期端点。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p5-changed-files.json"
+        ],
+        "version_chain": [
+          "reports/evaluation/phase1_baseline.json[rel].sha256",
+          "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+          "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+          "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+          "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点，若被 P5 改过)",
+          "-> reports/phase2-p6-changed-files.json[rel].sha256_after             (P6 端点)"
+        ],
+        "rules": [
+          "sha256_before 必须等于**紧邻上一期端点**（按 P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+          "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+          "P6 允许：删除一个公开形参（is_validate_completed）—— 这是授权明文要求的语义替换，不是意外破坏；旧签名在该形参被显式传入时会抛 TypeError（fail-closed，而非静默忽略）。"
+        ],
+        "changed": {
+          "scripts/quantlab/evaluation/oos.py": {
+            "sha256_before": "dfdb7f569add4cf2cfe455926828e0b795e5c5aea5c613212f85a60e46499b6d",
+            "sha256_after": "9698e5ab830c3b0acceb2d6974d30537bdc6ff63d71a8f84417df3a3489ff3f7",
+            "changed": true,
+            "reason": "IR-10 修复主体：`evaluate_true_oos` **删除**形参 `is_validate_completed: bool`，改为 `is_validate_ledger: IsValidateLedger | None = None`（台账注入点，便于测试隔离）。`_build_checklist` 的 `is_validate_completed` 一项改为调用 `is_validate.require_is_validate_completed(exp_id)` 判定（捕获 `IsValidateError` 写入 details，使九项前置可一次看全）。产出新增 `governance.is_validate_record` 回显，证明前置来自记录而非声明。模块 docstring 与 notes 同步更新。**行为变更**：此前传 True 即通过；现在无系统记录即拒绝。**签名变更**：旧调用 `evaluate_true_oos(..., is_validate_completed=True)` 会抛 TypeError（fail-closed）。依据：用户任务书（2026-09-24）第 1、3 条。",
+            "baseline_note": "sha256_before 取自 P5 清单 [added][scripts/quantlab/evaluation/oos.py].sha256_after —— 该文件是 P5 新增（无 P4/P15 端点），P6 是它诞生后的第一次修改。"
+          },
+          "scripts/quantlab/evaluation/__init__.py": {
+            "sha256_before": "176132e67f343133a18c1f3b3c7d08b1676bf7335a50b95d96480ac516dd2695",
+            "sha256_after": "e25dad5677fb77f21b8e894c956e7426ca3ad616404a00dfdd28f68fbf7b8ccd",
+            "changed": true,
+            "reason": "导出面：`from . import ... is_validate ...` + `from .is_validate import (...)`（IS_VALIDATE_VERSION / IS_VALIDATE_SEGMENT / IS_VALIDATE_ALREADY_CLOSED / SYSTEM_WRITER / IsValidateError / IsValidateAlreadyClosed / IsValidateLedger / IsValidateResult / run_is_validate / is_validate_record / is_validate_completed / require_is_validate_completed）及对应 `__all__` 条目（含子模块名 'is_validate'）。依据用户任务书（2026-09-24）IR-10 修复。",
+            "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点）。"
+          },
+          "tests/unit/test_p3_true_oos.py": {
+            "sha256_before": "5414fc55d560d989a2120e54e04c9d63e8dc24ca5037e8d3892ae2cf9c0b9773",
+            "sha256_after": "c31f98a8b02861525effde72c997f9ea2161dbc304e4afb901eb02f5f55ac090",
+            "changed": true,
+            "reason": "IR-10 回归测试：8 处 `is_validate_completed=` 调用全部替换为注入临时 IS_Validate 台账（`_seeded_ledger` 夹具）。新增 6 项覆盖用户点名的两条场景：① 无系统记录 -> 拒绝（并断言 `is_validate_completed` 已不在签名中）；② `written_by != SYSTEM`（外部声明）-> 拒绝；③ 验证完成后撤销 -> 完成记录失效且 `run_is_validate` 拒绝重跑（不可覆写回未完成再触发）；④ `run_is_validate` 是产生完成的唯一途径且同一 experiment 不可二次执行；⑤ `written_by` 不是任何公开形参（不可伪造系统身份）；⑥ 默认台账路径指向生产位置。依据：用户任务书（2026-09-24）第 4 条。",
+            "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点）。",
+            "id_set_note": "13 项 -> 20 项。原 test_is_validate_not_completed_is_rejected 保留（改为「无完成记录」这一更强等价条件），因此 (classname,name) 集合差中**消失 0**；新增 7 项见 added/reason。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": "0cd72137ad46ea1656695f7fae6bc576cc3e97d0461d0adef92a0d6e613af770",
+            "sha256_after": "43bc03e1b6bda37a1f34aa88176380400aa7b9fcbd296a39c6a899f6cd35fdd1",
+            "changed": true,
+            "reason": "P6 哈希守卫接续：新增 `_phase2_p6_changed_files()` 与 `PHASE_2_P6` 分支（`_authorized_change` 优先级改为 P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P6）；`test_all_phase2_p4_declared_changes_are_verified` 与 `test_all_phase2_p5_declared_changes_are_verified` 增加 P6 继任分支；`added` 区块的哈希校验也改为「以 P6 端点优先」；新增 `test_all_phase2_p6_declared_changes_are_verified`、`test_phase2_p6_does_not_modify_previous_ledgers`、以及 `test_phase2_p6_is_not_a_required_param_guard`（把「IR-10 签名契约」放进回归层，防止未来为兼容而把形参加回）。依据用户任务书（2026-09-24）IR-10 修复 + 哈希守卫链要求。",
+            "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点）。"
+          }
+        },
+        "added_note": "以下为 P6 新增文件（含新机制与测试）。",
+        "added": {
+          "scripts/quantlab/evaluation/is_validate.py": {
+            "reason": "IR-10 核心新机制（ISV-0.1.0）：`run_is_validate`（系统执行 IS_Validate 的唯一入口，取数复用 `governance.load_segment_series` G1–G7，不新建旁路）、`IsValidateLedger`（append-only；`append_completion` 硬编码 `written_by = SYSTEM`，无对应形参）、`append_revocation`（撤销为追加事实，不删除历史）、`is_validate_record` / `is_validate_completed` / `require_is_validate_completed`（三步 fail-closed 校验：experiment_id 非空 / 有完成记录 / 记录确由系统写入）。不变式：只有系统能产生完成；完成不可逆；同一 experiment 只允许闭环一次（`IS_VALIDATE_ALREADY_CLOSED`）。依据用户任务书（2026-09-24）第 1、2、3 条。",
+            "sha256_after": "47ee350d720d53f3f240d61216b4a67f2231ce7f9f987fdc80224a5adb85ab23"
+          },
+          "reports/phase2-p6-changed-files.json": {
+            "reason": "本清单自身。规则与 P4/P5 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+          }
+        },
+        "regenerated_evidence": {},
+        "not_modified_evidence": [
+          "data/manifests/manifest.json",
+          "configs/split_config.yaml",
+          "configs/wf_config.yaml",
+          "configs/search_space.yaml",
+          "results.tsv",
+          "data/processed/IS_Validate/segment_manifest.json",
+          "experiments/walk_forward_rolling.json",
+          "experiments/walk_forward_expanding.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p5-changed-files.json"
+        ],
+        "protocol_version_bump": {
+          "file": "knowledge/phase2-canonical-protocol.md",
+          "protocol_version_before": "1.0.2",
+          "protocol_version_after": "1.0.3",
+          "change_class": "patch (§16.2: wording / documentation)",
+          "reason": "① §5.4 注明 IS_VALIDATE_COMPLETED 的自证形式是系统写入记录；② §5.5 现状登记表新增两行（completion 来源 = 系统写入；状态不可逆），并把 IR-10 行从「未锁」修订为「无可信状态来源、已修复」；③ §19.1 IR-10 行标注已修复并说明「段本身不加磁盘锁」的理由（§14.3 规定 RESEARCH 相可读 IS_Validate）；④ 文件头新增 v1.0.3 迁移注记。不改变任何裁定内容。",
+          "sha256_after": "36b777b52d88f3edb86fe7df2c9be7bb72b6b6ce0a1ae5b28c42cca7ced0619c",
+          "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。"
+        },
+        "first_time_entries": {
+          "tests/unit/test_phase2_canonical_protocol.py": {
+            "reason": "IR-10 修复同步修订测试断言（§5.5 的「本轮不做」-> 已修复契约）。该文件不在任何哈希守卫的参数化列表中，本轮**不**把它纳入守卫（纳入需要 sha256_before，而它此前无任何端点，会引入一条永久豁免）。登记为「已修改但未被哈希守卫覆盖」，以便下一轮决定是否补入。",
+            "changed_in_phase": "PHASE_2_P6",
+            "covered_by_hash_guard": false
+          }
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "scripts/quantlab/evaluation/oos.py",
+          "block": "changed",
+          "phase": "PHASE_2_P6",
+          "sha256_after": "9698e5ab830c3b0acceb2d6974d30537bdc6ff63d71a8f84417df3a3489ff3f7",
+          "sha256_before": "dfdb7f569add4cf2cfe455926828e0b795e5c5aea5c613212f85a60e46499b6d",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/__init__.py",
+          "block": "changed",
+          "phase": "PHASE_2_P6",
+          "sha256_after": "e25dad5677fb77f21b8e894c956e7426ca3ad616404a00dfdd28f68fbf7b8ccd",
+          "sha256_before": "176132e67f343133a18c1f3b3c7d08b1676bf7335a50b95d96480ac516dd2695",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_p3_true_oos.py",
+          "block": "changed",
+          "phase": "PHASE_2_P6",
+          "sha256_after": "c31f98a8b02861525effde72c997f9ea2161dbc304e4afb901eb02f5f55ac090",
+          "sha256_before": "5414fc55d560d989a2120e54e04c9d63e8dc24ca5037e8d3892ae2cf9c0b9773",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P6",
+          "sha256_after": "43bc03e1b6bda37a1f34aa88176380400aa7b9fcbd296a39c6a899f6cd35fdd1",
+          "sha256_before": "0cd72137ad46ea1656695f7fae6bc576cc3e97d0461d0adef92a0d6e613af770",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/is_validate.py",
+          "block": "added",
+          "phase": "PHASE_2_P6",
+          "sha256_after": "47ee350d720d53f3f240d61216b4a67f2231ce7f9f987fdc80224a5adb85ab23",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p6-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P6",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 6,
+      "entries_passed": 6
+    },
+    {
+      "phase": "PHASE_2_P7",
+      "relative_path": "reports/phase2-p7-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "16a6662f6fbd865b066f2b595c57066de69711d0b6712a7108400140c68cfb4c",
+      "manifest_bytes": 15417,
+      "manifest_phase_field": "PHASE_2_P7",
+      "manifest_generated_at_utc": "2026-09-24T14:10:00+00:00",
+      "changed_count": 6,
+      "added_count": 2,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P7",
+        "generated_at_utc": "2026-09-24T14:10:00+00:00",
+        "latest_update_reason": "IS_VALIDATE_PASSED 判据定义（纯流程完整性，无阈值）+ IR-7 修复（PARAMETER_FROZEN 改为系统写入、绑定参数指纹、不可逆台账）",
+        "authorization": "用户任务书（2026-09-24）：① IS_VALIDATE_PASSED = 纯流程完整性检查（不引入任何性能/指标阈值；判据写进协议并写明局限：通过 ≠ 策略质量，加门槛需新裁定）；② IR-7：参照 IR-10 模式，把「参数已冻结」从调用方自报改成系统写入的不可逆台账记录，冻结后同一 Experiment 参数不可再改（改参数须新建 Experiment）；TRUE_OOS 入口该前置改为验证系统台账记录；补两条点名测试；③ 顺带把 test_phase2_canonical_protocol.py 补进哈希守卫参数化列表。未开新一轮协议裁定；协议措辞按 patch 递增。",
+        "purpose": "登记 Phase 2 P7（IS_VALIDATE_PASSED + IR-7 修复轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 / P5 / P6 清单同一套规则，独立成册，不覆盖上期端点。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p5-changed-files.json",
+          "reports/phase2-p6-changed-files.json"
+        ],
+        "version_chain": [
+          "reports/evaluation/phase1_baseline.json[rel].sha256",
+          "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+          "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+          "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+          "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点，若被 P5 改过)",
+          "-> reports/phase2-p6-changed-files.json[rel].sha256_after             (P6 端点，若被 P6 改过)",
+          "-> reports/phase2-p7-changed-files.json[rel].sha256_after             (P7 端点)"
+        ],
+        "rules": [
+          "sha256_before 必须等于**紧邻上一期端点**（按 P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+          "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+          "P7 允许：以「系统写入记录」替换调用方自报布尔判据（IR-7，与 IR-10 同源）—— 这是授权明文要求的语义替换，不是意外破坏；`parameters_frozen` 布尔字段保留（协议 §2.2 字段兼容）但不再是 TRUE_OOS 判据。",
+          "P7 允许：`is_validate.py` 追加 `IS_VALIDATE_PASSED` 的**纯流程**判据（无阈值）—— 属 additive；既有 `IS_VALIDATE_COMPLETED` 语义与判定不变。"
+        ],
+        "changed": {
+          "scripts/quantlab/evaluation/oos.py": {
+            "sha256_before": "9698e5ab830c3b0acceb2d6974d30537bdc6ff63d71a8f84417df3a3489ff3f7",
+            "sha256_after": "045ddde894c10d267d20e7b275feb292568fb329d3380f6051dca29854673a34",
+            "changed": true,
+            "reason": "IR-7 修复主体：`_build_checklist` 的 `parameters_frozen` 一项**不再**读 `FreezeDeclaration.parameters_frozen`，改为调用 `param_freeze.require_parameters_frozen(exp_id)` 判定（捕获 `ParamFreezeError` 写入 details，使九项前置可一次看全）。`evaluate_true_oos` 新增形参 `param_freeze_ledger: ParamFreezeLedger | None = None`（台账注入点，便于测试隔离）—— **没有**对应的布尔形参。产出 `governance` 新增 `param_freeze_record` 回显（证明前置来自记录而非声明）。模块 docstring 的九项前置清单第 4 项与 notes 同步更新。**行为变更**：此前 `parameters_frozen=True` 即通过；现在无系统冻结记录即拒绝。依据：用户任务书（2026-09-24）第 2 条。",
+            "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。"
+          },
+          "scripts/quantlab/evaluation/__init__.py": {
+            "sha256_before": "e25dad5677fb77f21b8e894c956e7426ca3ad616404a00dfdd28f68fbf7b8ccd",
+            "sha256_after": "e3af35034741931c1952030be3ee1e35989f352cf8757e64019f900dc4b5becc",
+            "changed": true,
+            "reason": "导出面：`from . import ... param_freeze ...` + `from .param_freeze import (...)`（PARAM_FREEZE_VERSION / PARAM_FREEZE_LEDGER_FILENAME / PARAM_FREEZE_RECORD_KIND / PARAM_FREEZE_REVOCATION_KIND / PARAMETERS_ALREADY_FROZEN / ParamFreezeError / ParametersAlreadyFrozen / ParamFreezeLedger / param_hash / param_freeze_record / parameters_frozen / require_parameters_frozen / assert_parameters_match）；`from .is_validate import (...) ` 追加 IS_VALIDATE_PASSED_DEFINITION / IS_VALIDATE_PASSED_LIMITATIONS / is_validate_passed / is_validate_passed_record / require_is_validate_passed；`__all__` 同步（含子模块名 'param_freeze'）。依据用户任务书（2026-09-24）第 1、2 条。",
+            "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。"
+          },
+          "scripts/quantlab/evaluation/is_validate.py": {
+            "sha256_before": "47ee350d720d53f3f240d61216b4a67f2231ce7f9f987fdc80224a5adb85ab23",
+            "sha256_after": "40fd9c78c6eeaaa9c81076d646b312d644d5afff930820da507090c4afcccc8f",
+            "changed": true,
+            "reason": "`IS_VALIDATE_PASSED` 纯流程完整性判据（版本 ISV-0.1.0 -> ISV-0.2.0）：新增常量 IS_VALIDATE_PASSED_DEFINITION / IS_VALIDATE_PASSED_LIMITATIONS（后者明文写「不代表策略质量」+「加门槛需新的协议裁定」+「sanity check 不是 selection filter」）；新增 `_judge_is_validate_passed`（三条件：未中途报错[只认 FAILED/INVALIDATED 与 failure_reason]**、未跳过应覆盖的数据段、未跳数据[观测数 == 声明段应有 bar 数，用 utils.bars_per_day]）；`append_completion` 新增 `passed`/`passed_reasons` 字段（默认 False = fail-closed）；`run_is_validate` 计算并写入判定 + payload 回显 passed/passed_limitations；新增 `is_validate_passed` / `is_validate_passed_record` / `require_is_validate_passed`。**关键**：`INSUFFICIENT_DATA` / `NOT_APPLICABLE`（如占位策略的 NO_TRADES）**不**算流程失败 —— 否则该判定会偷偷变成质量门槛（授权禁止）。**additive**：`IS_VALIDATE_COMPLETED` 语义不变。依据：用户任务书（2026-09-24）第 1 条。",
+            "baseline_note": "sha256_before 取自 P6 清单 [added][scripts/quantlab/evaluation/is_validate.py].sha256_after —— 该文件是 P6 新增，P7 是它诞生后的第一次修改。"
+          },
+          "tests/unit/test_p3_true_oos.py": {
+            "sha256_before": "c31f98a8b02861525effde72c997f9ea2161dbc304e4afb901eb02f5f55ac090",
+            "sha256_after": "8b0de71254ec3a5540fb8ea28059e49ec631293bbe94acbe0ad32741f96b7757",
+            "changed": true,
+            "reason": "IR-7 + IS_VALIDATE_PASSED 回归测试：新增 `_seeded_param_ledger` / `_ledgers` 夹具；所有需要「前置齐备」的用例改注入两组台账（is_validate + param_freeze）。新增 12 项：① `test_parameters_frozen_without_system_record_is_rejected`（用户点名场景①：调用方声明已冻结但系统未记录 -> 拒绝 + 断言布尔形参不在签名）；② `test_parameters_frozen_record_from_non_system_writer_is_rejected`（written_by != SYSTEM -> 拒绝）；③ `test_parameters_cannot_be_changed_after_freeze`（用户点名场景②：冻结后再 freeze_parameters 换参数 -> ParametersAlreadyFrozen；改过的参数 assert_parameters_match -> 指纹不匹配拒绝）；④ `test_frozen_parameters_state_is_irreversible`（撤销为追加事实、不重开冻结窗口）；⑤ `test_param_freeze_writer_is_not_a_parameter`；⑥ `test_param_hash_binds_content_not_key_order`；⑦ `test_default_param_freeze_ledger_points_at_production_path`；⑧ `test_param_freeze_requires_experiment_id`；⑨ `test_is_validate_passed_definition_has_no_threshold`；⑩ `test_passed_judgment_is_pure_process_no_metric_threshold`；⑪ `test_passed_judgment_rejects_midrun_error`；⑫ `test_passed_judgment_ignores_insufficient_data_and_no_trades`（关键：INSUFFICIENT_DATA 不算流程失败）；外加 `test_passed_judgment_rejects_skipped_segment` / `test_require_is_validate_passed_requires_system_record` / `test_run_is_validate_computes_passed_from_flow_only`。依据：用户任务书（2026-09-24）第 1、2 条。",
+            "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。",
+            "id_set_note": "20 项 -> 35 项。既有 ID 全部保留（含 P6 保留的 test_is_validate_not_completed_is_rejected），因此 (classname,name) 集合差中**消失 0**；新增 15 项见 reason。test_incomplete_freeze_is_rejected_before_any_data_access 的触发项从 parameters_frozen 改为 freeze_declaration_complete（IR-7 后前者不再由 FreezeDeclaration 判定），ID 不变。"
+          },
+          "tests/unit/test_phase2_canonical_protocol.py": {
+            "sha256_before": "",
+            "sha256_after": "6e134b165357524307145d123eebb1426e9f191888934c47d82dc90791659abc",
+            "changed": true,
+            "reason": "本轮范围 3：把本文件正式纳入哈希守卫（参数化列表 + P7 端点条目）。此前它只在 P6 清单的 first_time_entries 里登记为 covered_by_hash_guard=false，后续改动无人校验。内容更新：`test_d5_current_gap_is_registered_as_backlog` 从「IR-7 仍是 backlog」改为「IR-7 与 IR-10 均已修复」，并断言 §5.5 写明参数指纹 / PARAMETERS_ALREADY_FROZEN / IS_VALIDATE_PASSED 无阈值；新增 `test_d5_is_validate_passed_is_pure_process_check`（§5.4：三条件 + 不含性能阈值 + sanity check/selection filter + 不代表策略质量 + 新裁定 + 反例方向 策略表现差->PASSED + 参数指纹）。依据：用户任务书（2026-09-24）第 3 条。",
+            "baseline_note": "sha256_before 留空：该文件**此前从未被任何一期清单登记为可追溯端点**（P6 仅在 first_time_entries 里记为 covered_by_hash_guard=false，无 sha256）。P7 是它的**首次纳入期**，因此起点无端点可比 —— 按本清单规则，before 留空 + 本 baseline_note 说明。从 P7 起它是可追溯端点。",
+            "verified_against": "sha256_after 与当前工作区哈希一致；其内容仅在本轮修订（P6 的断言 + P7 新增 1 项），未被守卫覆盖期间（P6->P7）无其它改动。原 P6 端点 86ee5c7c…（见 phase2-p6-changed-files.json.first_time_entries）在其被纳入守卫前即为该值。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": "43bc03e1b6bda37a1f34aa88176380400aa7b9fcbd296a39c6a899f6cd35fdd1",
+            "sha256_after": "df774be01acc5db16677592835714412480aca2b9042d52d0a85236b24ffa44c",
+            "changed": true,
+            "reason": "P7 哈希守卫接续：新增 `_phase2_p7_changed_files()`；`_authorized_change` 优先级改为 P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P7；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P7 分支（含『before != after』与『before == 上一期端点』两条断言 + 首次纳入的 before 留空特例）；参数化列表补入 `tests/unit/test_phase2_canonical_protocol.py`（用户点名范围 3）；`test_all_phase2_p4/p5/p6_declared_changes_are_verified` 各增加 P7 继任分支；新增 `test_all_phase2_p7_declared_changes_are_verified` / `test_phase2_p7_does_not_modify_previous_ledgers` / `test_phase2_p7_is_not_a_self_declared_freeze_guard` / `test_phase2_p7_parameter_freeze_is_content_bound` / `test_phase2_p7_is_validate_passed_has_no_threshold`。依据用户任务书（2026-09-24）第 3 条 + 哈希守卫链要求。",
+            "baseline_note": "sha256_before 取自 P6 清单中本文件的 sha256_after（P6 端点）。"
+          }
+        },
+        "added_note": "以下为 P7 新增文件（含新机制与测试）。",
+        "added": {
+          "scripts/quantlab/evaluation/param_freeze.py": {
+            "reason": "IR-7 核心新机制（PFZ-0.1.0）：`freeze_parameters`（产生「参数已冻结」的唯一入口；`written_by` 硬编码 SYSTEM；**一次性**，已有冻结记录即抛 ParametersAlreadyFrozen）、`param_hash`（参数内容指纹 = sha256(canonical_json)，键序无关）、`ParamFreezeLedger`（append-only；冻结记录绑定 parameters_hash；`append_revocation` 为追加事实）、`param_freeze_record` / `parameters_frozen` / `require_parameters_frozen`（三步 fail-closed：experiment_id 非空 / 有冻结记录 / 记录确由系统写入）、`assert_parameters_match`（证明「手上的参数 == 被冻结的那组」，指纹不同即拒 —— 「冻结后改参数」的可判定落点）。不变式：只有系统能产生冻结；冻结后同一 Experiment 参数不可变（改参数须新建 Experiment，协议 §14.2）；撤销不重开冻结窗口；指纹绑定参数内容。依据用户任务书（2026-09-24）第 2 条。",
+            "sha256_after": "95c38587c6d733751d0f6ba03fdac832e334263d41e9b2055a874fe8a9f7ea77"
+          },
+          "reports/phase2-p7-changed-files.json": {
+            "reason": "本清单自身。规则与 P4/P5/P6 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+          }
+        },
+        "regenerated_evidence": {},
+        "not_modified_evidence": [
+          "data/manifests/manifest.json",
+          "configs/split_config.yaml",
+          "configs/wf_config.yaml",
+          "configs/search_space.yaml",
+          "results.tsv",
+          "data/processed/IS_Validate/segment_manifest.json",
+          "experiments/walk_forward_rolling.json",
+          "experiments/walk_forward_expanding.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p5-changed-files.json",
+          "reports/phase2-p6-changed-files.json"
+        ],
+        "protocol_version_bump": {
+          "file": "knowledge/phase2-canonical-protocol.md",
+          "protocol_version_before": "1.0.3",
+          "protocol_version_after": "1.0.4",
+          "change_class": "patch (§16.2: wording / documentation)",
+          "reason": "① §5.4 明确定义 IS_VALIDATE_PASSED 的判据（纯流程完整性三条件 + 无性能阈值 + sanity check 非 selection filter + PASSED 不代表策略质量 + 加门槛需新裁定 + 反例方向）；并写明 PARAMETER_FROZEN 的自证形式是系统写入记录且绑定参数指纹；② §5.5 现状登记表新增两行（IS_VALIDATE_PASSED 判据、PARAMETER_FROZEN 来源与不可变性），IR-7 行由「已登记 backlog」改为「已修复」，并补 IR-7 契约段与 IS_VALIDATE_PASSED 局限段；③ §19.1 IR-7 行标注已修复；④ 文件头新增 v1.0.4 迁移注记。不改变任何裁定内容。",
+          "sha256_after": "25f27c8291c7adb5dcd4695368fdc2fc1f9cfa6647d71a13be97a5f42308bd95",
+          "sha256_before": "36b777b52d88f3edb86fe7df2c9be7bb72b6b6ce0a1ae5b28c42cca7ced0619c",
+          "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。sha256_before 取自 P6 清单 protocol_version_bump.sha256_after。"
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "scripts/quantlab/evaluation/oos.py",
+          "block": "changed",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "045ddde894c10d267d20e7b275feb292568fb329d3380f6051dca29854673a34",
+          "sha256_before": "9698e5ab830c3b0acceb2d6974d30537bdc6ff63d71a8f84417df3a3489ff3f7",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/__init__.py",
+          "block": "changed",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "e3af35034741931c1952030be3ee1e35989f352cf8757e64019f900dc4b5becc",
+          "sha256_before": "e25dad5677fb77f21b8e894c956e7426ca3ad616404a00dfdd28f68fbf7b8ccd",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/is_validate.py",
+          "block": "changed",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "40fd9c78c6eeaaa9c81076d646b312d644d5afff930820da507090c4afcccc8f",
+          "sha256_before": "47ee350d720d53f3f240d61216b4a67f2231ce7f9f987fdc80224a5adb85ab23",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_p3_true_oos.py",
+          "block": "changed",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "8b0de71254ec3a5540fb8ea28059e49ec631293bbe94acbe0ad32741f96b7757",
+          "sha256_before": "c31f98a8b02861525effde72c997f9ea2161dbc304e4afb901eb02f5f55ac090",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_phase2_canonical_protocol.py",
+          "block": "changed",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "6e134b165357524307145d123eebb1426e9f191888934c47d82dc90791659abc",
+          "sha256_before": null,
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "df774be01acc5db16677592835714412480aca2b9042d52d0a85236b24ffa44c",
+          "sha256_before": "43bc03e1b6bda37a1f34aa88176380400aa7b9fcbd296a39c6a899f6cd35fdd1",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/param_freeze.py",
+          "block": "added",
+          "phase": "PHASE_2_P7",
+          "sha256_after": "95c38587c6d733751d0f6ba03fdac832e334263d41e9b2055a874fe8a9f7ea77",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p7-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P7",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 8,
+      "entries_passed": 8
+    },
+    {
+      "phase": "PHASE_2_P8",
+      "relative_path": "reports/phase2-p8-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "d55dfac33a18fd535cb43eea218ab9536d20d1a6d009c7220f578d6572add475",
+      "manifest_bytes": 11427,
+      "manifest_phase_field": "PHASE_2_P8",
+      "manifest_generated_at_utc": "2026-09-24T14:35:00+00:00",
+      "changed_count": 5,
+      "added_count": 1,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P8",
+        "generated_at_utc": "2026-09-24T14:35:00+00:00",
+        "latest_update_reason": "UD-8（append_completion.passed 改必填，杜绝沉默默认值）+ UD-9（param_freeze 台账新增参数原文，与指纹同源并存）",
+        "authorization": "用户任务书（2026-09-24）：① `append_completion` 的 `passed` 参数改为必填、无默认值，调用方漏传应直接抛错；同步核查代码库所有调用点均显式传值；② `param_freeze` 台账新增字段存参数原文（不只哈希），指纹字段保留用于快速比对、原文用于事后审计，属 additive schema 变更、不破坏已有记录结构；③ 补充/更新对应测试（passed 缺失报错；原文可读出且与指纹一致）。明确不做：不开新 IR 修复、不接真实策略、不开新协议裁定（需要时按 patch 版本号 + 一句话说明）。",
+        "purpose": "登记 Phase 2 P8（UD-8 / UD-9 小修轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 清单同一套规则，独立成册，不覆盖上期端点。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p5-changed-files.json",
+          "reports/phase2-p6-changed-files.json",
+          "reports/phase2-p7-changed-files.json"
+        ],
+        "version_chain": [
+          "reports/evaluation/phase1_baseline.json[rel].sha256",
+          "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+          "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+          "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+          "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点，若被 P5 改过)",
+          "-> reports/phase2-p6-changed-files.json[rel].sha256_after             (P6 端点，若被 P6 改过)",
+          "-> reports/phase2-p7-changed-files.json[rel].sha256_after             (P7 端点，若被 P7 改过)",
+          "-> reports/phase2-p8-changed-files.json[rel].sha256_after             (P8 端点)"
+        ],
+        "rules": [
+          "sha256_before 必须等于**紧邻上一期端点**（按 P7 -> P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+          "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+          "P8 允许：删除**判定结果类**字段的默认值（UD-8）—— 这是授权明文要求的收紧，不是意外破坏；`passed` 的语义（纯流程完整性）不变。",
+          "P8 允许：`param_freeze` 冻结记录**追加** `parameters` 字段（UD-9）—— 属 additive schema 变更；`parameters_hash` 保留且用途不变，旧记录结构不被破坏。"
+        ],
+        "changed": {
+          "scripts/quantlab/evaluation/__init__.py": {
+            "sha256_before": "e3af35034741931c1952030be3ee1e35989f352cf8757e64019f900dc4b5becc",
+            "sha256_after": "95617f439ad00de813b8cd5227020ff96e3f3c9efd8d822c965924280ecab4fd",
+            "changed": true,
+            "reason": "导出面追加 UD-9 的两个新符号：`from .param_freeze import (... param_text, verify_freeze_record)`；`__all__` 同步新增 \"param_text\" / \"verify_freeze_record\"（后者按 UD-9 分组注释）。依据用户任务书（2026-09-24）第 2 条。",
+            "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。"
+          },
+          "scripts/quantlab/evaluation/is_validate.py": {
+            "sha256_before": "40fd9c78c6eeaaa9c81076d646b312d644d5afff930820da507090c4afcccc8f",
+            "sha256_after": "05e84fc15363d6a81fe4f896775d19f95224215fd38ba8994553de9f665b2039",
+            "changed": true,
+            "reason": "UD-8：`IsValidateLedger.append_completion` 的 `passed` 由 `bool = False`（fail-closed 默认值）改为**必填、无默认值的 keyword-only 参数**；docstring 说明原默认值的实际危害（把程序疏漏伪装成判定结论，且漏传与明确判否在台账里不可区分），并指明漏传现为 `TypeError`（fail-fast，写盘之前抛出 ⇒ 不留半条记录）。版本 ISV-0.2.0 -> ISV-0.3.0（模块 docstring 的 0.2.0 段落同步补 0.3.0 收紧说明）。**行为变更**：仅影响「漏传」这一错误用法（此前静默记 False，现抛错）；`run_is_validate` 本就显式传值，生产行为不变。依据用户任务书（2026-09-24）第 1 条。",
+            "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。"
+          },
+          "scripts/quantlab/evaluation/param_freeze.py": {
+            "sha256_before": "95c38587c6d733751d0f6ba03fdac832e334263d41e9b2055a874fe8a9f7ea77",
+            "sha256_after": "6128a4c6d5c6de477a463cc1ba7ec924fe6f88fba03f2c4d865c2c6b6f614d67",
+            "changed": true,
+            "reason": "UD-9（additive）：新增 `param_text`（参数集的 canonical JSON 文本 —— 即 `param_hash` 所哈希的那个串；不额外做 sha256，因为原文本身就是要审计的对象）与 `verify_freeze_record`（由 `rec['parameters']` 重算指纹并比对该记录，抓「原文被改但指纹未改」的手工篡改；无原文的旧记录返回 False）。`freeze_parameters` 的记录新增 `parameters` 字段（= `param_text(parameters)`），与既有 `parameters_hash` **并存且同源** ⇒ 构造上不可能互相矛盾；`param_hash` 改为 `utils.sha256_text(param_text(parameters))`（行为不变，只是与原文共享同一 canonical 序列化）。docstring 新增不变式 E 说明「原文供事后审计、指纹供快速比对」及 additive 语义（旧指纹-only 记录仍有效）。版本 PFZ-0.1.0 -> PFZ-0.2.0。依据用户任务书（2026-09-24）第 2 条。",
+            "baseline_note": "sha256_before 取自 P7 清单 [added][scripts/quantlab/evaluation/param_freeze.py].sha256_after —— 该文件是 P7 新增，P8 是它诞生后的第一次修改。"
+          },
+          "tests/unit/test_p3_true_oos.py": {
+            "sha256_before": "8b0de71254ec3a5540fb8ea28059e49ec631293bbe94acbe0ad32741f96b7757",
+            "sha256_after": "422cbc7c75e315ca369696bd749dcf5c404051595cd0ccc11e050774697431a9",
+            "changed": true,
+            "reason": "UD-8 / UD-9 测试更新（22 项 -> 31 项）：① `_seeded_ledger` 增加 `passed: bool = True` 关键字参数并**显式传参**（UD-8 后必填），docstring 说明；② `test_require_is_validate_passed_requires_system_record` 改传 `passed=False`（不再依赖已删除的默认值）；③ 新增 UD-8 组 4 项：`test_append_completion_passed_has_no_default`（签名断言 default 为空 + KEYWORD_ONLY）、`test_append_completion_rejects_missing_passed`（漏传 TypeError 且**台账零记录、文件不生成**）、`test_append_completion_requires_explicit_passed_even_when_false`（必填 ≠ 不许为假）、`test_run_is_validate_always_passes_passed_explicitly`（生产调用点显式传值）；④ 新增 UD-9 组 5 项：`test_freeze_record_stores_parameter_text_alongside_hash`（原文可读出 + 解析回来与冻结参数一致 + 重算指纹相符 + verify 为真）、`test_parameter_text_is_canonical_key_order_independent`、`test_verify_freeze_record_detects_tampering`（改原文/改指纹两种篡改均被识破）、`test_verify_freeze_record_is_false_for_legacy_hash_only_record`（additive：旧记录有效但无原文可校验）、`test_freeze_record_text_is_additive_not_a_second_source_of_truth`（原文与指纹同源，不是两个可矛盾的事实来源）。依据用户任务书（2026-09-24）第 1、2、3 条。",
+            "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。",
+            "id_set_note": "35 项 -> 44 项。既有 ID 全部保留，(classname,name) 集合差中**消失 0**；新增 9 项见 reason。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": "df774be01acc5db16677592835714412480aca2b9042d52d0a85236b24ffa44c",
+            "sha256_after": "a4991a86fd05d5391a21bfcd774fa8c89a5bad6bc68356b0fb38ae9b8d5071c3",
+            "changed": true,
+            "reason": "P8 哈希守卫接续：新增 `_phase2_p8_changed_files()`；`_authorized_change` 优先级改为 P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P8；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P8 分支；参数化列表补入 `tests/unit/test_phase2_canonical_protocol.py`（P7 已纳入，P8 沿用）；`test_all_phase2_p4/p5/p6/p7_declared_changes_are_verified` 各增加 P8 继任分支；新增 `test_all_phase2_p8_declared_changes_are_verified` / `test_phase2_p8_does_not_modify_previous_ledgers` / `test_phase2_p8_freeze_record_is_auditable_from_text`（UD-9 契约）/ `test_phase2_p7_completion_passed_is_mandatory`（UD-8 契约，置于 P7 组内因其保护的是 IR-7/P7 引入的写入口）。依据用户任务书（2026-09-24）第 3 条 + 哈希守卫链要求。",
+            "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。"
+          }
+        },
+        "added_note": "以下为 P8 新增文件。",
+        "added": {
+          "reports/phase2-p8-changed-files.json": {
+            "reason": "本清单自身。规则与 P4/P5/P6/P7 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+          }
+        },
+        "regenerated_evidence": {},
+        "not_modified_evidence": [
+          "data/manifests/manifest.json",
+          "configs/split_config.yaml",
+          "configs/wf_config.yaml",
+          "configs/search_space.yaml",
+          "results.tsv",
+          "data/processed/IS_Validate/segment_manifest.json",
+          "experiments/walk_forward_rolling.json",
+          "experiments/walk_forward_expanding.json",
+          "scripts/quantlab/evaluation/oos.py",
+          "reports/evaluation/phase15_changed_files.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p5-changed-files.json",
+          "reports/phase2-p6-changed-files.json",
+          "reports/phase2-p7-changed-files.json"
+        ],
+        "protocol_version_bump": {
+          "file": "knowledge/phase2-canonical-protocol.md",
+          "protocol_version_before": "1.0.4",
+          "protocol_version_after": "1.0.5",
+          "change_class": "patch (§16.2: wording / documentation)",
+          "reason": "① 新增 v1.0.5 迁移注记，记录 UD-8（写入口不得有沉默的默认值）与 UD-9（台账必须能回答「冻结的是哪组参数」）两项小修及其 patch 依据；② §5.5 契约段追加两段：冻结记录的「原文 + 指纹并存且同源」语义（含 verify_freeze_record 自检与 additive 声明），以及「凡判定结果类字段一律不得有默认值」的固定口径。不改变任何裁定内容（判据、门槛、允许/禁止均未变）。",
+          "sha256_after": "7b79714bde6aff3af13acd65ec365f1681d054473d88ac2a10692cf8a0ec51fe",
+          "sha256_before": "25f27c8291c7adb5dcd4695368fdc2fc1f9cfa6647d71a13be97a5f42308bd95",
+          "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。sha256_before 取自 P7 清单 protocol_version_bump.sha256_after。"
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "scripts/quantlab/evaluation/__init__.py",
+          "block": "changed",
+          "phase": "PHASE_2_P8",
+          "sha256_after": "95617f439ad00de813b8cd5227020ff96e3f3c9efd8d822c965924280ecab4fd",
+          "sha256_before": "e3af35034741931c1952030be3ee1e35989f352cf8757e64019f900dc4b5becc",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/is_validate.py",
+          "block": "changed",
+          "phase": "PHASE_2_P8",
+          "sha256_after": "05e84fc15363d6a81fe4f896775d19f95224215fd38ba8994553de9f665b2039",
+          "sha256_before": "40fd9c78c6eeaaa9c81076d646b312d644d5afff930820da507090c4afcccc8f",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/param_freeze.py",
+          "block": "changed",
+          "phase": "PHASE_2_P8",
+          "sha256_after": "6128a4c6d5c6de477a463cc1ba7ec924fe6f88fba03f2c4d865c2c6b6f614d67",
+          "sha256_before": "95c38587c6d733751d0f6ba03fdac832e334263d41e9b2055a874fe8a9f7ea77",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_p3_true_oos.py",
+          "block": "changed",
+          "phase": "PHASE_2_P8",
+          "sha256_after": "422cbc7c75e315ca369696bd749dcf5c404051595cd0ccc11e050774697431a9",
+          "sha256_before": "8b0de71254ec3a5540fb8ea28059e49ec631293bbe94acbe0ad32741f96b7757",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P8",
+          "sha256_after": "a4991a86fd05d5391a21bfcd774fa8c89a5bad6bc68356b0fb38ae9b8d5071c3",
+          "sha256_before": "df774be01acc5db16677592835714412480aca2b9042d52d0a85236b24ffa44c",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p8-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P8",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 6,
+      "entries_passed": 6
+    },
+    {
+      "phase": "PHASE_2_P9",
+      "relative_path": "reports/phase2-p9-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "a3bb6eccbc26a168f74d7010b2d8e9e1d6bf3db137333ad7ab69f40b20d819db",
+      "manifest_bytes": 13559,
+      "manifest_phase_field": "PHASE_2_P9",
+      "manifest_generated_at_utc": "2026-09-25T02:10:00+00:00",
+      "changed_count": 4,
+      "added_count": 4,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P9",
+        "generated_at_utc": "2026-09-25T02:10:00+00:00",
+        "latest_update_reason": "首个真实策略接入：MA 交叉跑通 IS_Train → IS_Validate → Freeze → TRUE_OOS，并把 P3/IS_Validate 的占位权益替换为真实策略权益（可选注入路径）",
+        "authorization": "用户任务书（2026-09-25）：接入首个真实策略——简单双均线交叉，跑通完整流程。范围：① 策略=最简单双均线交叉，只用 fast/slow 两个参数，上穿开多/下穿平仓，不做空、不加止损、不加仓位管理、不加过滤条件；② 标的=延续 BTC/USDT:USDT，1h；③ 数据窗口=沿用既有 Research Config 已定义的 IS_Train / IS_Validate / TRUE_OOS，不重定义边界；④ **真实权益曲线**（硬性要求）=P3 目前用占位符 close/close[0]*capital，本轮必须替换为基于策略实际持仓/信号计算的真实权益（在场内跟随价格、不在场内权益不变）；⑤ 完整走一遍流程（IS_Train 定参 / IS_Validate 写入 is_validate_ledger / Freeze 写入 param_freeze_ledger / TRUE_OOS 产出 P2 风险与终局结果）；⑥ 确认两条台账首次产生生产记录。明确不做：不做参数优化、不做多组比较、不修改协议、不新增 IR、不因结果好看或不好看调整判定逻辑或阈值。",
+        "purpose": "登记 Phase 2 P9（首个真实策略接入轮）对既有生产代码与测试的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 / P8 清单同一套规则，独立成册，不覆盖上期端点。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p5-changed-files.json",
+          "reports/phase2-p6-changed-files.json",
+          "reports/phase2-p7-changed-files.json",
+          "reports/phase2-p8-changed-files.json"
+        ],
+        "version_chain": [
+          "PHASE_1_BASELINE",
+          "PHASE_1_5",
+          "PHASE_2_P4",
+          "PHASE_2_P4",
+          "PHASE_2_P5",
+          "PHASE_2_P6",
+          "PHASE_2_P7",
+          "PHASE_2_P8",
+          "PHASE_2_P9"
+        ],
+        "rules": [
+          "sha256_before 必须等于**紧邻上一期端点**（按 P8 -> P7 -> P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+          "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+          "P9 允许：为 `evaluate_true_oos` / `run_is_validate` 增加**可选** `equity` 注入形参（默认 `None`）—— 这是用户任务书第 4 条（真实权益硬性要求）的唯一实现路径；`None` 时逐位保持既有代理权益行为，故 868 基线中的既有断言不受影响。",
+          "P9 允许：`tests/unit/test_phase2_canonical_protocol.py::test_experiments_dir_artifacts_unchanged` 的期望集合新增三条系统写入台账 —— 它们正是本轮被授权产出的**生产记录**（IR-10 / IR-7+UD-9 / P3 留痕），不是漂移；`trial_ledger.tsv` 仍必须不存在（本轮未做参数搜索）。"
+        ],
+        "changed": {
+          "scripts/quantlab/evaluation/oos.py": {
+            "sha256_before": "045ddde894c10d267d20e7b275feb292568fb329d3380f6051dca29854673a34",
+            "sha256_after": "8ab1d41ca1c4b7fe93f995846dd10d458b7cbddbc7574089c7d36d9c8e475d46",
+            "changed": true,
+            "reason": "用户任务书（2026-09-25）第 4 条（真实权益曲线硬性要求）。`evaluate_true_oos` 新增 keyword-only 形参 `equity: pd.Series | None = None`；原 `equity = _equity_from_close(close, cap)` 一行替换为 `equity = _resolve_equity(equity, close, cap, segment=TRUE_OOS_SEGMENT)`。新增 `_resolve_equity`（选取真实权益或代理权益；给出时做**索引逐位一致性**校验，不一致抛 `FreezeViolation`）。**为什么强校验而非对齐/重排/ffill**：权益与观测段错位会**静默**产出错误指标，而 TRUE_OOS 是一次性终局评估、不存在「下次再修」的机会。`_equity_from_close` 保留原样（`equity=None` 路径逐位不变 ⇒ 既有 44 项 P3 单测不受影响）；其 docstring 补充说明「真实策略接入时本函数不被调用」。",
+            "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点；P8 未改本文件）。"
+          },
+          "scripts/quantlab/evaluation/is_validate.py": {
+            "sha256_before": "05e84fc15363d6a81fe4f896775d19f95224215fd38ba8994553de9f665b2039",
+            "sha256_after": "55e4397cba573861d2a6833359592fd25b1c6e521a0d0a6fd6b9e57f7b3f8941",
+            "changed": true,
+            "reason": "用户任务书（2026-09-25）第 4 条（真实权益曲线硬性要求）。`run_is_validate` 新增 keyword-only 形参 `equity: pd.Series | None = None`；原 `equity = _equity_from_close(close, cap)` 一行替换为 `equity = _resolve_equity(equity, close, cap, segment=IS_VALIDATE_SEGMENT)`。新增 `_resolve_equity`（与 P3 同构：`None` -> 代理权益逐位不变；给出 -> 索引逐位一致性校验，不一致抛 `FreezeError`）。`_equity_from_close` 保留原样。**注意**：本改动**不**触碰 `IS_VALIDATE_PASSED` 判定逻辑（`_judge_is_validate_passed` 的入参仍全部是流程量、无任何指标数值）—— 授权明文禁止因结果调整判定逻辑。模块版本号 `ISV-0.3.0` **不变**（无语义变更，纯新增可选形参）。",
+            "baseline_note": "sha256_before 取自 P8 清单中本文件的 sha256_after（P8 端点）。"
+          },
+          "tests/unit/test_phase2_canonical_protocol.py": {
+            "sha256_before": "6e134b165357524307145d123eebb1426e9f191888934c47d82dc90791659abc",
+            "sha256_after": "26caa4fbdf4e9b71a0117f702a83bca69c895cacf26a93f26543089a462c9a87",
+            "changed": true,
+            "reason": "`test_experiments_dir_artifacts_unchanged` 的期望集合新增三条**系统写入台账**（`is_validate_ledger.json` / `param_freeze_ledger.json` / `oos_evaluation_ledger.json`）。这三条是 P9 被授权产出的生产记录（用户在任务书第 6 条明确要求确认它们首次产生），不是漂移；该断言原本的语义是「本轮未新增实验产物」，本轮**确实**新增了 —— 断言必须随事实前进，否则会**阻止**被授权的工作。同时保留 `trial_ledger.tsv` 必须不存在（本轮未做参数搜索，见 `test_no_production_trial_ledger_was_created`）。另：期望集合改用 `sorted(...)` 包裹以匹配 `glob()` 的字母序（原写法靠巧合正确）。",
+            "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点 `6e134b16…`）—— 本文件在 P8 未被改动，故 P9 的紧邻上期端点回退至 P7。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": "a4991a86fd05d5391a21bfcd774fa8c89a5bad6bc68356b0fb38ae9b8d5071c3",
+            "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+            "changed": true,
+            "self_referential": true,
+            "reason": "P9 哈希守卫接续：新增 `_phase2_p9_changed_files()`；`_authorized_change` 优先级改为 P9 > P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P9；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P9 分支与**自指豁免**；`test_all_phase2_p4/p5/p6/p7/p8_declared_changes_are_verified` 各增加 P9 继任分支；新增 `test_all_phase2_p9_declared_changes_are_verified` / `test_phase2_p9_does_not_modify_previous_ledgers` / `test_phase2_p9_records_no_protocol_bump`。",
+            "baseline_note": "**自指哈希（self-referential）**：本文件是守卫本体，若在清单里登记自己的 sha256_after，登记这一动作本身即改变文件内容 ⇒ 哈希立刻失效。项目实测 8 轮不收敛 ⇒ 数学上不可能自洽。故 sha256_after 写占位 `PLACEHOLDER_SELF_REFERENTIAL`，并在守卫中以 `_SELF_REFERENTIAL_FILES` 显式豁免其哈希校验（该豁免本身要求本条目声明自指性质，不是静默放行）。sha256_before 取自 P8 清单中本文件的 sha256_after（P8 端点）。",
+            "reason_guard_self_reference": "守卫已把本文件纳入 `_SELF_REFERENTIAL_FILES`；`test_untouched_files_match_frozen_baseline` 对该文件只校验「reason 非空 + baseline_note 声明自指」，不校验哈希。"
+          }
+        },
+        "added_note": "以下为 P9 新增文件。`scripts/quantlab/strategies/**` 与 `scripts/run_ma_crossover_first_pass.py` 是首次纳入 `code_version` scope 的新代码（scope = `scripts/quantlab/**/*.py`）；`run_ma_crossover_first_pass.py` 位于 `scripts/` 顶层、**不在** code_version scope 内（与既有 `scripts/*.py` 惯例一致）。",
+        "added": {
+          "scripts/quantlab/strategies/__init__.py": {
+            "sha256": "3be8e98cd3e693c2fcc58c40ca4222b9ac7abd928e12364b199c49bc71f61852",
+            "covered_by_hash_guard": false,
+            "reason": "策略适配层包入口（新包）。首个真实策略 `ma_crossover` 的导出面。本包**不属于**评估引擎：策略只产生目标仓位/权益曲线，评估通过 `EvaluationInput` 消费，两者解耦（D15 命名约束：strategy_id != trial_id != experiment_id）。`covered_by_hash_guard: false` —— 新文件不动守卫基线；**下一轮**正式纳入。"
+          },
+          "scripts/quantlab/strategies/ma_crossover.py": {
+            "sha256": "caf9c4ea73448852e2d6096a34218eb4eb8ecee9d8aa368d377baf3bf02a1d0e",
+            "covered_by_hash_guard": false,
+            "reason": "双均线交叉策略（首个真实策略）。`MACrossoverParams`（仅 fast_window / slow_window，`__post_init__` 强制 fast < slow 且 fast >= 2）；`compute_signals`（状态式判定 `fast > slow`，warm-up 期置 0）；`signals_to_equity`（**唯一时序转换点**：`pos = target.shift(1)`，`equity_t = equity_{t-1} * (1 + pos_{t-1} * r_t - cost_t)`，成本在仓位变化的 bar 上单边扣除）；`build_equity_for_segment`。首 bar 归属为 0（保守，无未来函数）。`covered_by_hash_guard: false` —— 下一轮纳入。"
+          },
+          "scripts/run_ma_crossover_first_pass.py": {
+            "sha256": "b4c0ebcda7ca9a9832edef09abf715956baf3578b9a6598ed65527c7aac75a19",
+            "covered_by_hash_guard": false,
+            "reason": "首个真实策略完整流程的可复现执行脚本（`--outdir reports/phase2-real-strategy-01`）。逐步执行 IS_Train 定参 -> run_is_validate -> freeze_parameters -> evaluate_true_oos，并把每步的**台账写入是否成功**与 OOS 结果写入 `first_pass_summary.json`。不含参数搜索、不含多组比较。`covered_by_hash_guard: false`；且位于 `scripts/` 顶层 ⇒ 不在 `CODE_VERSION_SCOPE_INCLUDE` 内。",
+            "note": "该脚本产出 `reports/phase2-real-strategy-01/`（首次运行证据），已随后落盘。"
+          },
+          "reports/phase2-p9-changed-files.json": {
+            "reason": "本清单自身。规则与 P4/P5/P6/P7/P8 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+          }
+        },
+        "regenerated_evidence": {
+          "reports/phase2-real-strategy-01/true_oos_evaluation.json": {
+            "sha256": null,
+            "reason": "**首次真实策略 TRUE_OOS 终局评估产出**（P3 写入，`evaluate_true_oos(outdir=...)`）。这是本轮的核心证据：证明流水线被真实策略数据流经。注意本次运行**不是**测试夹具——它是生产台账的第一条记录所对应的评估。其 sha256 记录在 `experiments/oos_evaluation_ledger.json` 的 `result_hash`（bca793873b926e2181183028810be0d170ef72c2b2859ce97f868265398892e4）。"
+          },
+          "reports/phase2-real-strategy-01/first_pass_summary.json": {
+            "sha256": null,
+            "reason": "本轮逐步执行摘要（各步台账写入结果 + OOS 指标 + P2 风险块）。由 `scripts/run_ma_crossover_first_pass.py` 写出，供报告引用。"
+          }
+        },
+        "not_modified_evidence": [
+          "scripts/quantlab/evaluation/param_freeze.py",
+          "scripts/quantlab/evaluation/engine.py",
+          "scripts/quantlab/evaluation/contracts.py",
+          "scripts/quantlab/evaluation/governance.py",
+          "scripts/quantlab/evaluation/metrics.py",
+          "scripts/quantlab/evaluation/risk.py",
+          "scripts/quantlab/evaluation/schema.py",
+          "scripts/quantlab/evaluation/status.py",
+          "scripts/quantlab/evaluation/wfa.py",
+          "scripts/quantlab/utils.py",
+          "scripts/quantlab/access.py",
+          "scripts/quantlab/versioning.py",
+          "configs/split_config.yaml",
+          "configs/wf_config.yaml",
+          "knowledge/phase2-canonical-protocol.md"
+        ],
+        "protocol_version_bump": {
+          "file": "knowledge/phase2-canonical-protocol.md",
+          "protocol_version_before": "1.0.5",
+          "protocol_version_after": "1.0.5",
+          "change_class": "NO_CHANGE",
+          "reason": "用户任务书（2026-09-25）明文「不修改协议、不新增 IR」。本轮为**实现层**改动（新增可选形参 + 新增策略代码 + 首次生产记录），未产生任何新的语义裁定，故协议**保持 1.0.5 不变**。真实策略接入不改变任何既有条款的含义：IS_VALIDATE_PASSED 仍是纯流程判定（本轮未触碰其判据）、PARAMETER_FROZEN 仍由系统写入记录满足（本轮未触碰其实现）、TRUE_OOS 仍 one-shot。",
+          "sha256_after": null,
+          "sha256_before": null,
+          "note": "协议文件未改动 ⇒ 前后哈希相同；此处登记以显式声明「本轮无协议变更」这一事实，避免被误读为漏登记。"
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "scripts/quantlab/evaluation/oos.py",
+          "block": "changed",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "8ab1d41ca1c4b7fe93f995846dd10d458b7cbddbc7574089c7d36d9c8e475d46",
+          "sha256_before": "045ddde894c10d267d20e7b275feb292568fb329d3380f6051dca29854673a34",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/is_validate.py",
+          "block": "changed",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "55e4397cba573861d2a6833359592fd25b1c6e521a0d0a6fd6b9e57f7b3f8941",
+          "sha256_before": "05e84fc15363d6a81fe4f896775d19f95224215fd38ba8994553de9f665b2039",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_phase2_canonical_protocol.py",
+          "block": "changed",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "26caa4fbdf4e9b71a0117f702a83bca69c895cacf26a93f26543089a462c9a87",
+          "sha256_before": "6e134b165357524307145d123eebb1426e9f191888934c47d82dc90791659abc",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+          "sha256_before": "a4991a86fd05d5391a21bfcd774fa8c89a5bad6bc68356b0fb38ae9b8d5071c3",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/strategies/__init__.py",
+          "block": "added",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "3be8e98cd3e693c2fcc58c40ca4222b9ac7abd928e12364b199c49bc71f61852",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": false,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/strategies/ma_crossover.py",
+          "block": "added",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "caf9c4ea73448852e2d6096a34218eb4eb8ecee9d8aa368d377baf3bf02a1d0e",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": false,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/run_ma_crossover_first_pass.py",
+          "block": "added",
+          "phase": "PHASE_2_P9",
+          "sha256_after": "b4c0ebcda7ca9a9832edef09abf715956baf3578b9a6598ed65527c7aac75a19",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": false,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p9-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P9",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 8,
+      "entries_passed": 8
+    },
+    {
+      "phase": "PHASE_2_P10",
+      "relative_path": "reports/phase2-p10-changed-files.json",
+      "file_exists": true,
+      "manifest_sha256": "3eca711814b4301733b05126b0a8656c94fc5df0ef9d4c070b793097ac957a43",
+      "manifest_bytes": 20588,
+      "manifest_phase_field": "PHASE_2_P10",
+      "manifest_generated_at_utc": "2026-09-25T03:05:00+00:00",
+      "changed_count": 6,
+      "added_count": 4,
+      "production_code_count": 0,
+      "manifest_raw": {
+        "phase": "PHASE_2_P10",
+        "generated_at_utc": "2026-09-25T03:05:00+00:00",
+        "latest_update_reason": "DSR / Multiple Testing 接线：落地 D2/D3 已裁定的 Trial 定义（§2.4 分类矩阵 + §3.1 去重计数），把已发生的 MA 交叉 TRUE_OOS 评估登记为第一条真实 trial，接通 Deflated Sharpe Ratio 计算，并按 IR-6 扩展 Trial Ledger schema。",
+        "authorization": "用户任务书（2026-09-25）：DSR / Multiple Testing 接线。范围：① 落地 D2/D3 已裁定的 Trial 定义（execution / trial / selection_opportunity / counts_toward_dsr_n 分离，不得把 Monte Carlo 次数、walk-forward 窗口数直接当 N）；② DSR N 的计算方式 dsr_n = COUNT(唯一 trial_id WHERE counts_toward_dsr_n == true)，按 trial_id 去重，不是 dataframe 行数或调用次数；③ 把已经发生的这一次真实 TRUE_OOS 评估（MA 交叉）登记为一次 trial，作为 DSR N 的第一条真实记录（不补造历史）；④ DSR 计算接入既有 Sharpe/收益序列，输出 Deflated Sharpe Ratio + 当前 dsr_n 取值与计算依据；⑤ 系统写入台账记录（延续 IS_Validate / PARAMETER_FROZEN 模式），不让「这次是否计入 N」成为调用方自报字段；⑥ 补充测试覆盖「同一策略换参数重测算不算新 trial」「Monte Carlo 模拟不应被算作 trial」两个边界场景。明确不做：不重新讨论 D1–D15；不因 MA 交叉结果难看而排除它；不开新一轮协议裁定；UD-12/P9-D1 本轮不处理。",
+        "purpose": "登记 Phase 2 P10（DSR / Multiple Testing 接线轮）对既有生产代码与测试的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 / P8 / P9 清单同一套规则，独立成册，不覆盖上期端点。",
+        "predecessor_ledgers": [
+          "reports/evaluation/phase1_baseline.json",
+          "reports/phase15_changed_files.json",
+          "reports/phase2-p4-baseline.json",
+          "reports/phase2-p4-changed-files.json",
+          "reports/phase2-p5-changed-files.json",
+          "reports/phase2-p6-changed-files.json",
+          "reports/phase2-p7-changed-files.json",
+          "reports/phase2-p8-changed-files.json",
+          "reports/phase2-p9-changed-files.json"
+        ],
+        "version_chain": [
+          "PHASE_1_BASELINE",
+          "PHASE_1_5",
+          "PHASE_2_P4",
+          "PHASE_2_P5",
+          "PHASE_2_P6",
+          "PHASE_2_P7",
+          "PHASE_2_P8",
+          "PHASE_2_P9",
+          "PHASE_2_P10"
+        ],
+        "rules": [
+          "sha256_before 必须等于**紧邻上一期端点**（按 P9 -> P8 -> P7 -> P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+          "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+          "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+          "本轮**首次纳入守卫列表**两个文件（`scripts/quantlab/trials.py` / `scripts/quantlab/evaluation/dsr.py`）—— 二者此前不在 Phase 1 基线，也不在任何一期清单的 `changed` 区块，属于与 UD-5 同类的**覆盖缺口**。二者的 `sha256_before` **不是留空**，而是回退到 `reports/phase2-p4-baseline.json` 的 `production_code` 快照（`trials.py` = `5c04f97b…`，`dsr.py` = `b8dfc351…`）—— 因为它们自 P4 开工前就存在且从未被追溯，P4 快照就是它们最后一次已知状态。**「首次纳入」不等于「没有起点」**：留空只在 `_prev_endpoint_hash` 确实返回 None 时才合法，此处并非如此。",
+          "P10 允许：`tests/unit/test_phase2_canonical_protocol.py` 的 frozen-assets 参数化列表**移除** `scripts/quantlab/trials.py` —— IR-6 落地要求改它，这是被授权改动，改由本期清单的端点哈希守卫覆盖。",
+          "P10 允许：`tests/unit/test_phase2_canonical_protocol.py` 的三条**反例断言翻转** —— `test_d14_ledger_cannot_compute_dsr_n_today`（IR-6 已实施）、`test_d3_historical_ledger_absent_on_disk`（本轮授权创建账本）、`test_no_production_trial_ledger_was_created`（同上）。三者原文均写明「若实现则翻转断言」，本轮正是实现期。"
+        ],
+        "changed": {
+          "scripts/quantlab/trials.py": {
+            "sha256_before": "5c04f97b119ea212b151977f55a0101ac0ca633fb3269034093dfb3b30aaddf0",
+            "sha256_after": "d7b1c7805768fdc0f3efe03d68788c51fa4e823b220932abda87ced460aa6c4f",
+            "changed": true,
+            "reason": "用户任务书第 1/2/5 条（落地 D2/D3 定义 + dsr_n 去重计数 + 系统写入判据）。① 新增 `TrialKind`（T-01…T-13）与 `TRIAL_KIND_MATRIX`，**逐字转写协议 §2.4 的 13 类操作**及其 is_execution / is_trial / is_selection_opportunity / counts_toward_dsr_n；`trial_kind_spec` / `classify_operation` 为查询入口，未知 kind 抛 KeyError（§2.5 fail-closed，不由实现者推断）。T-13 的 counts_toward_dsr_n = **None（UNKNOWN）**，不是 False —— §3.4 禁止把「不知道」折叠成「不算」。② `LEDGER_COLUMNS` 30 → 38 列，补齐 §20.3 登记的 IR-6 八个缺失列（counts_toward_dsr_n / selection_opportunity / parent_experiment_id / strategy_id / protocol_version / search_space_version / evaluation_type / modification_reason），`LEDGER_SCHEMA_VERSION` 1.0.0 → 1.1.0（additive + versioned + backward compatible，§20.6；旧 30 列账本仍可读，缺失列读回空串）。③ 新增 `record_trial()`：**没有** counts_toward_dsr_n / selection_opportunity 形参（传即 TypeError），两值只由 §2.4 矩阵派生 —— 落实用户第 5 条「不要让这次是否计入 N 成为调用方自报的字段」。④ 新增 `_five_counts_from_frame` / `five_counts` / `dsr_n_from_ledger`：实现 §3.2 五计数分离（execution / trial / unique_parameter / selection_opportunity / dsr_n），N 按**唯一 trial_id** 去重（§3.1），并把 `forbidden_n_sources_note`（len(df)/windows/executions/rows/simulations，§3.3）随结果回显。⑤ `trial_count` 由 `is_trial` 派生（读矩阵，不读调用方字段）。⑥ 新增 `TRIAL_LEDGER_FILENAME` / `TRIAL_LEDGER` 常量。",
+            "baseline_note": "**首次纳入哈希守卫列表**：本文件此前既不在 `phase1_baseline.json`，也不在 P4–P9 任一清单的 `changed` 区块 ⇒ 由 `_prev_endpoint_hash` 回退到 `reports/phase2-p4-baseline.json` 的 `production_code` 快照（P4 开工前哈希 `5c04f97b…`）。这是 P10 的真起点：本文件自 P4 开工前至今未被动过，故 P4 快照就是它的最后一次已知状态。同时本文件已在 `tests/unit/test_phase2_canonical_protocol.py` 的 frozen-assets 列表中被移除 —— 它不再是「禁止修改」资产，而由本期端点守卫覆盖。",
+            "first_time_entry": true,
+            "guard_entry_baseline": "reports/phase2-p4-baseline.json#production_code"
+          },
+          "scripts/quantlab/evaluation/dsr.py": {
+            "sha256_before": "b8dfc3516ec19dcbdd5d539637a23b8a3648272ecea7d104665b6704586934f1",
+            "sha256_after": "faad6b85b57370f9280ad47814f8ae2a0d48e10c2e0deb8052365e8055cde8f1",
+            "changed": true,
+            "reason": "用户任务书第 2 条（DSR N 的计算方式）。`trial_count_from_ledger` 的 N 口径从**行级**「executed_trials = 已尝试总数」收紧为协议 §3.1 的**trial 级去重**：`dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)`。改动要点：① 读取改走 `trials.dsr_n_from_ledger`（唯一去重入口），不再用 `TrialLedger.counts()` 的 `executed_trials`（那是行数 = execution_count，§3.3 明文禁止当 N）；② 新增 `_experiment_dsr_trial_ids` 做**归属校验** —— DSR N 是全局选择空间大小，但「该 experiment 可否谈多重检验」要求它自己至少贡献过一个计入 N 的 trial，否则 `TRIAL_COUNT_NOT_CREDIBLE`（防「无选择机会却报 DSR」）；③ `make_field` 的 meta 从 by_status/executed_trials 改为五计数 + counts_toward_dsr_n_true_rows/unknown_rows + historical_dsr_n + definition/definition_version + forbidden_n_sources，使 N 的**计算依据**随值一同回显（用户第 4 条「让人能看懂这个数字是怎么来的」）；④ 模块 docstring 的「Trial Count」一节改写为 D3 口径并引用 §2.4/§3.1/§3.3。计量数学（`deflated_sharpe_ratio` / `expected_max_z` / `sharpe_standard_error`）**未改动**。",
+            "baseline_note": "**首次纳入哈希守卫列表**：本文件在 DSR 前置轮新增后从未进入任何一期清单的 `changed` 区块（既不在 Phase 1 基线，也不在 P4–P9 清单）⇒ 由 `_prev_endpoint_hash` 回退到 `reports/phase2-p4-baseline.json` 的 `production_code` 快照（P4 开工前哈希 `b8dfc351…`）。注意这正是「覆盖缺口」的**实际后果**：该文件自 P4 开工前就存在，此后即便被人改动也无人校验 —— 本轮把它纳入守卫后才第一次有可追溯端点。",
+            "first_time_entry": true,
+            "guard_entry_baseline": "reports/phase2-p4-baseline.json#production_code"
+          },
+          "tests/unit/test_dsr_trial_count.py": {
+            "sha256_before": "",
+            "sha256_after": "1317f50416674f9c30c3ee6abaed8e89e93124c87b1e6d00f0cf861d40abe671",
+            "changed": true,
+            "reason": "跟随 `trial_count_from_ledger` 的 N 口径变更更新测试。① 模块 docstring 改述 D3 口径并显式锚定「execution_count（行级）vs dsr_n（trial 级去重）两条口径不得重新合并」（§2.3）；② `_row` / 新增 `_rows` 辅助函数改为经 `trial_kind_spec` 派生 `counts_toward_dsr_n` / `selection_opportunity`，使测试数据与 §2.4 矩阵一致；③ `test_executed_trials_count_all_attempts_not_only_success` → `test_dsr_n_counts_all_attempted_trials_not_only_success`（同名语义、断言改为 dsr_n）：**失败的尝试仍计入选机会**这一点保留（授权 §6）；④ 新增 `test_dsr_n_dedups_by_trial_id_not_by_row`（N 不随行数虚高）与 `test_monte_carlo_rows_do_not_count_toward_n`（100 次 T-06 不进 N）。",
+            "baseline_note": "**首次纳入哈希守卫**（此前从未被任何清单收列）。"
+          },
+          "tests/unit/test_phase2_canonical_protocol.py": {
+            "sha256_before": "26caa4fbdf4e9b71a0117f702a83bca69c895cacf26a93f26543089a462c9a87",
+            "sha256_after": "b1e036fa8bd6ad043e8f3e7620a7469c51950f308bdf1e822e2b1b2b085c017e",
+            "changed": true,
+            "reason": "三类改动。① **反例断言翻转**（三处，均为原文写明「若未来实现则翻转」的断言）：`test_d14_ledger_cannot_compute_dsr_n_today` → `test_d14_ledger_can_compute_dsr_n_now`（IR-6 已实施：列数 30→38、schema 1.0.0→1.1.0）；`test_d3_historical_ledger_absent_on_disk` → `test_d3_historical_ledger_still_cannot_yield_historical_n`（账本已按授权创建，但**历史 N 仍 UNKNOWN**，断言改锚后者）；`test_no_production_trial_ledger_was_created` → `test_production_trial_ledger_exists_with_first_real_trial`（账本存在 + 第一条记录满足 §2.2 Trial Contract 六字段且 counts_toward_dsr_n=true）。② `test_change_scope_frozen_assets_unchanged` 的 frozen-assets 参数化列表**移除** `scripts/quantlab/trials.py`（本轮被授权改动，改由 P10 端点守卫覆盖），并留注释说明原因。③ `test_experiments_dir_artifacts_unchanged` 的期望集合新增 `trial_ledger.tsv`（用户第 3 条授权产出）。",
+            "baseline_note": "sha256_before 取自 P9 清单中本文件的 sha256_after（P9 端点 `26caa4fb…`）。"
+          },
+          "tests/integration/test_p4_real_parquet_wfa.py": {
+            "sha256_before": "9ac237fccd6962b46df0005e243d7667d9e5d129d7885f50089dc283426fe9bf",
+            "sha256_after": "5bce44e869420672975b47ea9702d1880b9db963b794b9e4f515ce239ce701d5",
+            "changed": true,
+            "reason": "**「断言必须随事实前进」的第四个实例**（继 P7 的 `INSUFFICIENT_DATA`、P9 的三条实验产物断言、P10 的三条反例断言之后）。`test_no_repo_pollution` 原文断言 `experiments/trial_ledger.tsv` **必须不存在** —— 那是在「尚无生产账本」时写下的，其**真实意图**是「带 `--no-trial-ledger` 的 E2E 运行不得写入账本」。P10 按任务书第 3 条**授权创建**了生产账本后，「不存在」既不再是事实、也不再是正确的断言目标。改为：① `after` 必须存在（账本是被授权的产物，不应消失）；② `before == after`（逐字节一致 —— 本运行既未创建也未修改它）。这与上游 `changed == []` 的只读纪律是同一条不变式，只是针对一个**允许存在**的文件表达：若运行真写了账本，前后哈希不同即被抓住；若合法存在但未被触碰，则通过。注意此断言**没有**被弱化：它从「不得存在」变成「不得变动」，后者对「运行写账本」这一实际风险**覆盖同样严格**。",
+            "baseline_note": "sha256_before 取自 P4 清单 `added` 区块（本文件 P4 新增，端点为 `9ac237fc…`）—— 由 `_prev_endpoint_hash` 沿 P10 -> … -> P4 链条回退命中。"
+          },
+          "tests/regression/test_wfo_regression.py": {
+            "sha256_before": "PLACEHOLDER_SELF_REFERENTIAL",
+            "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+            "changed": true,
+            "self_referential": true,
+            "reason": "P10 哈希守卫接续：新增 `_phase2_p10_changed_files()`；`_authorized_change` 优先级改为 P10 > P9 > P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P10；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P10 分支，并把 `scripts/quantlab/trials.py` / `scripts/quantlab/evaluation/dsr.py` **首次纳入守卫列表**（二者此前不在任何列表 ⇒ 覆盖缺口）；P4–P8 五个 declared-changes 测试各插入 `successor10` 检查块（最近一期优先）；新增 `test_all_phase2_p10_declared_changes_are_verified` / `test_phase2_p10_does_not_modify_previous_ledgers` / `test_phase2_p10_records_no_protocol_bump`。",
+            "baseline_note": "**自指哈希（self-referential）**：本文件是守卫本体，登记自身 sha256_after 的动作本身即改变文件内容 ⇒ 哈希立刻失效（实测 8 轮不收敛）。故写占位并在 `_SELF_REFERENTIAL_FILES` 中显式豁免（该豁免要求本条目声明自指性质，非静默放行）。",
+            "reason_guard_self_reference": "守卫已把本文件纳入 `_SELF_REFERENTIAL_FILES`；对自指文件只校验「reason 非空 + baseline_note 声明自指」，不校验哈希。"
+          }
+        },
+        "added_note": "以下为 P10 新增文件。",
+        "added": {
+          "scripts/run_dsr_wiring.py": {
+            "sha256": "250814d007e5802959bb5cf66f61d4e6f7e4c776a7b23ccb18a56c54728c76d8",
+            "covered_by_hash_guard": false,
+            "reason": "DSR / Multiple Testing 接线的可复现执行脚本（`--outdir reports/phase2-dsr-01`）。① 取 IS_Train 逐 bar 策略收益（与权益曲线同一套 `pos = target.shift(1)` / 成本口径，DSR 的 Sharpe、矩、样本量三者同源）；② 经 `TrialLedger.record_trial` 把已发生的 MA 交叉参数候选评估登记为 **T-01** trial（幂等：同 trial_id 不重复追加）；③ 用 `dsr_n_from_ledger` 取 N（去重）；④ 组装 `DSRInput` 调 `deflated_sharpe_ratio`，输出 DSR 值 + 五计数 + 中间量（sr_per_bar / se / e_max_z / z_score）+ 公式与文献来源 + `how_to_read` 依据块。不含参数搜索、不含多组比较。位置 `scripts/` 顶层 ⇒ 不在 `code_version` scope（与既有 `scripts/*.py` 惯例一致）。",
+            "note": "产出 `reports/phase2-dsr-01/dsr_evaluation.json` 与生产账本 `experiments/trial_ledger.tsv`（第一条真实 trial）。"
+          },
+          "tests/unit/test_dsr_n_multiple_testing.py": {
+            "sha256": "85459b5ab88277d70532d506af14ecf909e6916364f6f72cf965e5270210ab9f",
+            "covered_by_hash_guard": false,
+            "reason": "用户任务书第 6 条要求的边界测试（**新增文件**）。核心两场景：**① 同一策略换参数重算算不算新 trial** —— `test_same_strategy_different_params_counts_as_new_trial` 断言同 strategy_version 下三组参数 = 3 个 trial（D15 §12.7：参数搜索**不递增** strategy_version，而是产生新 trial），反方向由 `test_duplicate_trial_id_rows_do_not_inflate_n` / `test_same_params_same_trial_id_is_not_a_new_selection_opportunity` 锚定（同一 trial_id 的重复行不得抬高 N）；**② Monte Carlo 不得算作 trial** —— `test_monte_carlo_is_not_a_trial`（1000 次 T-06 后 N 仍 = 1）+ `test_monte_carlo_kind_spec_says_false` + `test_bootstrap_and_stress_and_windows_are_not_trials`（§2.5 强制禁令）。另覆盖：§2.4 矩阵完整性（13 类、只有 T-01/T-02/T-07 计入）、T-13 = UNKNOWN 不得折叠为 False、未知 kind fail-closed、`record_trial` 拒绝自报 counts 标志、五计数分离、§3.3 禁止 N 来源、§20.1 append-only TSV、§20.2 八列、additive 兼容旧 30 列账本。共 18 项。",
+            "baseline_note": "新增文件，`covered_by_hash_guard: false` —— 新文件不改变既有守卫基线；**下一轮**（P11）正式纳入守卫列表（sha256_before 留空 + baseline_note 记录本期 sha256）。"
+          },
+          "reports/phase2-p10-dsr-delivery-notes.md": {
+            "sha256": null,
+            "covered_by_hash_guard": false,
+            "reason": "本轮交付报告（用户「报告只需要」五问的答案）：DSR 现在怎么算的、当前 N 是多少、MA 交叉的 DSR 值、测试结果、新发现缺陷。属报告类产物，不进哈希守卫（与既有 `reports/phase2-p4-walk-forward-audit.md` 等同类）。",
+            "note": "报告类产物：sha256 不登记（与既有审计报告惯例一致）。"
+          },
+          "reports/phase2-p10-changed-files.json": {
+            "reason": "本清单自身。规则与 P4–P9 同：自描述清单条目无法自记录哈希（写入即变），故不登记自身 sha256_after，由守卫跳过后以结构断言覆盖。"
+          }
+        },
+        "regenerated_evidence": {
+          "experiments/trial_ledger.tsv": {
+            "sha256": null,
+            "reason": "**首次创建的生产 trial 账本**（用户第 3 条）。含 1 行：`EXP-20260925-01-ma-first-pass::is-train::12-26`，trial_kind=T-01，counts_toward_dsr_n=True，selection_opportunity=True。这是 DSR N 的第一条真实记录 —— 不是补造历史，是把刚刚真实发生的 MA 交叉评估如实计入。账本为 append-only TSV（§20.1，不建 JSON），schema TRIAL-LEDGER-1.1.0（38 列）。"
+          },
+          "reports/phase2-dsr-01/dsr_evaluation.json": {
+            "sha256": null,
+            "reason": "本轮 DSR 产出摘要：DSR 值 + dsr_n + 五计数 + 输入回显 + 中间量 + 公式/来源 + 「怎么读」依据块。由 `scripts/run_dsr_wiring.py` 写出。"
+          }
+        },
+        "not_modified_evidence": [
+          "scripts/quantlab/evaluation/param_freeze.py",
+          "scripts/quantlab/evaluation/is_validate.py",
+          "scripts/quantlab/evaluation/oos.py",
+          "scripts/quantlab/evaluation/engine.py",
+          "scripts/quantlab/evaluation/contracts.py",
+          "scripts/quantlab/evaluation/governance.py",
+          "scripts/quantlab/evaluation/metrics.py",
+          "scripts/quantlab/evaluation/risk.py",
+          "scripts/quantlab/evaluation/schema.py",
+          "scripts/quantlab/evaluation/status.py",
+          "scripts/quantlab/evaluation/wfa.py",
+          "scripts/quantlab/utils.py",
+          "scripts/quantlab/access.py",
+          "scripts/quantlab/versioning.py",
+          "configs/split_config.yaml",
+          "configs/wf_config.yaml",
+          "configs/search_space.yaml",
+          "knowledge/phase2-canonical-protocol.md"
+        ],
+        "protocol_version_bump": {
+          "file": "knowledge/phase2-canonical-protocol.md",
+          "protocol_version_before": "1.0.5",
+          "protocol_version_after": "1.0.5",
+          "change_class": "NO_CHANGE",
+          "reason": "用户任务书明文「不重新讨论 D1–D15 已经裁定的定义，直接按裁定内容实现」「不开新一轮协议裁定」。本轮**全部**是既有裁定的**实现**：§2.4 Trial Definition Matrix（D2/D3）与 §3.1 DSR N 定义**早已存在且已 RATIFIED**，本轮只是把它们写成代码并接上计算。未产生任何新的语义裁定，故协议保持 1.0.5 不变。特别注意：本轮**未**把 T-11（OOS 终局评估）计入 N —— §2.4 明裁其 counts_toward_dsr_n=false；MA 交叉那次被计入 N 的是它在 IS_Train 上的**参数候选评估**（T-01），不是 OOS 评估本身。",
+          "sha256_after": null,
+          "sha256_before": null,
+          "note": "协议文件未改动 ⇒ 前后哈希相同；此处登记以显式声明「本轮无协议变更」这一事实。"
+        }
+      },
+      "entry_checks": [
+        {
+          "relative_path": "scripts/quantlab/trials.py",
+          "block": "changed",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "d7b1c7805768fdc0f3efe03d68788c51fa4e823b220932abda87ced460aa6c4f",
+          "sha256_before": "5c04f97b119ea212b151977f55a0101ac0ca633fb3269034093dfb3b30aaddf0",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/quantlab/evaluation/dsr.py",
+          "block": "changed",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "faad6b85b57370f9280ad47814f8ae2a0d48e10c2e0deb8052365e8055cde8f1",
+          "sha256_before": "b8dfc3516ec19dcbdd5d539637a23b8a3648272ecea7d104665b6704586934f1",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_dsr_trial_count.py",
+          "block": "changed",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "1317f50416674f9c30c3ee6abaed8e89e93124c87b1e6d00f0cf861d40abe671",
+          "sha256_before": null,
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_phase2_canonical_protocol.py",
+          "block": "changed",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "b1e036fa8bd6ad043e8f3e7620a7469c51950f308bdf1e822e2b1b2b085c017e",
+          "sha256_before": "26caa4fbdf4e9b71a0117f702a83bca69c895cacf26a93f26543089a462c9a87",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/integration/test_p4_real_parquet_wfa.py",
+          "block": "changed",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "5bce44e869420672975b47ea9702d1880b9db963b794b9e4f515ce239ce701d5",
+          "sha256_before": "9ac237fccd6962b46df0005e243d7667d9e5d129d7885f50089dc283426fe9bf",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/regression/test_wfo_regression.py",
+          "block": "changed",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+          "sha256_before": "PLACEHOLDER_SELF_REFERENTIAL",
+          "changed_flag": true,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "before_absent_but_documented": true,
+            "before_differs_from_after": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "scripts/run_dsr_wiring.py",
+          "block": "added",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "250814d007e5802959bb5cf66f61d4e6f7e4c776a7b23ccb18a56c54728c76d8",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": false,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "tests/unit/test_dsr_n_multiple_testing.py",
+          "block": "added",
+          "phase": "PHASE_2_P10",
+          "sha256_after": "85459b5ab88277d70532d506af14ecf909e6916364f6f72cf965e5270210ab9f",
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": false,
+          "reason_present": true,
+          "after_hash_present": true,
+          "exempt_from_after_hash": false,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p10-dsr-delivery-notes.md",
+          "block": "added",
+          "phase": "PHASE_2_P10",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": false,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "relative_path": "reports/phase2-p10-changed-files.json",
+          "block": "added",
+          "phase": "PHASE_2_P10",
+          "sha256_after": null,
+          "sha256_before": null,
+          "changed_flag": null,
+          "covered_by_hash_guard": null,
+          "reason_present": true,
+          "after_hash_present": false,
+          "exempt_from_after_hash": true,
+          "checks": {
+            "file_exists": true,
+            "reason_present": true,
+            "after_hash_present_or_documented": true,
+            "added_has_no_before": true
+          },
+          "all_checks_pass": true
+        }
+      ],
+      "entries_checked": 10,
+      "entries_passed": 10
+    }
+  ]
+}

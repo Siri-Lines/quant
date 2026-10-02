@@ -1,0 +1,63 @@
+{
+  "manifest_id": "PHASE_2_P17_CHANGED_FILES",
+  "phase": "P17",
+  "title": "MEMORY.md 职责重定位 + 按字节裁剪脚本 + 协议 §21octies（记忆文件分工）",
+  "created_at_utc": "2026-10-01T09:40:00+00:00",
+  "code_version": "2413c954751209d92f30a4911a99368f1a4cc55fc4ead1a807faaebd467ff048",
+  "notes": [
+    "P17 只做三件事：(a) 把 MEMORY.md 重定位为『规则 + 指针』，轮次细节/数值/缺陷描述迁至 REGISTERS.md；(b) 新增按字节的裁剪脚本 scripts/quantlab/trim_memory.py；(c) 新增协议 §21octies（记忆文件分工，PATCH 1.0.12 -> 1.0.13）。",
+    "不改任何历史事实、不删除任何已归档信息、不放松任何现有验证的严格程度。",
+    "MEMORY.md / REGISTERS.md 位于 .workbuddy/memory/，属会话工作目录，**不在**哈希守卫登记范围（守卫只覆盖仓库产物）。故本轮清单不登记它们。",
+    "trim_memory.py 与 test_memory_files_discipline.py 为首次纳入守卫，先记 covered_by_hash_guard: false，下一轮正式纳入。"
+  ],
+  "changed": {
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "786eb1e52156b9bf4d43adc38c7d56cb2ce1dfbbfa7cef6a693fcf6881ac3f39",
+      "sha256_after": "f7487234752e5b309404a6789fe6ffd5eaf7bded374905607e941632861a0bf1",
+      "reason": "新增 §21octies（记忆文件分工）；protocol_version 1.0.12 -> 1.0.13（PATCH，wording）；§24 最新版本同步",
+      "change": "新增 §21octies（记忆文件分工）；protocol_version 1.0.12 -> 1.0.13（PATCH）；§24 最新版本同步"
+    }
+  },
+  "added": {
+    "scripts/quantlab/trim_memory.py": {
+      "sha256": "04fab37cac03c04cefa57e1461b8477ce4683e7ff89cec586a4b4090f62e8a46",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P17；按字节报告/计划/执行 MEMORY.md 裁剪；写盘经 frozen_preflight.guarded_write_text"
+    },
+    "tests/unit/test_memory_files_discipline.py": {
+      "sha256": "b5eb06fd054300407820372ac149c3db027b2379c73ba5983c384391aee7c1b6",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P17；记忆文件分工与体量守卫（20 cases）"
+    }
+  },
+  "protocol_version_bump": {
+    "protocol_version_before": "1.0.12",
+    "protocol_version_after": "1.0.13",
+    "change_class": "PATCH",
+    "rule": "§16.2：wording -> patch。§21octies 为纯文案约定，不改判定/阈值/公式/门槛，不删不改历史文本"
+  },
+  "not_modified_evidence": [
+    "未改 contracts.py / schema.py / metrics.py / evaluation/** 任何源码",
+    "未改任何 configs/*.yaml",
+    "未改任何已封存历史报告",
+    "未重跑任何实验、未读取 locked TRUE_OOS"
+  ],
+  "memory_maintenance": {
+    "tool": "scripts/quantlab/trim_memory.py",
+    "injection_limit_bytes": 10000,
+    "target_ratio": 0.75,
+    "memory_md_bytes_after": 6868,
+    "registers_md_bytes_after": 24897,
+    "rules_before_count": 52,
+    "rules_traceable_after": 52,
+    "lossless": true,
+    "backup": ".workbuddy/memory/.backup-<ts>/（apply 时自动生成）"
+  },
+  "new_reports": {
+    "reports/phase2-p17-memory-maintenance.md": {
+      "sha256": "026c15ecf74a664ae557e7061d0efc23478a9fe1860290f6ee02abd4fc7b6674",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P17；本轮交付报告"
+    }
+  }
+}

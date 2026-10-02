@@ -1,0 +1,84 @@
+{
+  "param_freeze_records": [
+    {
+      "record_kind": "PARAMETER_FROZEN",
+      "experiment_id": "EXP-20260925-01-ma-first-pass",
+      "frozen_at": "2026-09-25T02:02:55+00:00",
+      "written_by": "SYSTEM",
+      "param_freeze_version": "PFZ-0.2.0",
+      "parameters": "{\"fast_window\": 12, \"slow_window\": 26}",
+      "parameters_hash": "57ce72bb4d9df0d9185ca02c10c7828b1ffc5d7df4aba12d4e8f52a70a6dc526",
+      "parameters_keys": [
+        "fast_window",
+        "slow_window"
+      ],
+      "strategy_id": "ma_crossover",
+      "strategy_version": "ma_crossover-0.1.0",
+      "search_space_hash": "",
+      "parameter_grid_hash": "",
+      "evaluation_type": "TRUE_OOS"
+    },
+    {
+      "record_kind": "PARAMETER_FROZEN",
+      "experiment_id": "EXP-20260925-02-mr-second-pass",
+      "frozen_at": "2026-09-25T04:16:12+00:00",
+      "written_by": "SYSTEM",
+      "param_freeze_version": "PFZ-0.2.0",
+      "parameters": "{\"allow_short\": true, \"exit_threshold\": null, \"threshold\": 1.5, \"window\": 20}",
+      "parameters_hash": "540ead320841ec46b3b6e2a51b0def5058d2803e7f750b70eeb521f769aa7440",
+      "parameters_keys": [
+        "allow_short",
+        "exit_threshold",
+        "threshold",
+        "window"
+      ],
+      "strategy_id": "mean_reversion",
+      "strategy_version": "mean_reversion-0.1.0",
+      "search_space_hash": "",
+      "parameter_grid_hash": "",
+      "evaluation_type": "TRUE_OOS"
+    },
+    {
+      "record_kind": "PARAMETER_FROZEN",
+      "experiment_id": "EXP-20260926-02-cs-final",
+      "frozen_at": "2026-09-26T04:31:55+00:00",
+      "written_by": "SYSTEM",
+      "param_freeze_version": "PFZ-0.2.0",
+      "parameters": "{\"n_quantiles\": 8, \"ranking_window\": 72, \"rebalance_frequency\": 336, \"signal_family\": \"momentum\", \"weighting\": \"equal_weight\"}",
+      "parameters_hash": "308625b4117a20f854930d8581e25c725a89f1f55e99571a8d220cc48eb58ed3",
+      "parameters_keys": [
+        "n_quantiles",
+        "ranking_window",
+        "rebalance_frequency",
+        "signal_family",
+        "weighting"
+      ],
+      "strategy_id": "cross_sectional",
+      "strategy_version": "cross_sectional-0.1.0",
+      "search_space_hash": "",
+      "parameter_grid_hash": "",
+      "evaluation_type": "TRUE_OOS"
+    },
+    {
+      "record_kind": "PARAMETER_FROZEN",
+      "experiment_id": "EXP-20261001-02-cs-final-pit",
+      "frozen_at": "2026-10-02T04:19:21+00:00",
+      "written_by": "SYSTEM",
+      "param_freeze_version": "PFZ-0.2.0",
+      "parameters": "{\"n_quantiles\": 8, \"ranking_window\": 720, \"rebalance_frequency\": 720, \"signal_family\": \"momentum\", \"weighting\": \"equal_weight\"}",
+      "parameters_hash": "0f41c629465bc580ce96cdd759b0f18a4535c855446a9d1d861f2c6df1d2da68",
+      "parameters_keys": [
+        "n_quantiles",
+        "ranking_window",
+        "rebalance_frequency",
+        "signal_family",
+        "weighting"
+      ],
+      "strategy_id": "cross_sectional",
+      "strategy_version": "cross_sectional-0.1.0",
+      "search_space_hash": "",
+      "parameter_grid_hash": "",
+      "evaluation_type": "TRUE_OOS"
+    }
+  ]
+}

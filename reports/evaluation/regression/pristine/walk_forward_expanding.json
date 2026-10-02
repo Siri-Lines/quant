@@ -1,0 +1,1389 @@
+{
+  "generated_at": "2026-09-24T00:11:22+00:00",
+  "engine": "MA_CROSSOVER_WFO",
+  "engine_note": "第一版 ENGINE TEST：双均线交叉。用途是验证 WFO 引擎正确性，其绩效数字不得解释为真实策略结论。",
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "method": "expanding",
+  "bars_per_day": 24.0,
+  "annualization_factor": 8760.0,
+  "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+  "config_hash": "eb86066abfd5b6ac255f4ad8e3725e9cfee725e90b0fef511a6a086bb376c6b9",
+  "wf_config_hash": "1f5ae5d9d59ffd839f3fb93fb8ead8c86c4097c0907ae47c5b48d81051482435",
+  "wf_config_path": "D:\\Project\\quant\\configs\\wf_config.yaml",
+  "wf_config_source": "configs",
+  "split_config_path": "D:\\Project\\quant\\configs\\split_config.yaml",
+  "split_config_source": "configs",
+  "wf_config_version": "CONFIG-20260922-V01",
+  "is_train_boundary": {
+    "policy": "strict",
+    "is_train": {
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2025-03-31T00:00:00+00:00"
+    },
+    "windows_generated": 8,
+    "windows_kept": 8,
+    "windows_dropped": 0,
+    "violations": [],
+    "enforced": true
+  },
+  "boundary_semantics": "UTC half-open [start, end)",
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005
+  },
+  "init_cash": 10000,
+  "parameter_grid": {
+    "fast_window": [
+      5,
+      8,
+      10,
+      12,
+      15,
+      20
+    ],
+    "slow_window": [
+      20,
+      26,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "n_param_combos": 35,
+  "min_trades_is": 30,
+  "min_trades_oos": 10,
+  "ranking": {
+    "primary": "sharpe",
+    "secondary": "total_return",
+    "tertiary": "max_drawdown",
+    "ascending": [
+      false,
+      false,
+      false
+    ]
+  },
+  "ranking_spec": {
+    "fields": [
+      "sharpe",
+      "total_return",
+      "max_drawdown"
+    ],
+    "ascending": [
+      false,
+      false,
+      false
+    ],
+    "source": "wf.ranking.primary/secondary/tertiary + wf.ranking.ascending",
+    "metrics_used": "IS_ONLY"
+  },
+  "wfe_config": {
+    "denominator_min_abs_sharpe": 0.1
+  },
+  "windows": [
+    {
+      "window_id": "WF_01",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-05-30T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-05-30T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "is_bars": 3600,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-05-30T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-05-30T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 2.2367833864447806,
+        "total_return": 0.3865822098397432,
+        "max_drawdown": -0.19007911205301875,
+        "trades": 32,
+        "win_rate": 0.40625
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": -0.12727496080438142,
+        "sharpe": -7.977323511864986,
+        "max_drawdown": -0.17026015949912643,
+        "trades": 9,
+        "win_rate": 0.1111111111111111
+      },
+      "wfe": -3.566426485554515,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 9 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-05-30T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-05-30T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-05-30T00:00:00+00:00",
+      "test_start": "2024-05-30T00:00:00+00:00",
+      "test_end": "2024-06-29T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_02",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-06-29T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "is_bars": 4320,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-06-29T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 1.1329712896767812,
+        "total_return": 0.18711639910373287,
+        "max_drawdown": -0.26393434791177983,
+        "trades": 42,
+        "win_rate": 0.3333333333333333
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": 0.0493076766933591,
+        "sharpe": 1.9662621922751988,
+        "max_drawdown": -0.059649740660804196,
+        "trades": 6,
+        "win_rate": 0.3333333333333333
+      },
+      "wfe": 1.7354916317748372,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 6 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-06-29T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-06-29T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-06-29T00:00:00+00:00",
+      "test_start": "2024-06-29T00:00:00+00:00",
+      "test_end": "2024-07-29T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_03",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-07-29T00:00:00+00:00",
+        "end": "2024-08-28T00:00:00+00:00"
+      },
+      "is_bars": 5040,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-07-29T00:00:00+00:00",
+        "end": "2024-08-28T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 1.259392125419633,
+        "total_return": 0.252253075876346,
+        "max_drawdown": -0.29653678110475745,
+        "trades": 49,
+        "win_rate": 0.3469387755102041
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": -0.01490463719301697,
+        "sharpe": -0.3408126345305379,
+        "max_drawdown": -0.15504983219567514,
+        "trades": 6,
+        "win_rate": 0.5
+      },
+      "wfe": -0.2706167742766997,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 6 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-07-29T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-07-29T00:00:00+00:00",
+        "end": "2024-08-28T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-07-29T00:00:00+00:00",
+      "test_start": "2024-07-29T00:00:00+00:00",
+      "test_end": "2024-08-28T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_04",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-08-28T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-08-28T00:00:00+00:00",
+        "end": "2024-09-27T00:00:00+00:00"
+      },
+      "is_bars": 5760,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-08-28T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-08-28T00:00:00+00:00",
+        "end": "2024-09-27T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.8659350990837416,
+        "total_return": 0.17753143464770182,
+        "max_drawdown": -0.3093337517356053,
+        "trades": 56,
+        "win_rate": 0.35714285714285715
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": 0.02326095126196924,
+        "sharpe": 1.0910826426869171,
+        "max_drawdown": -0.050723896501359333,
+        "trades": 7,
+        "win_rate": 0.42857142857142855
+      },
+      "wfe": 1.2600051018158376,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 7 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-08-28T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-08-28T00:00:00+00:00",
+        "end": "2024-09-27T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-08-28T00:00:00+00:00",
+      "test_start": "2024-08-28T00:00:00+00:00",
+      "test_end": "2024-09-27T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_05",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-09-27T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-09-27T00:00:00+00:00",
+        "end": "2024-10-27T00:00:00+00:00"
+      },
+      "is_bars": 6480,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-09-27T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-09-27T00:00:00+00:00",
+        "end": "2024-10-27T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.8951352782951083,
+        "total_return": 0.20817467707166287,
+        "max_drawdown": -0.3093337517356053,
+        "trades": 64,
+        "win_rate": 0.375
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": 0.0361201749414251,
+        "sharpe": 1.6700011092970155,
+        "max_drawdown": -0.039517160591209244,
+        "trades": 5,
+        "win_rate": 0.4
+      },
+      "wfe": 1.8656410374951722,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 5 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-09-27T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-09-27T00:00:00+00:00",
+        "end": "2024-10-27T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-09-27T00:00:00+00:00",
+      "test_start": "2024-09-27T00:00:00+00:00",
+      "test_end": "2024-10-27T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_06",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-10-27T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-10-27T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00"
+      },
+      "is_bars": 7200,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-10-27T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-10-27T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.9713399813029869,
+        "total_return": 0.25781978352194257,
+        "max_drawdown": -0.3093337517356053,
+        "trades": 69,
+        "win_rate": 0.391304347826087
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": 0.3009857681976904,
+        "sharpe": 7.5092793952059695,
+        "max_drawdown": -0.0907261301342861,
+        "trades": 3,
+        "win_rate": 0.6666666666666666
+      },
+      "wfe": 7.730845573897596,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 3 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-10-27T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-10-27T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-10-27T00:00:00+00:00",
+      "test_start": "2024-10-27T00:00:00+00:00",
+      "test_end": "2024-11-26T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_07",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-11-26T00:00:00+00:00",
+        "end": "2024-12-26T00:00:00+00:00"
+      },
+      "is_bars": 7920,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-11-26T00:00:00+00:00",
+        "end": "2024-12-26T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 1.8121913359431407,
+        "total_return": 0.7056270158432729,
+        "max_drawdown": -0.3093337517356053,
+        "trades": 73,
+        "win_rate": 0.410958904109589
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": 0.002259460493259394,
+        "sharpe": 0.24755466764388728,
+        "max_drawdown": -0.09237654496928716,
+        "trades": 9,
+        "win_rate": 0.3333333333333333
+      },
+      "wfe": 0.13660514909980484,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 9 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-11-26T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-11-26T00:00:00+00:00",
+        "end": "2024-12-26T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-11-26T00:00:00+00:00",
+      "test_start": "2024-11-26T00:00:00+00:00",
+      "test_end": "2024-12-26T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    },
+    {
+      "window_id": "WF_08",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-12-26T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-12-26T00:00:00+00:00",
+        "end": "2025-01-25T00:00:00+00:00"
+      },
+      "is_bars": 8640,
+      "oos_bars": 720,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 20,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-12-26T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-12-26T00:00:00+00:00",
+        "end": "2025-01-25T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 1.6807714258422695,
+        "total_return": 0.7054624116858111,
+        "max_drawdown": -0.3093337517356053,
+        "trades": 83,
+        "win_rate": 0.39759036144578314
+      },
+      "is_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics_status": {
+        "sharpe": "COMPLETED",
+        "total_return": "COMPLETED",
+        "max_drawdown": "COMPLETED",
+        "trades": "COMPLETED",
+        "win_rate": "COMPLETED"
+      },
+      "oos_metrics": {
+        "total_return": -0.08060684552193342,
+        "sharpe": -2.4517994977693975,
+        "max_drawdown": -0.13777222451067472,
+        "trades": 8,
+        "win_rate": 0.25
+      },
+      "wfe": -1.4587346381979036,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [
+        "OOS 成交 8 笔 < min_trades_oos=10，OOS 指标不可靠"
+      ],
+      "isolation_ok": true,
+      "window_boundary_valid": true,
+      "window_boundary_status": "COMPLETED",
+      "window_boundary_reason": null,
+      "window_boundary_detail": null,
+      "locked_oos_intersection": false,
+      "locked_oos_intersected_segments": [],
+      "oos_integrity_status": "OK",
+      "oos_integrity_reason": null,
+      "oos_evidence_eligible": true,
+      "is_train_period": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2024-12-26T00:00:00+00:00"
+      },
+      "is_validate_period": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "oos_period": {
+        "start": "2024-12-26T00:00:00+00:00",
+        "end": "2025-01-25T00:00:00+00:00"
+      },
+      "evaluation_tier": null,
+      "evaluation_tier_status": "NOT_PERFORMED",
+      "evaluation_tier_vocabulary": [
+        "EXPLORATORY",
+        "MAJOR_CANDIDATE",
+        "FINAL_CANDIDATE"
+      ],
+      "evaluation_tier_note": "协议 §4 的 evaluation_tier 必须由人工在评估开始前声明。本契约层不代填、不映射内部层级名。",
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_end": "2024-12-26T00:00:00+00:00",
+      "test_start": "2024-12-26T00:00:00+00:00",
+      "test_end": "2025-01-25T00:00:00+00:00",
+      "window_field_map": {
+        "window_id": {
+          "existing": "window_id",
+          "equivalent": true
+        },
+        "train_start": {
+          "existing": "is.is_start",
+          "equivalent": true
+        },
+        "train_end": {
+          "existing": "is.is_end",
+          "equivalent": true
+        },
+        "test_start": {
+          "existing": "oos.oos_start",
+          "equivalent": true
+        },
+        "test_end": {
+          "existing": "oos.oos_end",
+          "equivalent": true
+        },
+        "is_train_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "is_validate_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_period": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier": {
+          "existing": null,
+          "equivalent": false
+        },
+        "evaluation_tier_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_integrity_status": {
+          "existing": null,
+          "equivalent": false
+        },
+        "oos_evidence_eligible": {
+          "existing": null,
+          "equivalent": false
+        }
+      },
+      "wfa_contract_version": "WFA-1.0.0"
+    }
+  ],
+  "aggregate": {
+    "n_windows_total": 8,
+    "n_windows_evaluated": 8,
+    "is_sharpe_mean": 1.3568149902510553,
+    "oos_sharpe_mean": 0.21428054536800833,
+    "wfe_denominator_min_abs_sharpe": 0.1,
+    "wfe_valid_count": 8,
+    "wfe_unstable_count": 0,
+    "wfe_mean": 0.9291013245067661,
+    "wfe_median": 0.6983051254578212,
+    "wfe_min": -3.566426485554515,
+    "wfe_max": 7.730845573897596,
+    "oos_total_return_mean": 0.023643448508546425,
+    "oos_sharpe_positive_ratio": 0.625,
+    "is_oos_degradation": 0.8420709183583243
+  },
+  "leakage_audit": {
+    "OOS_leakage_detected": false,
+    "flags": [],
+    "policy": "OOS_USED_ONLY_AFTER_PARAMETER_LOCK",
+    "statement": "OOS 仅用于参数锁定后的评估；未参与参数选择/排序/阈值/特征/策略选择"
+  },
+  "env": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas": "3.0.6",
+    "generated_at": "2026-09-24T00:11:22+00:00",
+    "numpy": "2.4.6",
+    "vectorbt": "1.1.0",
+    "freqtrade": null
+  }
+}

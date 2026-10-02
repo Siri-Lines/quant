@@ -1,0 +1,56 @@
+{
+  "phase": "PHASE_1.5_INFRASTRUCTURE_CLOSURE",
+  "generated_at_utc": "2026-09-23T00:06:49.387929+00:00",
+  "purpose": "phase1_baseline.json 是 Phase 1 的冻结哈希，**不得覆盖**。本文件独立记录 Phase 1.5 有意修改的文件，使「改了什么、为什么改、起点是什么」可被独立审计。",
+  "rules": [
+    "sha256_before 必须等于 phase1_baseline.json 中的哈希（改动起点可追溯）",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被测试抓住）",
+    "每条改动必须带非空 reason",
+    "不在 phase1_baseline.json 内的文件记入 changed_not_in_phase1_baseline（before 为自记录值）"
+  ],
+  "changed": {
+    "scripts/verify_isolation.py": {
+      "sha256_before": "0eb5bca168820cde39216db3463337a6c34d71dc790e668012d1ccf152596011",
+      "sha256_after": "f28ce970ae67f1ae2848332b2aae6922d8f2c98918a36da66307860836966855",
+      "changed": true,
+      "reason": "Phase 1.5：该脚本改为在 FROZEN_EVALUATION 相位下对**已发布产物**做法证复核（只读 published artifacts，不做参数选择），并在既有 6 项检查之外**新增第 7 项**「窗口越入被锁段」报告：把 WF_04..WF_06 的 OOS 区间越过 2025-07-01 起 OOS 段这一**真实历史问题**显式打印为 VIOLATION（不改变退出码、不改写历史）。此前脚本在 RESEARCH 相位下运行会因相位门抛 SegmentAccessDenied 而失败。"
+    },
+    "scripts/quantlab/utils.py": {
+      "sha256_before": "938a4add63acdf12775f27769d6b2bfb91401c43cf48bc04882e5bd9a883a339",
+      "sha256_after": "92068d5c0158f9e95bcbb0dd4201835091d44e0d72798ea4900d4454f0cc5702",
+      "changed": true,
+      "reason": "Phase 1.5 / P0-1：把 OOS 相位门接到**唯一的数据切片咽喉**上。slice_range() 现在调用 access.guard_range()；load_raw()/load_close() 增加可选 segment/phase 参数；新增 load_segment() 与 declared_segment_range() 两个受治理读原语。既有调用签名保持向后兼容（新增参数均为关键字、默认 None）。"
+    },
+    "scripts/walk_forward.py": {
+      "sha256_before": "de0d7b7bf936deb9d088f06666bfbdeed949bb21b25a9e648357ae6daef1eb4a",
+      "sha256_after": "f2b31b8bf84bd285365bedc0229d08608ad3b0403cf3494f1db3b8b888bcb9cc",
+      "sha256_after_p0": "bd532351755aed91e86307886e967ade2c2f60c0ea6059621ad6853f4471bb66",
+      "changed": true,
+      "reason": "Phase 1.5：三处改动 —— (1) P0-1 声明进程相位 RESEARCH + 捕获内核 SegmentAccessDenied（退出码 7）；(2) P0-2 指标权威迁移：run_backtest 改为经 adapters+projection 由 canonical 指标引擎产出数值，VectorBT 仅做组合模拟与对账，并新增 canonical_provenance / metric_authority 声明；(3) P0-3 接入 Trial Ledger：新增 --experiment-id/--trial-ledger/--no-trial-ledger，每窗每个参数组合追加一行到只追加账本，并在 payload 增加 trial_ledger 块。公开产物字段（windows.csv / is_trials.csv 列集合）与数值语义保持不变。",
+      "reason_q5": "Phase 1.5 收尾 / Q5（静默 NaN 契约）：(a) 正式结果 JSON 由 utils.write_json 改为 utils.write_json_strict（allow_nan=False，NaN 写盘即抛 NonFiniteJSONError）；(b) 聚合阶段弃用 np.nanmean/nanmedian/nanmin/nanmax —— 其语义是「静默忽略非有限值」，与「失败必须显式」直接冲突；改为新增 _finite_values() 显式过滤并**计数**，非零即写入 warnings（仅失败路径产生行为差异）；(c) 新增 import math。成功路径零变化已实测：--smoke 两种方法下 4 个 CSV 逐字节相同；JSON 306 个叶子路径集合相同、值变化 0，仅 generated_at / env.generated_at 两个时间戳不同。"
+    }
+  },
+  "changed_not_in_phase1_baseline": {
+    "scripts/quantlab/evaluation/adapters.py": {
+      "sha256_before": "e7617ff06f84def7f049a57d2c3764e6162c59785e8cec314ea13a1cc96334b8",
+      "sha256_after": "c546b6b3a2f8a6534bdb188cfae38755f87389d1dac5d784590d5620803e8f33",
+      "changed": true,
+      "reason": "Phase 1.5 缺陷修正：_as_utc_index() 在时区已是 UTC 时不复制就地写 obj.index.name='date'；pandas 的 Index 共享且 name 可变，导致调用方的 close/entries/exits 索引名被静默改掉，随后任何直接 vbt.Portfolio.from_signals(...) 都会抛 ValueError: Broadcasting index is not allowed when index_from=strict（VBT 的 is_index_equal 比较索引名）。改为 Index.rename 生成新索引对象，入参保持只读。该缺陷在 P0-2 把 run_backtest 接到适配器后**首次可被触发**（此前 A/B 与单元测试都不存在「同一进程内先经适配器、再直接建组合」的调用顺序）。注：该文件不在 phase1_baseline.json 中，故 before 哈希为本轮改动前自记录值。",
+      "baseline_note": "not present in reports/evaluation/phase1_baseline.json"
+    },
+    "scripts/quantlab/evaluation/contracts.py": {
+      "sha256_before": "29a82c7143698fdd3b24a3eb1d58acb018d12210d534f95e4c52f233f3434b74",
+      "sha256_after": "bcf729882bb1389f6db33c2d3cd33d636046debd3ce2e4a00c5aae949b9958a9",
+      "changed": true,
+      "reason": "Phase 1.5 收尾 / Q5（NR-8 关闭）：validate_input() 原先用 sc = float(\"nan\") 作为控制流哨兵（全项目唯一被构造出来的 NaN），副作用是非数值 starting_capital 会被报两次错（except 一次 + not isfinite 一次）。改为显式 sc: float | None 分支：控制流靠「是否解析成功」表达，不再依赖数值魔法；重复报错随之消失。",
+      "baseline_note": "not present in reports/evaluation/phase1_baseline.json。sha256_before 为**重建值**：把本文件唯一一处 Q5 改动反向还原后重新计算（重建后内容哈希 = 528 行全文哈希，且 current 值与该还原方法互验一致），非仅凭记忆填写。"
+    }
+  },
+  "added": {
+    "scripts/quantlab/access.py": "Phase 1.5 / P0-1 新增：相位门内核（RESEARCH / FROZEN_EVALUATION / UNSPECIFIED），ContextVar 相位作用域 + ungoverned_scope 豁免 + 冻结声明 attest + 段区间解析与守卫。刻意不依赖 utils/evaluation，避免循环导入。",
+    "scripts/quantlab/trials.py": "Phase 1.5 / P0-3 新增：Trial Ledger（只追加 TSV，30 列，5 态状态机）+ historical_assessment()（对账本建立前的历史 trial 计数只读评估，标 UNKNOWN/PARTIAL，绝不猜造）。",
+    "scripts/quantlab/evaluation/projection.py": "Phase 1.5 / P0-2 新增：WFO 产物字段 -> canonical 指标的生产投影层，显式声明 trade_basis=positions 以保持已发布数值语义。",
+    "tests/unit/test_no_silent_nan_contract.py": "Phase 1.5 收尾 / Q5 新增测试（8 项）：生产代码不得构造 NaN 字面量（静态，排除自检夹具）、正式 JSON 必须走 write_json_strict、_finite_values 过滤且计数、新聚合与 nan* 逐位兼容、write_json_strict fail-closed、validate_input 无 NaN 哨兵且不重复报错、真实 --smoke 产物零 NaN 令牌。",
+    "reports/evaluation/phase15_changed_files.json": "本文件：Phase 1.5 改动清单（自描述）。"
+  }
+}

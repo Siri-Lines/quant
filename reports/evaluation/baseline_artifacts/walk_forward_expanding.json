@@ -1,0 +1,454 @@
+{
+  "generated_at": "2026-09-22T10:45:26+00:00",
+  "engine": "MA_CROSSOVER_WFO",
+  "engine_note": "第一版 ENGINE TEST：双均线交叉。用途是验证 WFO 引擎正确性，其绩效数字不得解释为真实策略结论。",
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "method": "expanding",
+  "bars_per_day": 24.0,
+  "annualization_factor": 8760.0,
+  "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+  "config_hash": "eb86066abfd5b6ac255f4ad8e3725e9cfee725e90b0fef511a6a086bb376c6b9",
+  "wf_config_hash": "9d8a996b296344d3a79600fa29bbe19533428c851c7be161a441e7c1b6142311",
+  "boundary_semantics": "UTC half-open [start, end)",
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005
+  },
+  "init_cash": 10000,
+  "parameter_grid": {
+    "fast_window": [
+      5,
+      8,
+      10,
+      12,
+      15,
+      20
+    ],
+    "slow_window": [
+      20,
+      26,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "n_param_combos": 35,
+  "min_trades_is": 30,
+  "min_trades_oos": 10,
+  "ranking": {
+    "primary": "sharpe",
+    "secondary": "total_return",
+    "tertiary": "max_drawdown",
+    "ascending": [
+      false,
+      false,
+      false
+    ]
+  },
+  "ranking_spec": {
+    "fields": [
+      "sharpe",
+      "total_return",
+      "max_drawdown"
+    ],
+    "ascending": [
+      false,
+      false,
+      false
+    ],
+    "source": "wf.ranking.primary/secondary/tertiary + wf.ranking.ascending",
+    "metrics_used": "IS_ONLY"
+  },
+  "wfe_config": {
+    "denominator_min_abs_sharpe": 0.1
+  },
+  "windows": [
+    {
+      "window_id": "WF_01",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2024-12-28T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2024-12-28T00:00:00+00:00",
+        "end": "2025-02-26T00:00:00+00:00"
+      },
+      "is_bars": 4320,
+      "oos_bars": 1440,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 12,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2024-12-28T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2024-12-28T00:00:00+00:00",
+        "end": "2025-02-26T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 2.2932045530703187,
+        "total_return": 0.45566302671829123,
+        "max_drawdown": -0.10795464492404971,
+        "trades": 42,
+        "win_rate": 0.40476190476190477
+      },
+      "oos_metrics": {
+        "total_return": -0.1630582530199792,
+        "sharpe": -3.118150438446238,
+        "max_drawdown": -0.253757971756692,
+        "trades": 19,
+        "win_rate": 0.15789473684210525
+      },
+      "wfe": -1.3597349762241744,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true
+    },
+    {
+      "window_id": "WF_02",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-02-26T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2025-02-26T00:00:00+00:00",
+        "end": "2025-04-27T00:00:00+00:00"
+      },
+      "is_bars": 5760,
+      "oos_bars": 1440,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 15,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-02-26T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2025-02-26T00:00:00+00:00",
+        "end": "2025-04-27T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.9877709234318078,
+        "total_return": 0.20683921372928998,
+        "max_drawdown": -0.22307090432105192,
+        "trades": 59,
+        "win_rate": 0.3559322033898305
+      },
+      "oos_metrics": {
+        "total_return": -0.07768573547918185,
+        "sharpe": -0.9549433341766894,
+        "max_drawdown": -0.24061102882915675,
+        "trades": 17,
+        "win_rate": 0.23529411764705882
+      },
+      "wfe": -0.9667659894856333,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true
+    },
+    {
+      "window_id": "WF_03",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-04-27T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2025-04-27T00:00:00+00:00",
+        "end": "2025-06-26T00:00:00+00:00"
+      },
+      "is_bars": 7200,
+      "oos_bars": 1440,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 12,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-04-27T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2025-04-27T00:00:00+00:00",
+        "end": "2025-06-26T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.7706365975194849,
+        "total_return": 0.1936177248943759,
+        "max_drawdown": -0.34058067132713243,
+        "trades": 79,
+        "win_rate": 0.3291139240506329
+      },
+      "oos_metrics": {
+        "total_return": 0.01591153656910574,
+        "sharpe": 0.5020582621087514,
+        "max_drawdown": -0.08999626597957633,
+        "trades": 13,
+        "win_rate": 0.38461538461538464
+      },
+      "wfe": 0.651485101700036,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true
+    },
+    {
+      "window_id": "WF_04",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-06-26T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2025-06-26T00:00:00+00:00",
+        "end": "2025-08-25T00:00:00+00:00"
+      },
+      "is_bars": 8640,
+      "oos_bars": 1440,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 12,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-06-26T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2025-06-26T00:00:00+00:00",
+        "end": "2025-08-25T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.7020925565057354,
+        "total_return": 0.20035942953384184,
+        "max_drawdown": -0.34058067132713243,
+        "trades": 93,
+        "win_rate": 0.3333333333333333
+      },
+      "oos_metrics": {
+        "total_return": -0.1397615578495963,
+        "sharpe": -4.109691999112259,
+        "max_drawdown": -0.22359145490308274,
+        "trades": 20,
+        "win_rate": 0.1
+      },
+      "wfe": -5.8534903425922975,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true
+    },
+    {
+      "window_id": "WF_05",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-08-25T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2025-08-25T00:00:00+00:00",
+        "end": "2025-10-24T00:00:00+00:00"
+      },
+      "is_bars": 10080,
+      "oos_bars": 1440,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 12,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-08-25T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2025-08-25T00:00:00+00:00",
+        "end": "2025-10-24T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.2372582217645873,
+        "total_return": 0.027038425222171463,
+        "max_drawdown": -0.3647904211419317,
+        "trades": 114,
+        "win_rate": 0.2894736842105263
+      },
+      "oos_metrics": {
+        "total_return": 0.01856864120806822,
+        "sharpe": 0.619227683249588,
+        "max_drawdown": -0.1000474519477631,
+        "trades": 14,
+        "win_rate": 0.5
+      },
+      "wfe": 2.6099314015090234,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true
+    },
+    {
+      "window_id": "WF_06",
+      "method": "expanding",
+      "status": "OK",
+      "is": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-10-24T00:00:00+00:00"
+      },
+      "oos": {
+        "start": "2025-10-24T00:00:00+00:00",
+        "end": "2025-12-23T00:00:00+00:00"
+      },
+      "is_bars": 11520,
+      "oos_bars": 1440,
+      "n_param_combos": 35,
+      "n_eligible_is": 35,
+      "selected_params": {
+        "fast_window": 12,
+        "slow_window": 60
+      },
+      "selected_is_rank_source": "IS_ONLY",
+      "parameters_locked": true,
+      "locked_before_oos_evaluation": true,
+      "oos_touched_for_selection": false,
+      "selection_data_range": {
+        "start": "2024-07-01T00:00:00+00:00",
+        "end": "2025-10-24T00:00:00+00:00"
+      },
+      "evaluation_data_range": {
+        "start": "2025-10-24T00:00:00+00:00",
+        "end": "2025-12-23T00:00:00+00:00"
+      },
+      "is_metrics": {
+        "sharpe": 0.2658079363165246,
+        "total_return": 0.04513392220314891,
+        "max_drawdown": -0.3807539051943233,
+        "trades": 129,
+        "win_rate": 0.31007751937984496
+      },
+      "oos_metrics": {
+        "total_return": -0.2341770905479535,
+        "sharpe": -5.9821195722128895,
+        "max_drawdown": -0.25463921202133255,
+        "trades": 17,
+        "win_rate": 0.23529411764705882
+      },
+      "wfe": -22.505421226736324,
+      "wfe_status": "VALID",
+      "wfe_denominator_min_abs_sharpe": 0.1,
+      "costs": {
+        "fees": 0.001,
+        "slippage": 0.0005
+      },
+      "init_cash": 10000.0,
+      "min_trades_is": 30,
+      "min_trades_oos": 10,
+      "warnings": [],
+      "isolation_ok": true
+    }
+  ],
+  "aggregate": {
+    "n_windows_total": 6,
+    "n_windows_evaluated": 6,
+    "is_sharpe_mean": 0.8761284647680764,
+    "oos_sharpe_mean": -2.173936566431623,
+    "wfe_denominator_min_abs_sharpe": 0.1,
+    "wfe_valid_count": 6,
+    "wfe_unstable_count": 0,
+    "wfe_mean": -4.570666005304894,
+    "wfe_median": -1.1632504828549037,
+    "wfe_min": -22.505421226736324,
+    "wfe_max": 2.6099314015090234,
+    "oos_total_return_mean": -0.09670040985325616,
+    "oos_sharpe_positive_ratio": 0.3333333333333333,
+    "is_oos_degradation": 3.4812988663792526
+  },
+  "leakage_audit": {
+    "OOS_leakage_detected": false,
+    "flags": [],
+    "policy": "OOS_USED_ONLY_AFTER_PARAMETER_LOCK",
+    "statement": "OOS 仅用于参数锁定后的评估；未参与参数选择/排序/阈值/特征/策略选择"
+  },
+  "env": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas": "3.0.6",
+    "generated_at": "2026-09-22T10:45:27+00:00",
+    "numpy": "2.4.6",
+    "vectorbt": "1.1.0",
+    "freqtrade": null
+  }
+}

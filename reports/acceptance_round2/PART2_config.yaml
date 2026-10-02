@@ -1,0 +1,94 @@
+# ============================================================
+# quant-lab 全局数据配置
+# ============================================================
+# 修改本文件不需要改任何 Python 代码。
+# 项目根目录：D:\Project\quant
+# ============================================================
+
+data:
+  exchange: binance
+  market_type: futures
+  trading_mode: futures          # freqtrade --trading-mode
+
+  # freqtrade 的 datadir 基准目录。
+  # freqtrade 会在此目录下再建 futures/ 子目录存放合约数据：
+  #   <datadir>/futures/BTC_USDT_USDT-15m-futures.parquet
+  datadir: "D:/Project/quant/data/raw/binance"
+
+  # RAW 数据实际存放目录（= datadir/futures，freqtrade 布局）
+  # 唯一事实来源 / Single Source of Truth
+  # 全流程只读；除 download_data.py 增量下载外，任何脚本不得写入此处
+  raw_dir: "D:/Project/quant/data/raw/binance/futures"
+
+  # 数据格式
+  data_format: parquet
+
+  # parquet 列顺序（freqtrade 默认）
+  columns: [date, open, high, low, close, volume]
+
+  # freqtrade parquet 的 date 列为 UTC naive
+  tz_aware: false
+
+  # 时区：全流程统一 UTC（协议 §16）
+  timezone: UTC
+
+# ------------------------------------------------------------
+# 标的范围
+# ------------------------------------------------------------
+symbols:
+  - symbol: "BTC/USDT:USDT"
+    enabled: true
+  - symbol: "ETH/USDT:USDT"
+    enabled: true
+
+# ------------------------------------------------------------
+# 时间周期
+# ------------------------------------------------------------
+timeframes:
+  - "15m"
+  - "1h"
+  - "4h"
+  - "1d"
+
+# ------------------------------------------------------------
+# 下载范围
+# ------------------------------------------------------------
+download:
+  start: "2024-01-01"            # 起始（UTC，含）
+  end: null                      # null = 下载至最新
+  include_inactive_pairs: true
+  timeout_seconds: 3600
+  retries: 3
+  retry_sleep_seconds: 15
+  # 【本机关键】系统代理会让 fapi.binance.com 返回 502，
+  # 下载子进程必须清除代理变量改为直连
+  strip_proxy_env: true
+
+# ------------------------------------------------------------
+# 交易成本（协议 §6.1 币安 USDT 永续）
+# ------------------------------------------------------------
+costs:
+  fees: 0.001                    # 单边手续费率
+  slippage: 0.0005               # 单边滑点率
+  sensitivity:
+    fees: [0.0004, 0.001, 0.002]
+    slippage: [0.0002, 0.0005, 0.001]
+
+# ------------------------------------------------------------
+# 审计阈值
+# ------------------------------------------------------------
+audit:
+  extreme_return_threshold: 0.30   # 单根K线绝对收益率超过则记为 extreme
+  missing_bar_tolerance: 0         # 允许缺口 bar 数（0=全部记录）
+  # 每个 timeframe 的预期 bars/day 由 timeframe 动态推导，见 scripts/quantlab/utils.py
+
+# ------------------------------------------------------------
+# 路径
+# ------------------------------------------------------------
+paths:
+  root: "D:/Project/quant"
+  splits_dir: "data/splits"
+  manifests_dir: "data/manifests"
+  reports_dir: "reports"
+  experiments_dir: "experiments"
+  logs_dir: "logs"

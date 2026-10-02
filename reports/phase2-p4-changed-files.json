@@ -1,0 +1,168 @@
+{
+  "phase": "PHASE_2_P4_WALK_FORWARD",
+  "generated_at_utc": "2026-09-23T10:35:00+00:00",
+  "updated_at_utc": "2026-09-24T00:20:00+00:00",
+  "latest_update_reason": "P4 收尾三项裁定落地：C1 暂不新增 ReasonCode（窗口边界失败不以缺口形式登记）；C2 批准 oos_integrity_status 三值枚举并写入协议 §42.3.1（移除 UNRATIFIED 标记）；C3 保持两谓词并列。涉及 wfa.py、契约单测、协议文档三处。",
+  "authorization": "Phase 2 P4 授权 §一–§二十（含 C1–C7 用户裁决）",
+  "purpose": "phase1_baseline.json 是 Phase 1 的冻结哈希，**不得覆盖**；phase15_changed_files.json 是 Phase 1.5 的端点，同样**不得覆盖**（否则抹掉「Phase 1.5 结束时文件长什么样」的证据）。本文件独立记录 Phase 2 P4 有意修改/新增的文件，使「改了什么、为什么改、起点是什么」可被独立审计。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json"
+  ],
+  "version_chain": [
+    "reports/evaluation/phase1_baseline.json[rel].sha256",
+    "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after",
+    "-> reports/phase2-p4-baseline.json.production_code[rel].sha256  (P4 开工前快照)",
+    "-> reports/phase2-p4-changed-files.json[rel].sha256_after          (P4 端点)"
+  ],
+  "rules": [
+    "sha256_before 必须等于 reports/phase2-p4-baseline.json.production_code[rel].sha256（P4 开工前快照）；该快照未覆盖的文件记 null 并标记 not_snapshotted_before_p4=true，**不得补造**",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）",
+    "每条改动必须带非空 reason，并引用授权条款或用户裁决",
+    "P4 只允许 additive 语义：既有成功路径的数值不得变化（由 A/B 回归独立验证）"
+  ],
+  "changed": {
+    "knowledge/strategy-evaluation.md": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "before_note": "P4 开工前快照（reports/phase2-p4-baseline.json）只覆盖 scripts/configs/data/experiments，**未覆盖** knowledge/。该文件在 P4 之前的真实哈希从未被记录，故如实记 null —— 不得补造。",
+      "sha256_after": "81e206054524f3c4fca4b2d6b6e2449d50ef86cfa19ad4c5dc6590fedbb3e693",
+      "reason": "Phase 2 P4 收尾 / C2 裁定：把已实现的 `oos_integrity_status` 三值枚举正式写入协议 —— 新增 §42.3.1 子节（OK / VIOLATION / NOT_ASSESSED + 5 条规则 + 唯一实现处指向 quantlab.evaluation.wfa）。**纯追加**：§42.3 既有字段清单与全文其余部分一字未改，`strategy-evaluation.md:1305`（oos_integrity_status）行号保持不变。用户明确指示「把该枚举写入正式协议/契约文档」；这是本轮唯一的协议文档改动，不改变历史产物、不重跑历史实验。"
+    },
+    "scripts/walk_forward.py": {
+      "sha256_before": "f2b31b8bf84bd285365bedc0229d08608ad3b0403cf3494f1db3b8b888bcb9cc",
+      "sha256_after": "a1655466b5d542e8be0a9efe15f461594af38f1cab71106aa97cb13d67058a47",
+      "reason": "Phase 2 P4：把 WFO 逐窗产物提升为正式 WFA 契约。八处极小改动 —— (1) 新增 locked_research_ranges()（C3 维度 B 的判据来源 = access 声明的锁定段）；(2) main 内对每条窗口记录调用 wfa.window_contract（§五 + §42.3 + C3 两维度，additive）；(3) payload 新增 wfa_contract / wfe / experiment_id 三个顶层键与协议 §42.3 的 tier 块（C1：null + NOT_PERFORMED）；(4) run_backtest 追加 cagr（C4，由 canonical 引擎产出）；(5) is_metrics 投影追加 cagr；(6) windows.csv 追加 6 列（is_cagr/oos_cagr/两维度四字段），is_trials.csv 追加 cagr；(7) experiment_id 改为**无条件**解析（原先只在 Trial Ledger 分支内解析，--no-trial-ledger 时第 1 问会答不出来）；(8) 顶层 wfe 块改为复用聚合结果（同一批 records + 同一阈值，避免两份可能漂移的 WFE）。指标仍全部来自 evaluation.metrics（§八），WFE 比值仍由本脚本计算（§六），未改动任何既有数值语义。"
+    },
+    "scripts/quantlab/evaluation/contracts.py": {
+      "sha256_before": "bcf729882bb1389f6db33c2d3cd33d636046debd3ce2e4a00c5aae949b9958a9",
+      "sha256_after": "fe47dd388ca7a1998c4b0a148cc8e1c24dba107fcdc85e512f786d7710cee84b",
+      "reason": "Phase 2 P4 / C1 裁决：把内部层级名与协议 §4 的 evaluation_tier **拆成两个不同概念**。EVALUATION_TIER 重命名为 INTERNAL_METRIC_TIER（值仍为 CORE，保留为独立内部字段）；新增 PROTOCOL_EVALUATION_TIERS / PROTOCOL_EVALUATION_TIER(None) / PROTOCOL_EVALUATION_TIER_STATUS('NOT_PERFORMED') / ProtocolTierError / validate_protocol_evaluation_tier()（fail-closed：非协议枚举进入正式 evaluation_tier 直接抛错）；EvaluationContext.evaluation_tier 默认由 'CORE' 改为 None，并新增 internal_metric_tier 字段与 __post_init__ 校验。additive：不重写历史实验，既有内部语义保留为独立字段。"
+    },
+    "scripts/quantlab/evaluation/status.py": {
+      "sha256_before": "2a7c9294da3dfe5e37910bb09b6f5da9482bec14994e4b414bdfc3a80874cf25",
+      "sha256_after": "065afc4b5c7edd8d07ed425cd1d5f7d4f904ed8e00ef1567cac421825a26ead8",
+      "reason": "Phase 2 P4 / C2 裁决：登记新 ReasonCode OOS_BOUNDARY_VIOLATION（总数 38 -> 39），语义为 **evaluation governance / evidence eligibility** 违规，**不是** metric calculation failure，因此刻意不进入 FAILED_REASON_CODES（I4 契约不受影响）。命名遵循既有规范，未复用 UNSTABLE_DENOMINATOR / INSUFFICIENT_DATA 等近邻码。"
+    },
+    "scripts/quantlab/evaluation/engine.py": {
+      "sha256_before": "d238efe150cf9b0da3ea7ca8e3f982dbfdd72fc50132fa21a673817118001c79",
+      "sha256_after": "6aad6c9a17aef5cd94d557b2adecfa27fa6c802a606a8bf4e2a2bce3634a20dc",
+      "reason": "Phase 2 P4 / C1：payload 的 tier 块不再把内部层级名写进 evaluation_tier。evaluation_tier 直出 ctx.evaluation_tier（未声明 = null），evaluation_tier_status 未声明时 = NOT_PERFORMED（不再出现伪 COMPLETED），并追加 evaluation_tier_vocabulary / evaluation_tier_note / internal_metric_tier / internal_metric_tier_note 供审计。"
+    },
+    "scripts/quantlab/evaluation/projection.py": {
+      "sha256_before": "5e23e54886e0f61dc5bc656e8bf5c4a3e093f898adc1553a5c627f6f5f34dec8",
+      "sha256_after": "53ba909b87f6542712d4792bdd245c5fea1a3822b24b73e2eb5b03cba78ee956",
+      "reason": "Phase 2 P4 / C4：WFO_FIELD_MAP 追加 FieldProjection('cagr', 'cagr')，使协议 §21 要求的 train CAGR 由 canonical 引擎产出并进入 WFO 产物字段映射。cagr 与 total_return 不是同一量（P1 审计 §3.1：几何复利 vs 算术外推），因此补出真正的 cagr 而非复用 total_return。"
+    },
+    "scripts/quantlab/evaluation/__init__.py": {
+      "sha256_before": "66aa00e0a664a7d7bad1d7692a3b2f07b4700490770fc37d4f492f9654e1c939",
+      "sha256_after": "3c1eca21df99c08db540cc80e9c24b5eda4639416ba20c948e87b12f9463d9c9",
+      "reason": "Phase 2 P4：导出面随 C1 与 wfa 模块更新 —— 移除 EVALUATION_TIER，导出 INTERNAL_METRIC_TIER / PROTOCOL_EVALUATION_TIERS / PROTOCOL_EVALUATION_TIER / PROTOCOL_EVALUATION_TIER_STATUS / PROTOCOL_EVALUATION_TIER_NOTE / ProtocolTierError / validate_protocol_evaluation_tier，并新增 wfa 子模块与其 18 个契约符号。仅导出面变化，无行为变化。"
+    },
+    "tests/unit/test_contracts_and_schema.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "8e9cd69d5fc054e6cbdb5598753deed1eadc6bfaa86c15caf2546f99834ae9dc",
+      "reason": "Phase 2 P4 / C1：冻结常量断言改为「内部层级名 != 协议层级名」，并断言 EvaluationContext 不再默认填充 CORE、payload 必须带 4 个 tier 键 + internal_metric_tier(_note)。这是**授权要求的**期望更新（未授权取值不得再出现在 evaluation_tier），不是为了让测试变绿。"
+    },
+    "tests/unit/test_metrics_negative.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "68e3f39e35013b8f1be26dac3837a33a99d5e2e51c6d9486ab08de8560ba33a2",
+      "reason": "Phase 2 P4 / C1：负向夹具里的 evaluation_tier 由 'CORE' 改为 None（'CORE' 已不是合法的协议取值，会被 validate_protocol_evaluation_tier 直接拒绝）。"
+    },
+    "tests/unit/test_reason_code_coverage.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "41f69acb89dd710f17cdb710edacb098d8f3190bd9d0ce0e5ef94d44c4bd79bc",
+      "reason": "Phase 2 P4 / C2：固定数量断言 38 -> 39；不可达白名单 5 -> 4（ZERO_DENOMINATOR 经 wfa.window_wfe 变为可达）；补齐 36->38->39 的变更记录与白名单缩减理由。"
+    },
+    "tests/acceptance/test_acceptance_criteria.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "848d7af948197ed48e199b09debf5a7db943b3ba94c98ca37b3e28a617705292",
+      "reason": "Phase 2 P4：验收清单的 codefiles 追加 wfa.py（新契约层必须被验收覆盖）。"
+    },
+    "tests/integration/test_vbt_reconciliation.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "29a565af520cc2eeaf17751805501bfbe611569fb24b27c6f817faeab4c96316",
+      "reason": "Phase 2 P4：导出面清单追加 'wfa'（证明 wfa 模块可被正常导入，且不引入 vectorbt）。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "d1ab1fe817067b4f41d5d83faf0b849349bfd4f4e54e9c5133258a8ee2c59c31",
+      "reason": "Phase 2 P4：三处 —— (1) run_backtest 成功路径键集合断言由 5 键改为 6 键（C4 追加 cagr），并断言 cagr != total_return（防止用总收益冒充 CAGR）；(2) 冻结基线守卫改为可消费**每期独立**的变更清单：新增 _phase2_p4_changed_files()/_p4_precheck_baseline()，P4 授权条目优先，并强制校验版本链条（Phase 1 基线 -> Phase 1.5 端点 -> P4 开工前快照 -> P4 端点），另新增 test_all_phase2_p4_declared_changes_are_verified 确保 P4 清单每条都被真正强制；(3) A/B 新增键守卫改为「Phase 1.5 + Phase 2 P4 声明并集」，并显式断言 CSV 无删除列、无未登记新增列、剔除清单 ⊆ 已登记 7 列。"
+    },
+    "reports/evaluation/regression/make_pristine.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "75a1718610b658edf1fcbf6818d71bbd1c32b1ff65bddb31307fce4cce2964b6",
+      "reason": "Phase 2 P4：pristine 反向还原层登记 P4 的 additive 载荷键（wfa_contract / wfe / experiment_id / 4 个 tier 键）与逐窗 additive 路径（is_metrics.cagr、**oos_metrics.cagr**），使 A/B 对照仍满足「既有值不变 + 新字段仅 additive」的判据（§19⑧）。逐窗两处都要登记：Phase 1 的 run_backtest 不产出 cagr，pristine 侧 is_metrics.cagr 为 None（.get 取值）、oos_metrics.cagr 由 wfa.window_contract 补齐为 None，只剥一侧会把 None != 0.xxxx 误判成「既有值变了」。"
+    },
+    "reports/evaluation/regression/compare_ab.py": {
+      "sha256_before": null,
+      "not_snapshotted_before_p4": true,
+      "sha256_after": "148e8a39e0fc67f88abb6d3f372c9bca6c4591540b9691ebe8b2279a87b464fc",
+      "reason": "Phase 2 P4：CSV 比对新增 ADDITIVE_COLUMNS_EXCLUDED（7 列）—— 已登记的 additive 列在**双侧**剔除后比较并写入结果文件；任何**未登记**的新增列或任何被删除的列仍判失败。JSON 侧沿用「新增键必须显式列举」的既有口径。"
+    }
+  },
+  "added": {
+    "scripts/quantlab/evaluation/wfa.py": {
+      "sha256_after": "1867975c6b59bf761913a4f2ad783929e3bce81a4d8cad988bbf812b92dc1e05",
+      "reason": "Phase 2 P4 新增：WFA 正式契约层（WFA-1.0.0）。只做契约/分类/聚合，不计算指标、不切片、不重算 WFE。含 §五 Window 字段与映射、C3 两独立维度（classify_window + 四象限契约）、C1 tier 块、§六 单窗 WFE 分类（window_wfe）、§十五 聚合（aggregate_wfa，含 §42.5 的 wfe_status/status_counts/distribution）、§九 15 问自描述。收尾裁定后更新：OOS_INTEGRITY_VOCABULARY_RATIFICATION 由 UNRATIFIED_PROTOCOL_LACKS_ENUM 改为 RatificationStatus.RATIFIED；新增 OOS_INTEGRITY_PROTOCOL_REF 指向协议 §42.3.1；classification_contract() 以 window_boundary_reason_policy=NOT_REGISTERED_BY_RULING 取代原 known_gap 措辞（C1 裁定：不是缺口）。",
+      "sha256_history": [
+        {"at": "初始实现", "sha256": "fb832a0673d0254e4cf2e99caaa7c7aa1ac52b9b4216b7b19763dab8b7876fd4"},
+        {"at": "C1/C2/C3 收尾裁定", "sha256": "1867975c6b59bf761913a4f2ad783929e3bce81a4d8cad988bbf812b92dc1e05"}
+      ]
+    },
+    "tests/unit/test_p4_wfa_contract.py": {
+      "sha256_after": "5fbbfb771d72dee2a338a1a44877f3c797a577dcc52e360a196c3ff9ba191257",
+      "reason": "Phase 2 P4 新增：契约层单元测试（C1 tier 词汇与 fail-closed、C3 四象限与互不覆盖、C4 cagr 投影、§五 Window 模型 additive、§六 WFE 矩阵、§十五/§42.5 聚合与分布）。收尾裁定后更新：原「必须标记 UNRATIFIED」断言改为「已批准 RATIFIED + 指向协议 §42.3.1」；新增 test_c2_ratified_enum_has_no_unratified_marker_left_anywhere（静态确认旧标记已被清除）、test_c2_protocol_document_declares_the_enum（校验协议文档真的写了该枚举且 §42.3 清单未被改写）、test_c1_window_boundary_reason_policy_is_the_ruling_not_a_gap（确认 C1 裁定后不再是 gap）。"
+    },
+    "tests/integration/test_p4_wfa_oos_boundary.py": {
+      "sha256_after": "93b29af160dca50b6135338d0532341c599ad94d2341a0843e9701f7e9556624",
+      "reason": "Phase 2 P4 新增：对**真实历史产物**运行 P4 谓词 —— 维度 B 独立复现 Q2 sidecar 的 {WF_04,WF_05,WF_06}；维度 A 对 WF_02/WF_03 的结论与 sidecar 并列展示而不覆盖；§十三 三窗口恒不可作 OOS 证据；C2 新码的真实触发与反向不触发；§四 OOS 门（RESEARCH 拒绝 / 未声明相位 fail-closed / FROZEN_EVALUATION 放行）及**已上报的** dict 区间 fail-open 缺口探针。"
+    },
+    "tests/integration/test_p4_real_parquet_wfa.py": {
+      "sha256_after": "9ac237fccd6962b46df0005e243d7667d9e5d129d7885f50089dc283426fe9bf",
+      "reason": "Phase 2 P4 新增：真实 parquet 端到端（真子进程跑 walk_forward.py，输出落在仓库外）—— §九 15 问可答、§五/§42.3 字段齐备、C1 tier 恒 null、C4 逐窗 cagr 真实且非冒充、§六 WFE 可独立重算、§42.5 分布只含 VALID、§十五 计数自洽、当前配置零违规、JSON<->CSV 一致、严格 JSON 无 NaN、仓库零污染（前后 sha256 比对）。"
+    },
+    "reports/phase2-p4-baseline.json": {
+      "sha256_after": "eae044d19f602fb745594964dc455f17e8719cb5c38b818f340d8582e5746582",
+      "reason": "Phase 2 P4 预检（任务 #49）新增：P4 开工前的只读基线快照（32 个 production code + 受保护配置/数据/历史产物哈希 + code_version + ab_verdict），本清单的 sha256_before 即取自此处。"
+    },
+    "reports/phase2-p4-precheck-conflict-report.md": {
+      "sha256_after": "7ddc8c3bdbf94095dcba55ac70f61601cc639e5847aa2bac67caeb6814d4da21",
+      "reason": "Phase 2 P4 预检（任务 #50）新增：只读预检报告 + 7 项协议↔代码冲突（C1–C7）登记与证据，是本次 C1–C7 裁决的输入。"
+    },
+    "reports/phase2-p4-changed-files.json": {
+      "sha256_after": null,
+      "reason": "本文件：Phase 2 P4 变更清单（自描述）。无法自记录最终哈希（写入哈希会改变哈希），沿用 Phase 1.5 清单对自身的处理方式。"
+    },
+    "reports/phase2-p4-walk-forward-audit.md": {
+      "sha256_after": "660bf5a4b5c487506bc835e6330b2d46efb5de3d1bbdb526f6962a3bb6d32330",
+      "reason": "Phase 2 P4 验收审计报告（§十九 九步 + §二十 停止判定），含三项收尾裁定的最终状态。收尾定稿后登记最终哈希：此后任何改动必须同步更新本清单，否则测试报「新增后又被改动」。"
+    }
+  },
+  "regenerated_evidence": {
+    "note": "以下文件是**证据产出**（由 reports/evaluation/regression/refresh_ab.py 生成），不是受保护的历史资产。P4 收尾裁定改了生产代码后，为保证「A/B 证据反映最终代码」而整体重跑（结论仍为 PASS）。",
+    "reports/evaluation/regression/ab_regression_result.json": {
+      "sha256_after": "36e3da4bfc3f1957352efa3bf7b47876ec7e72f8ca6d6654f2f45ed20d54c789",
+      "verdict": "PASS"
+    },
+    "reports/evaluation/regression/pristine/*": "由 make_pristine.py 从当前 walk_forward.py 反向生成后运行；每次重跑都会重写。",
+    "reports/evaluation/regression/patched/*": "当前代码的对照运行产物；每次重跑都会重写。",
+    "reports/evaluation/regression/_ab_ledger_pristine_*.tsv / _ab_ledger_patched_*.tsv": "A/B 专用临时账本（不参与研究历史计数，绝不写入 experiments/trial_ledger.tsv）。"
+  },
+  "not_modified_evidence": {
+    "configs/*": "三份 YAML 未改动（P4 不调参、不扩网格）。哈希见 reports/phase2-p4-baseline.json.protected_configs",
+    "data/*": "RAW 与 manifest 未改动（RAW 唯一事实来源，P4 只读）。哈希见 reports/phase2-p4-baseline.json.protected_data",
+    "experiments/*": "六份历史 WFO 产物一字未改（§十一 / §十三）。哈希见 reports/phase2-p4-baseline.json.protected_experiments",
+    "results.tsv": "未改动。哈希见 reports/phase2-p4-baseline.json.protected_results_tsv",
+    "svgresults.tsv": "P4 全程不存在（未创建、未修改）。见 reports/phase2-p4-baseline.json.svgresults_tsv.missing",
+    "oos_eligibility_sidecar": "Q2 的 sidecar 未改动，WF_04/WF_05/WF_06 语义保持（§十三）"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "engine": "vectorbt",
+  "version": "1.1.0",
+  "label": "slip0_align30",
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "is_train": {
+    "start": "2024-01-01T00:00:00+00:00",
+    "end": "2025-03-31T00:00:00+00:00"
+  },
+  "bars": 10890,
+  "fast": 12,
+  "slow": 26,
+  "fees": 0.001,
+  "slippage": 0.0,
+  "init_cash": 10000.0,
+  "direction": "longonly",
+  "trades": 179,
+  "total_return": 0.015464401775396435,
+  "sharpe": 0.2169648274071308,
+  "max_drawdown": -0.3290216115216892,
+  "final_value": 10154.644017753964,
+  "entries_signal": 179,
+  "exits_signal": 179
+}

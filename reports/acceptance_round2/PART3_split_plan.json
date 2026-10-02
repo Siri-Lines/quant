@@ -1,0 +1,591 @@
+{
+  "generated_at": "2026-09-22T09:59:15+00:00",
+  "mode": "LOGICAL_ONLY_NO_DATA_COPY",
+  "split_config_path": "D:\\Project\\quant\\data\\splits\\default_split.yaml",
+  "boundary_semantics": "UTC half-open [start, end); index >= start and index < end",
+  "is": {
+    "start": "2024-01-01T00:00:00+00:00",
+    "end": "2025-06-30T00:00:00+00:00"
+  },
+  "oos": {
+    "start": "2025-07-01T00:00:00+00:00",
+    "end": "2026-09-01T00:00:00+00:00"
+  },
+  "oos_windows": [
+    {
+      "name": "OOS_1",
+      "start": "2025-07-01T00:00:00+00:00",
+      "end": "2025-12-31T00:00:00+00:00"
+    },
+    {
+      "name": "OOS_2",
+      "start": "2026-01-01T00:00:00+00:00",
+      "end": "2026-06-30T00:00:00+00:00"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "meta": {
+    "note": "IS = 策略开发/参数选择区间；OOS = 参数锁定后的独立验证区间",
+    "oos_policy": "OOS_USED_ONLY_AFTER_PARAMETER_LOCK",
+    "oos_used_for_parameter_selection": false
+  },
+  "files": [
+    {
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "15m",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BTC_USDT_USDT-15m-futures.parquet",
+      "total_rows": 95560,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 52416,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T23:45:00+00:00",
+          "row_start": 0,
+          "row_end": 52415,
+          "complete": true,
+          "expected_bars": 52416,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 40992,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T23:45:00+00:00",
+          "row_start": 52512,
+          "row_end": 93503,
+          "complete": true,
+          "expected_bars": 40992,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 17568,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T23:45:00+00:00",
+          "row_start": 52512,
+          "row_end": 70079,
+          "complete": true,
+          "expected_bars": 17568,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 17280,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T23:45:00+00:00",
+          "row_start": 70176,
+          "row_end": 87455,
+          "complete": true,
+          "expected_bars": 17280,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1h",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BTC_USDT_USDT-1h-futures.parquet",
+      "total_rows": 23890,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 13104,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T23:00:00+00:00",
+          "row_start": 0,
+          "row_end": 13103,
+          "complete": true,
+          "expected_bars": 13104,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 10248,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T23:00:00+00:00",
+          "row_start": 13128,
+          "row_end": 23375,
+          "complete": true,
+          "expected_bars": 10248,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 4392,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T23:00:00+00:00",
+          "row_start": 13128,
+          "row_end": 17519,
+          "complete": true,
+          "expected_bars": 4392,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 4320,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T23:00:00+00:00",
+          "row_start": 17544,
+          "row_end": 21863,
+          "complete": true,
+          "expected_bars": 4320,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "4h",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BTC_USDT_USDT-4h-futures.parquet",
+      "total_rows": 5973,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 3276,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T20:00:00+00:00",
+          "row_start": 0,
+          "row_end": 3275,
+          "complete": true,
+          "expected_bars": 3276,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 2562,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T20:00:00+00:00",
+          "row_start": 3282,
+          "row_end": 5843,
+          "complete": true,
+          "expected_bars": 2562,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 1098,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T20:00:00+00:00",
+          "row_start": 3282,
+          "row_end": 4379,
+          "complete": true,
+          "expected_bars": 1098,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 1080,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T20:00:00+00:00",
+          "row_start": 4386,
+          "row_end": 5465,
+          "complete": true,
+          "expected_bars": 1080,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1d",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BTC_USDT_USDT-1d-futures.parquet",
+      "total_rows": 996,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 546,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T00:00:00+00:00",
+          "row_start": 0,
+          "row_end": 545,
+          "complete": true,
+          "expected_bars": 546,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 427,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T00:00:00+00:00",
+          "row_start": 547,
+          "row_end": 973,
+          "complete": true,
+          "expected_bars": 427,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 183,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T00:00:00+00:00",
+          "row_start": 547,
+          "row_end": 729,
+          "complete": true,
+          "expected_bars": 183,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 180,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T00:00:00+00:00",
+          "row_start": 731,
+          "row_end": 910,
+          "complete": true,
+          "expected_bars": 180,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "15m",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ETH_USDT_USDT-15m-futures.parquet",
+      "total_rows": 95560,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 52416,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T23:45:00+00:00",
+          "row_start": 0,
+          "row_end": 52415,
+          "complete": true,
+          "expected_bars": 52416,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 40992,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T23:45:00+00:00",
+          "row_start": 52512,
+          "row_end": 93503,
+          "complete": true,
+          "expected_bars": 40992,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 17568,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T23:45:00+00:00",
+          "row_start": 52512,
+          "row_end": 70079,
+          "complete": true,
+          "expected_bars": 17568,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 17280,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T23:45:00+00:00",
+          "row_start": 70176,
+          "row_end": 87455,
+          "complete": true,
+          "expected_bars": 17280,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "1h",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ETH_USDT_USDT-1h-futures.parquet",
+      "total_rows": 23890,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 13104,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T23:00:00+00:00",
+          "row_start": 0,
+          "row_end": 13103,
+          "complete": true,
+          "expected_bars": 13104,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 10248,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T23:00:00+00:00",
+          "row_start": 13128,
+          "row_end": 23375,
+          "complete": true,
+          "expected_bars": 10248,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 4392,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T23:00:00+00:00",
+          "row_start": 13128,
+          "row_end": 17519,
+          "complete": true,
+          "expected_bars": 4392,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 4320,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T23:00:00+00:00",
+          "row_start": 17544,
+          "row_end": 21863,
+          "complete": true,
+          "expected_bars": 4320,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "4h",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ETH_USDT_USDT-4h-futures.parquet",
+      "total_rows": 5973,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 3276,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T20:00:00+00:00",
+          "row_start": 0,
+          "row_end": 3275,
+          "complete": true,
+          "expected_bars": 3276,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 2562,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T20:00:00+00:00",
+          "row_start": 3282,
+          "row_end": 5843,
+          "complete": true,
+          "expected_bars": 2562,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 1098,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T20:00:00+00:00",
+          "row_start": 3282,
+          "row_end": 4379,
+          "complete": true,
+          "expected_bars": 1098,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 1080,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T20:00:00+00:00",
+          "row_start": 4386,
+          "row_end": 5465,
+          "complete": true,
+          "expected_bars": 1080,
+          "completeness": 1.0
+        }
+      }
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "1d",
+      "file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ETH_USDT_USDT-1d-futures.parquet",
+      "total_rows": 996,
+      "ranges": {
+        "IS": {
+          "range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2024-01-01 00:00, 2025-06-30 00:00)",
+          "bars": 546,
+          "first_bar": "2024-01-01T00:00:00+00:00",
+          "last_bar": "2025-06-29T00:00:00+00:00",
+          "row_start": 0,
+          "row_end": 545,
+          "complete": true,
+          "expected_bars": 546,
+          "completeness": 1.0
+        },
+        "OOS": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2026-09-01 00:00)",
+          "bars": 427,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2026-08-31T00:00:00+00:00",
+          "row_start": 547,
+          "row_end": 973,
+          "complete": true,
+          "expected_bars": 427,
+          "completeness": 1.0
+        },
+        "OOS_1": {
+          "range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2025-12-31T00:00:00+00:00"
+          },
+          "range_str": "[2025-07-01 00:00, 2025-12-31 00:00)",
+          "bars": 183,
+          "first_bar": "2025-07-01T00:00:00+00:00",
+          "last_bar": "2025-12-30T00:00:00+00:00",
+          "row_start": 547,
+          "row_end": 729,
+          "complete": true,
+          "expected_bars": 183,
+          "completeness": 1.0
+        },
+        "OOS_2": {
+          "range": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "end": "2026-06-30T00:00:00+00:00"
+          },
+          "range_str": "[2026-01-01 00:00, 2026-06-30 00:00)",
+          "bars": 180,
+          "first_bar": "2026-01-01T00:00:00+00:00",
+          "last_bar": "2026-06-29T00:00:00+00:00",
+          "row_start": 731,
+          "row_end": 910,
+          "complete": true,
+          "expected_bars": 180,
+          "completeness": 1.0
+        }
+      }
+    }
+  ],
+  "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+  "env": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas": "3.0.6",
+    "generated_at": "2026-09-22T09:59:15+00:00",
+    "numpy": "2.4.6",
+    "vectorbt": "1.1.0",
+    "freqtrade": null
+  }
+}

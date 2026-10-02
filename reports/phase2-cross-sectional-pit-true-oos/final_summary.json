@@ -1,0 +1,557 @@
+{
+  "phase": "P18-cross-sectional-pit-final",
+  "experiment_id": "EXP-20261001-02-cs-final-pit",
+  "strategy_id": "cross_sectional",
+  "strategy_version": "cross_sectional-0.1.0",
+  "parameters": {
+    "signal_family": "momentum",
+    "ranking_window": 720,
+    "n_quantiles": 8,
+    "rebalance_frequency": 720,
+    "weighting": "equal_weight"
+  },
+  "p15_baseline_parameters": {
+    "signal_family": "momentum",
+    "ranking_window": 72,
+    "n_quantiles": 8,
+    "rebalance_frequency": 336,
+    "weighting": "equal_weight"
+  },
+  "selection_is_unchanged_vs_p15": false,
+  "selection_changed_fields": {
+    "ranking_window": {
+      "p18": 720,
+      "p15": 72
+    },
+    "rebalance_frequency": {
+      "p18": 720,
+      "p15": 336
+    }
+  },
+  "selected_trial_id": "EXP-20261001-01-cs-is-iter-pit::is-train::momentum-w720-q8-r720-equal_weight",
+  "iter_selection_meta": {
+    "criterion": "IS_Train per-bar Sharpe（最大）—— 唯一排序键",
+    "selected_trial_id": "EXP-20261001-01-cs-is-iter-pit::is-train::momentum-w720-q8-r720-equal_weight",
+    "selected_params": {
+      "signal_family": "momentum",
+      "ranking_window": 720,
+      "n_quantiles": 8,
+      "rebalance_frequency": 720,
+      "weighting": "equal_weight"
+    },
+    "selected_per_bar_sharpe": 0.016736090499436907,
+    "note": "选择只用 IS_Train；OOS 在本轮从未被读取。"
+  },
+  "universe_ref": "configs/universe-pit.yaml",
+  "universe_hash": "ea6e4eb4906e2b279392f99ddfc405d79f9fad59f78ae4a5ff7d945cbacf6fe4",
+  "universe_size": 40,
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005,
+    "funding": null
+  },
+  "code_version": "3c8667e9a60d88b4b421f436e4279dcbc6d0bec5010024635c16eb3f2a32cd29",
+  "steps": {
+    "is_validate": {
+      "executed": true,
+      "passed": true,
+      "passed_reasons": [],
+      "n_observations": 2160,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "written_by": "SYSTEM",
+      "ledger_created": true,
+      "equity_meta": {
+        "starting_capital": 10000.0,
+        "fees": 0.001,
+        "slippage": 0.0005,
+        "n_bars": 2160,
+        "n_symbols": 40,
+        "n_rebalance_bars": 2,
+        "total_turnover": 2.8000000000000007,
+        "total_cost_rate": 0.004200000000000001,
+        "mean_gross_exposure": 0.6662037037037036,
+        "net_exposure_max_abs": 2.7755575615628914e-17
+      }
+    },
+    "freeze": {
+      "executed": true,
+      "parameters_hash": "0f41c629465bc580ce96cdd759b0f18a4535c855446a9d1d861f2c6df1d2da68",
+      "parameters_raw": "{\"n_quantiles\": 8, \"ranking_window\": 720, \"rebalance_frequency\": 720, \"signal_family\": \"momentum\", \"weighting\": \"equal_weight\"}",
+      "written_by": "SYSTEM",
+      "ledger_created": true
+    },
+    "true_oos": {
+      "executed": true,
+      "n_observations": 10248,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "output_path": "reports\\phase2-cross-sectional-pit-true-oos\\true_oos_evaluation.json",
+      "oos_ledger_created": true,
+      "equity_meta": {
+        "starting_capital": 10000.0,
+        "fees": 0.001,
+        "slippage": 0.0005,
+        "n_bars": 10248,
+        "n_symbols": 40,
+        "n_rebalance_bars": 14,
+        "total_turnover": 22.0,
+        "total_cost_rate": 0.033,
+        "mean_gross_exposure": 0.9296448087431692,
+        "net_exposure_max_abs": 2.7755575615628914e-17
+      },
+      "metrics": {
+        "total_return": {
+          "value": 0.12462768302567317,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "cagr": {
+          "value": 0.10562181496931888,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "annualized_return": {
+          "value": 0.12987143786980349,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "volatility": {
+          "value": 0.24280145249090732,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "sharpe": {
+          "value": 0.5348874009502355,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "sortino": {
+          "value": 0.7581259665466707,
+          "status": "WARNING",
+          "reason": "MAR_CONVENTION_UNRATIFIED"
+        },
+        "max_drawdown": {
+          "value": -0.16891934447310764,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "max_drawdown_duration": {
+          "value": 44.166666666666664,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "recovery_time": {
+          "value": 138.25,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "calmar": {
+          "value": 0.6252795693635558,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "profit_factor": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "win_rate": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "average_win": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "average_loss": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "trade_count": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "turnover": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "transaction_costs": {
+          "value": null,
+          "status": "INSUFFICIENT_DATA",
+          "reason": "NO_TRADES"
+        },
+        "downside_deviation": {
+          "value": 0.17130588266403682,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "average_drawdown": {
+          "value": -0.07622335305505071,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "longest_underwater_period": {
+          "value": 182.41666666666666,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "skewness": {
+          "value": 0.025522180253184524,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "kurtosis_excess": {
+          "value": 8.569798407374138,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "kurtosis_raw": {
+          "value": 11.569798407374138,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "worst_period_return": {
+          "value": -0.021190738632836936,
+          "status": "COMPLETED",
+          "reason": null
+        },
+        "best_period_return": {
+          "value": 0.02257508345079473,
+          "status": "COMPLETED",
+          "reason": null
+        }
+      },
+      "risk": {
+        "layer": "P2",
+        "p2_version": "P2-RISK-0.1.0",
+        "definition": "Risk Aggregation Layer (protocol §6 / D6)",
+        "consumes_p1_metrics": [
+          "total_return",
+          "cagr",
+          "annualized_return",
+          "volatility",
+          "sharpe",
+          "sortino",
+          "max_drawdown",
+          "max_drawdown_duration",
+          "recovery_time",
+          "calmar",
+          "profit_factor",
+          "win_rate",
+          "average_win",
+          "average_loss",
+          "trade_count",
+          "turnover",
+          "transaction_costs",
+          "downside_deviation",
+          "average_drawdown",
+          "longest_underwater_period",
+          "skewness",
+          "kurtosis_excess",
+          "kurtosis_raw",
+          "worst_period_return",
+          "best_period_return"
+        ],
+        "out_of_scope": {
+          "risk_of_ruin": "归 P10（§6.4）；P2 第一版不做",
+          "max_position_concentration": "归 P10 Concentration（§6.4）；P2 仅做收益集中度",
+          "liquidity_risk": "归 P2 但第一版不做 —— 需要订单簿/成交量历史，当前输入契约不含",
+          "funding_cost": "项目成本模型缺 funding（既有审计已登记）；P2 不发明"
+        },
+        "metrics": {
+          "exposure": {
+            "value": 0.9296448087431693,
+            "status": "WARNING",
+            "reason": "NOT_RECORDED_AT_TIME_OF_RUN",
+            "unit": "ratio",
+            "method_version": "exposure@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 10248,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "nonzero_bars": 9527,
+            "caveat": "由非零收益 bar 占比近似 —— 输入契约无仓位/持仓时间字段，故本值**不是**精确持仓时间占比"
+          },
+          "leverage": {
+            "value": 13.202150109097806,
+            "status": "WARNING",
+            "reason": "NOT_RECORDED_AT_TIME_OF_RUN",
+            "unit": "dimensionless",
+            "method_version": "leverage@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 10248,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "mean_abs_return": 0.0017099550652160734,
+            "max_abs_return": 0.02257508345079473,
+            "caveat": "收益幅度代理 —— **不是真实杠杆**。输入契约无 position size / margin / notional 字段，故不得解读为账户杠杆倍数"
+          },
+          "tail_risk": {
+            "value": 0.0039006244877301632,
+            "status": "COMPLETED",
+            "reason": null,
+            "unit": "ratio",
+            "method_version": "tail_risk@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 10248,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "confidence": 0.95,
+            "var": 0.0039006244877301632,
+            "cvar": 0.006112061009049236,
+            "worst_bar_return": -0.021190738632836936,
+            "n_tail_observations": 513,
+            "method": "historical_quantile (non-parametric)"
+          },
+          "risk_concentration": {
+            "value": 0.00255438521464971,
+            "status": "COMPLETED",
+            "reason": null,
+            "unit": "ratio",
+            "method_version": "risk_concentration@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": 4843,
+            "ratification": "RATIFIED",
+            "layer": "P2",
+            "top_bar_share": 0.00255438521464971,
+            "hhi": 0.00044338906374901993,
+            "n_positive_bars": 4843,
+            "scope_note": "return concentration（非 position concentration；后者归 P10）"
+          },
+          "risk_adjusted_aggregation": {
+            "value": null,
+            "status": "INSUFFICIENT_DATA",
+            "reason": "INSUFFICIENT_OBSERVATIONS",
+            "unit": "dimensionless",
+            "method_version": "risk_adjusted_aggregation@P2-RISK-0.1.0",
+            "p1_method_version": "METRICS-1.0.0",
+            "n_observations": null,
+            "ratification": "NOT_APPLICABLE",
+            "layer": "P2",
+            "parts": {
+              "return_per_unit_turnover": null,
+              "calmar_over_mdd_duration": 0.01415727326860881,
+              "recovery_to_dd_ratio": 3.130188679245283
+            },
+            "missing_inputs": [
+              "turnover"
+            ]
+          }
+        },
+        "risk_status": "WARNING",
+        "metric_status_counts": {
+          "COMPLETED": 2,
+          "WARNING": 2,
+          "NOT_PERFORMED": 0,
+          "NOT_APPLICABLE": 0,
+          "INSUFFICIENT_DATA": 1,
+          "INVALIDATED": 0,
+          "FAILED": 0
+        },
+        "metadata_completeness": {
+          "exposure": false,
+          "leverage": false,
+          "tail_risk": true,
+          "risk_concentration": true,
+          "risk_adjusted_aggregation": false
+        },
+        "release_note": "P2 第一版（v0.1.0）：能跑的最小实现，尚未达到协议 §6.5 的元数据完备度。部分指标为近似代理（见各指标 caveat）。",
+        "verdict_block": {
+          "layer": "P2",
+          "verdict": "LOW_RISK_SIGNAL",
+          "all_signals": [
+            "LOW_RISK_SIGNAL"
+          ],
+          "flags": [],
+          "ratification": "UNRATIFIED",
+          "note": "启发式解读（阈值 0.05 / 0.5 为本版经验值，**未经项目批准**），不得作为权威口径引用；仅用于『值得进一步看』的提示。"
+        }
+      },
+      "governance": {
+        "phase": "FROZEN_EVALUATION",
+        "gate": "governance.load_segment_basket -> load_segment_series (G1–G7, same gate)",
+        "ledger": {
+          "path": "D:\\Project\\quant\\experiments\\oos_evaluation_ledger.json",
+          "exists": true,
+          "n_evaluations": 4,
+          "experiment_ids": [
+            "EXP-20260925-01-ma-first-pass",
+            "EXP-20260925-02-mr-second-pass",
+            "EXP-20260926-02-cs-final",
+            "EXP-20261001-02-cs-final-pit"
+          ],
+          "evidence_status": {
+            "EXP-20260926-02-cs-final": "UNTRUSTED_REFERENCE"
+          }
+        },
+        "is_validate_record": {
+          "record_kind": "IS_VALIDATE_COMPLETED",
+          "experiment_id": "EXP-20261001-02-cs-final-pit",
+          "segment": "IS_Validate",
+          "executed_at": "2026-10-02T04:19:21+00:00",
+          "written_by": "SYSTEM",
+          "is_validate_version": "ISV-0.4.0",
+          "data_version": "41e8ca7da29f95c55e22df102f7101dc305c9313ef47f86b6bae01255cf369bd",
+          "configuration_version": "CONFIG-20260922-V01",
+          "code_version": "3c8667e9a60d88b4b421f436e4279dcbc6d0bec5010024635c16eb3f2a32cd29",
+          "declared_range": {
+            "start": "2025-04-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "observed_range": {
+            "start": "2025-04-01T00:00:00+00:00",
+            "end": "2025-06-29T23:00:00+00:00"
+          },
+          "n_observations": 2160,
+          "evaluation_status": "INSUFFICIENT_DATA",
+          "result_hash": "e496a621d559aeb64991cf6f4c4ad2655d4b79228b01ae1b619ce0a061804151",
+          "passed": true,
+          "passed_reasons": [],
+          "passed_definition": "IS_Validate 阶段被完整执行、未中途报错、未跳过应覆盖的数据段 -> PASSED。纯流程完整性检查，不含任何性能/指标阈值。",
+          "status": "COMPLETED"
+        },
+        "param_freeze_record": {
+          "record_kind": "PARAMETER_FROZEN",
+          "experiment_id": "EXP-20261001-02-cs-final-pit",
+          "frozen_at": "2026-10-02T04:19:21+00:00",
+          "written_by": "SYSTEM",
+          "param_freeze_version": "PFZ-0.2.0",
+          "parameters": "{\"n_quantiles\": 8, \"ranking_window\": 720, \"rebalance_frequency\": 720, \"signal_family\": \"momentum\", \"weighting\": \"equal_weight\"}",
+          "parameters_hash": "0f41c629465bc580ce96cdd759b0f18a4535c855446a9d1d861f2c6df1d2da68",
+          "parameters_keys": [
+            "n_quantiles",
+            "ranking_window",
+            "rebalance_frequency",
+            "signal_family",
+            "weighting"
+          ],
+          "strategy_id": "cross_sectional",
+          "strategy_version": "cross_sectional-0.1.0",
+          "search_space_hash": "",
+          "parameter_grid_hash": "",
+          "evaluation_type": "TRUE_OOS"
+        }
+      }
+    },
+    "final_trial": {
+      "trial_id": "EXP-20261001-01-cs-is-iter-pit::is-train::momentum-w720-q8-r720-equal_weight",
+      "trial_added_this_run": false,
+      "already_registered": true
+    }
+  },
+  "dsr_n": {
+    "execution_count": 542,
+    "trial_count": 542,
+    "unique_parameter_count": 272,
+    "selection_opportunity_count": 542,
+    "dsr_n": 542,
+    "dsr_n_status": "COMPUTED",
+    "dsr_n_source": "trial_ledger(unique trial_id with counts_toward_dsr_n==true; rows_true=542, unique_ids=542)",
+    "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。",
+    "dsr_n_definition_version": "DSR-N-1.0.0",
+    "counts_toward_dsr_n_true_rows": 542,
+    "counts_toward_dsr_n_unknown_rows": 0,
+    "forbidden_n_sources_note": [
+      "len(df)",
+      "number of windows",
+      "number of executions",
+      "number of rows",
+      "number of simulations"
+    ],
+    "history_has_unknown_rows": false,
+    "historical_dsr_n": "NOT_APPLICABLE",
+    "ledger_path": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+  },
+  "dsr": {
+    "value": 0.09166143661166719,
+    "status": "COMPLETED",
+    "reason": null,
+    "method": "BLP2014-DSR",
+    "formula": "Φ((SR_obs − SR*)/σ(SR))",
+    "source": "Bailey & López de Prado (2014), JPM 40(5); PSR: Bailey & López de Prado (2012), JOR 15(2); SE: Mertens (2002); approved by Phase 2 DSR Prerequisite Authorization (2026-09-23)",
+    "method_version": "dsr@DSR-1.0.0",
+    "n_observations": 10920,
+    "inputs": {
+      "observed_sharpe": {
+        "value": 0.016736090499436907,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "cross_sectional(EXP-20261001-01-cs-is-iter-pit::is-train::momentum-w720-q8-r720-equal_weight)",
+        "frequency": "per_bar"
+      },
+      "trial_count": {
+        "value": 542,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+      },
+      "sample_size": {
+        "value": 10920,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "IS_Train bar count"
+      },
+      "skewness": {
+        "value": -0.12896821235353695,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "population_moments",
+        "estimator": "population"
+      },
+      "kurtosis": {
+        "value": 14.730699496276841,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "population_moments",
+        "estimator": "population"
+      },
+      "annualization_factor": null,
+      "return_frequency": {
+        "value": "1h",
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "config"
+      },
+      "expected_max_sharpe": null,
+      "conversions": {
+        "observed_sharpe_per_bar": 0.016736090499436907,
+        "observed_sharpe_frequency": "per_bar",
+        "expected_max_sharpe_per_bar": 0.029489617866612326,
+        "annualization_factor": null,
+        "rule": "SR_bar = SR_ann / √AF；SE(SR_ann) = √AF·SE(SR_bar)（估计量线性缩放）"
+      }
+    },
+    "intermediate": {
+      "sr_per_bar": 0.016736090499436907,
+      "se_sharpe_per_bar": 0.009584842724936378,
+      "se_sharpe_annualized": null,
+      "e_max_z": 3.0766929320489265,
+      "expected_max_sharpe_per_bar": 0.029489617866612326,
+      "expected_max_sharpe_source": "derived: E[max Z_N]·σ(SR_obs)",
+      "z_score": -1.3305932849576385
+    },
+    "known_approximations": [
+      "emax_blp2014_closed_form",
+      "plugin_moments_error_not_propagated",
+      "independent_trials_assumption",
+      "v_srn_approximated_by_se_squared"
+    ]
+  },
+  "psr_counterfactual": {
+    "value": 0.9596031809338205,
+    "intermediate": {
+      "sr_per_bar": 0.016736090499436907,
+      "se_sharpe_per_bar": 0.009584842724936378,
+      "se_sharpe_annualized": null,
+      "e_max_z": 0.0,
+      "expected_max_sharpe_per_bar": 0.0,
+      "expected_max_sharpe_source": "derived: E[max Z_N]·σ(SR_obs)",
+      "z_score": 1.7460996470912877
+    }
+  },
+  "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。"
+}

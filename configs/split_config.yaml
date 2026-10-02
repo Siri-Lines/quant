@@ -1,0 +1,30 @@
+config_version: "CONFIG-20260922-V01"
+
+is_train:
+  start: "2024-01-01"
+  end: "2025-03-31"
+
+is_validate:
+  start: "2025-04-01"
+  end: "2025-06-30"
+
+oos:
+  start: "2025-07-01"
+  end: "2026-09-01"
+
+data_source:
+  path: "D:/Project/quant/data/raw/binance/futures"
+  format: "parquet"
+  timeframe: "1h"
+  # ----------------------------------------------------------------
+  # 研究范围内的标的列表（多标的）。
+  # 单标的时代此处硬编码 ["BTC/USDT:USDT"]；自横截面基础设施改造起，
+  # 改为**列表**，由 configs/universe.yaml 的 universe 规则投影而来：
+  #     python scripts/resolve_universe.py --write --sync-split
+  # 该字段只声明「本切分配置覆盖哪些标的」，不改变任何段的半开区间语义。
+  # 向后兼容：消费方须同时接受字符串与列表（见 utils.iter_pairs()）。
+  # ----------------------------------------------------------------
+  pairs:
+    - "BTC/USDT:USDT"
+  # 横截面 universe 引用（可复现配置，含规则与快照）
+  universe_ref: "configs/universe.yaml"

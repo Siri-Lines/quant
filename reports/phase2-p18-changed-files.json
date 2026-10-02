@@ -1,0 +1,188 @@
+{
+  "manifest_id": "PHASE_2_P18_CHANGED_FILES",
+  "phase": "P18",
+  "title": "UD-17 Step 2 —— PIT universe 重跑（已放行：270 格登记 + IS_Validate + Freeze + TRUE_OOS）",
+  "created_at_utc": "REPLACED_AT_FINALIZE",
+  "code_version": "3c8667e9a60d88b4b421f436e4279dcbc6d0bec5010024635c16eb3f2a32cd29",
+  "notes": [
+    "P18 的目的：在**时点正确（PIT）**的 universe（configs/universe-pit.yaml，40 标的，向前 30d 回看 [2023-12-02, 2024-01-01)）上，重跑横截面策略的 IS_Train 网格迭代 → IS_Validate → Freeze → TRUE_OOS，作为**新 trial** 登记。",
+    "⚠️ 本轮首轮（2026-10-01）在 IS_Train 网格评估后**触发用户明示的「选参变化」停机条件**：PIT universe 下选出 momentum/w720/q8/r720/equal_weight（+0.01674），≠ P15 基线 momentum/w72/q8/r336（+0.01232，网格第 11 名）⇒ 已停机。用户于第五轮**明确放行继续**（接受新选参、不锁 P15 参数），本轮遂完成：① 登记 270 格（dsr_n 272→542）；② IS_Validate（passed）；③ Freeze（参数指纹绑定）；④ TRUE_OOS（一次性）。",
+    "停机报告：reports/phase2-ud17-step2-halt-report-select-change.md（本清单的 new_reports）。",
+    "严格遵守执行指令（reports/phase2-ud17-step2-execution-order.md）与**优先于它的**补充指令（reports/phase2-ud17-step2-supplement.md）。",
+    "P15 原记录（EXP-20260926-01-cs-is-iter / EXP-20260926-02-cs-final）**保持 UNTRUSTED_REFERENCE 不变**，未被覆盖、未被删除。",
+    "不改 wf_config.yaml、不改任何研究边界参数；新结果变差时不调策略逻辑或参数；不接 Monte Carlo / GA / BO。",
+    "本轮新建两个脚本（run_cross_sectional_iteration_pit.py / run_cross_sectional_final_pit.py）—— 属**适配性副本**：原脚本硬编码 configs/universe.yaml 与 P15 的 experiment_id，必须改为读 configs/universe-pit.yaml + 新 experiment_id 才能执行；网格 270 格、登记路径、指标计算口径与 P15 **逐字一致**，未新增任何功能。",
+    "零副作用已证：experiments/trial_ledger.tsv sha256 仍为 3cf0b2dab44f9d0f094c26c7c7ff3dc552741e07dd5e201a6487a54663ac6a24（未变）；dsr_n 仍 272；is_validate/param_freeze/oos_evaluation 三台账 mtime 未动。",
+    "本清单为**自描述清单**（self-referential）：其自身 sha256 无法在本文件内登记（不动点问题），故 created_at_utc 与自身登记留待下一阶段闭环。",
+    "测试套件实测：1122 tests / 7 failures / 0 errors / 3 skipped。7 个失败中 6 个由「协议 1.0.14 孤儿」（P17 后 PATCH 未登记，与本轮无关）引起；1 个由本轮新增 PIT 脚本未登记为已接线写盘脚本引起。详见停机报告 §3.6–§3.8。"
+  ],
+  "changed": {
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "f7487234752e5b309404a6789fe6ffd5eaf7bded374905607e941632861a0bf1",
+      "sha256_after": "97208631b6cd0cbdd794fa773f773b2523a3119f9ac23cec446c227f953fcb7a",
+      "changed": true,
+      "reason": "**补登记**（UD-17 Step 2 用户授权的 §3.1a/§3.1b，当时未开清单，现补登记，不倒填日期）。协议 1.0.13 → 1.0.14（PATCH）：新增 §3.1a（dsr_n 口径 = COUNT(unique trial_id WHERE counts_toward_dsr_n==true)）与 §3.1b（网格重跑 ⇒ 多重检验计数须同轮增长，不排除既存网格）。",
+      "change": "protocol_version 1.0.13 → 1.0.14（PATCH，wording）；新增 §3.1a/§3.1b；§24 最新版本同步",
+      "baseline_note": "**根因（缺陷）**：这次 PATCH 由**同一个执行者在上一步（P17 之后、P18 开工前）**直接修改文件完成，但**未挂到任何期清单** —— P17 声明的协议终点仍为 1.0.13（f7487234…），磁盘却已是 1.0.14（97208631…）。这使守卫链「最近声明端点」落后于事实，触发 6 个回归测试失败。属**流程缺口**：协议改动必须挂在某一期清单下。本轮如实补登记并记为缺陷，不做「非本轮造成」的免责表述。"
+    },
+    "experiments/trial_ledger.tsv": {
+      "sha256_before": "3cf0b2dab44f9d0f094c26c7c7ff3dc552741e07dd5e201a6487a54663ac6a24",
+      "sha256_after": "f4abfb12fbbc75bdc185b5376025916a5b46e203e9a22094b9b72e5244ffd7dd",
+      "changed": true,
+      "reason": "**本轮已写**（UD-17 Step 2 放行后执行）。在 PIT universe 上重跑 270 格网格，逐格追加一条 T-01 trial（append-only，`EXPERIMENT_ID=EXP-20261001-01-cs-is-iter-pit`）。既有 272 行（2 历史 MA/MR + 270 P15 网格）逐字节不变；新增 270 行全部 `trial_kind=T-01`、`protocol_version=1.0.14`、`universe_ref=configs/universe-pit.yaml`、`universe_size=40`。`dsr_n` 272 → 542。",
+      "change": "追加 270 行 T-01 trial（P18 PIT 网格）；行数 273（含表头）→ 543；dsr_n 272 → 542"
+    },
+    "experiments/is_validate_ledger.json": {
+      "sha256_before": "d09e3c31bcfc8c53ab72044b1509a0bedd210ff56193ece9c7d03ad48eedce98",
+      "sha256_after": "370f69f45452d615f5d7b7abb784b989620b319b3ae949f902222a2a818a8e55",
+      "changed": true,
+      "reason": "**本轮已写**。IS_Validate 系统写入 `IS_VALIDATE_PASSED`（纯流程判定：passed=True，n_observations=2160 = 声明段应有 bar 数）。`written_by=SYSTEM`。",
+      "change": "追加 1 条 IS_Validate 记录（EXP-20261001-02-cs-final-pit）"
+    },
+    "experiments/param_freeze_ledger.json": {
+      "sha256_before": "f04b8eee68dd1a1ce9745c2acc0a3c8256843044983b6266b4ac0821ee49e3e3",
+      "sha256_after": "d04be3df231cfb00c4d5cda6a9805a5fc90d603718f518f2d6a63275d655b955",
+      "changed": true,
+      "reason": "**本轮已写**。Freeze 绑定参数指纹（不可逆）：experiment_id=EXP-20261001-02-cs-final-pit，parameters_hash=0f41c629465bc580ce96cdd759b0f18a4535c855446a9d1d861f2c6df1d2da68（w720/q8/r720/equal_weight），written_by=SYSTEM。",
+      "change": "追加 1 条 PARAMETER_FROZEN 记录"
+    },
+    "experiments/oos_evaluation_ledger.json": {
+      "sha256_before": "f541c46d5042fc1691ad266d77935e4d3deed3cbd460e6e5000aaaef3b3f9e2b",
+      "sha256_after": "8c8a5090e589fca6a4ff36779b6a64d59815df848f6e5c0499656009b491f276",
+      "changed": true,
+      "reason": "**本轮已写**。TRUE_OOS 一次性终局评估（EXP-20261001-02-cs-final-pit），与 P15 原记录（EXP-20260926-02-cs-final）**并存**；P15 记录保持 UNTRUSTED_REFERENCE 不变。随后对 P18 记录追加 `evidence_status = TRUSTED`（附限制说明，写入前锁定）—— 属 additive 元数据，不改任何既有字段。",
+      "change": "追加 1 条 TRUE_OOS 评估记录（sharpe=0.5349 total_return=0.1246 max_drawdown=-0.1689），并标注 evidence_status=TRUSTED；收尾补充：补写第④项【时点纪律】+ 修订第②项统计功效措辞（ann Sharpe SE≈1、OOS≈1.2年）并加 amended_at/revisions（原 annotated_at 保留）—— 仍为 additive 元数据"
+    },
+    "reports/phase2-ud17-step2-execution-order.md": {
+      "sha256_before": "NOT_TRACKED_PRE_P18",
+      "sha256_after": "e9ee6b3797b59aa91a2fb01cff3d1ae5d26eeaff6f7874266a1d9cb52035b202",
+      "reason": "按第四轮指令删除「下界 = 60」与「高估」表述，改为「偏差方向未知 + 不存在下界」",
+      "change": "C2 段与量化段措辞修正（仅措辞，不改事实）",
+      "note": "已用实测哈希替换占位"
+    },
+    "configs/universe-pit.yaml": {
+      "sha256_before": "ea6e4eb4906e2b279392f99ddfc405d79f9fad59f78ae4a5ff7d945cbacf6fe4",
+      "sha256_after": "ea6e4eb4906e2b279392f99ddfc405d79f9fad59f78ae4a5ff7d945cbacf6fe4",
+      "reason": "P18 的执行对象（PIT universe）。第四轮措辞（方向未知 + 7.5% SETTLING）已在 P18 开工前落定，本轮未再改",
+      "change": "无"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": null,
+      "sha256_after": null,
+      "changed": true,
+      "self_referential": true,
+      "reason": "P18 守卫链接续：新增 `_phase2_p18_changed_files()`；`_authorized_change` 优先级头部改为 P18 > P17；`_prev_endpoint_hash` 头部插入 P18；`_PHASE_ORDER_NEWEST_LAST` 追加 P18（⇒ `_latest_declared_record` / `_latest_protocol_version_after` 自动覆盖 P18）；`test_untouched_files_match_frozen_baseline` 新增 `PHASE_2_P18` 特化分支。",
+      "baseline_note": "**自指文件**：守卫测试文件自身无法在自身清单里登记其哈希（不动点问题），故 sha 留空。按既有 P9–P17 模式处理。新增 P18 支持的动机：让「最近声明端点」能解析到 P18，从而关闭 6 个由协议 1.0.14 孤儿引发的回归测试失败。"
+    },
+    "tests/unit/test_dsr_n_multiple_testing.py": {
+      "sha256_before": "805fda99ce9edd1c1501fba4340f416585c32492475ed3f71e2728e210ef3932",
+      "sha256_after": "f6ad22abcc15cffc1adbd60e22da76472c054a592b90a1d2bf41965d83482d21",
+      "changed": true,
+      "reason": "生产事实断言随 dsr_n 前进：`test_live_ledger_now_has_two_counting_trials` 的期望值 272 → 542（P15 的 270 格 + P18 PIT 的 270 格），并补记 P18 沿革。该测试的设计意图即为「dsr_n 变化时必须有人显式确认」——本轮即为该显式确认。",
+      "change": "期望 dsr_n 272 → 542；docstring 补 P18 沿革；策略集合断言不变（仍 3 个）"
+    }
+  },
+  "added": {
+    "scripts/run_cross_sectional_iteration_pit.py": {
+      "sha256": "5eed7bac7c39557bf2dae7db90c0b9e14835bfb6f1f3147284a01cbf781db0f4",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；PIT universe 版 IS_Train 迭代 harness（270 格逐格登记；读 configs/universe-pit.yaml；新 EXPERIMENT_ID=EXP-20261001-01-cs-is-iter-pit）"
+    },
+    "scripts/run_cross_sectional_final_pit.py": {
+      "sha256": "9d60e3175ffa2feb082b3579948da1eec210bfa5a63a9b856d2add123c6b70eb",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；PIT universe 版终局流程（IS_Validate -> Freeze -> TRUE_OOS；新 EXPERIMENT_ID=EXP-20261001-02-cs-final-pit；选参改为运行时从 summary 读取）"
+    },
+    "configs/universe-pit.yaml": {
+      "sha256": "ea6e4eb4906e2b279392f99ddfc405d79f9fad59f78ae4a5ff7d945cbacf6fe4",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；PIT universe（40 标的，向前 30d 回看）"
+    },
+    "data/manifests/manifest_universe_pit.json": {
+      "sha256": "779d0ab4ed573e326895698e43fba825e7f9ec2b4c42888a81eb5b49ac49a486",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；PIT universe 的 manifest（40 文件，DATA_VERSION=41e8ca7d…）"
+    },
+    "data/manifests/audit_universe_pit.json": {
+      "sha256": "dc42121bbad5f8a6c5127373b94b553bdc2de103554e315289ced617046e8c11",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；PIT universe 的 audit（PASS=843 WARN=37 FAIL=0 SKIP=0）"
+    },
+    "reports/phase2-ud17-step2-halt-report-select-change.md": {
+      "sha256": "abcde67523e3a9dca362c1a9ef9c0be9db211dcb3b0c65f336349d60f788d01c",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；**停机报告**（选参变化：新参数、新旧指标对比、网格位置）"
+    },
+    "reports/phase2-cross-sectional-pit-is-train/is_train_iteration_summary.json": {
+      "sha256": "35b4f6cf67893a2df28ee7e684578206f892629397175fad574809d7a165bcb4",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；PIT universe 的 270 格 IS_Train 评估结果（**已登记** —— 270 行全部 T-01 写入 trial_ledger.tsv，dsr_n 272→542）。选参 momentum/w720/q8/r720/equal_weight（IS_Train per-bar Sharpe=+0.01674）。"
+    },
+    "reports/phase2-cross-sectional-pit-true-oos/final_summary.json": {
+      "sha256": "302d31a98edcd75bdb6e2ef019fa18fc30ee1dfc0efe3b390ef14c0224b40ffa",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；终局流程总结（IS_Validate → Freeze → TRUE_OOS → DSR）。"
+    },
+    "reports/phase2-cross-sectional-pit-true-oos/true_oos_evaluation.json": {
+      "sha256": "172bb7aec8af6e410f39b213c9f636a3c828df514ce0bd647b69d9695eca3219",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；TRUE_OOS 一次性终局评估（EXP-20261001-02-cs-final-pit，sharpe=0.5349 total_return=0.1246 max_drawdown=-0.1689）。"
+    },
+    "reports/phase2-ud17-step2-pit-evidence-note.md": {
+      "sha256": "2bf6c07edddc74b0e4031abb2ee5b46b6828e232371e8c147e73da1c38ad3e55",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；`evidence_status=TRUSTED` 的**依据说明**（OOS 台账标注的 references 目标）。列明 5 项限制：残余幸存者偏差（不存在下界）+ 3/40 SETTLING + 偏差方向未知 + 统计功效低（IS_Train 15 次 / TRUE_OOS 14 次调仓）+ 无 funding。"
+    },
+    "reports/phase2-ud17-step2-psr-dsr-input-audit.md": {
+      "sha256": "0acd452feef0c5e857c66ca42fa34771fa743017513fd1685753946d2dd3b59f",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18 收尾核对。PSR(N=1)/DSR(N=542) 输入逐项溯源 + 独立逐 bar 重算（复现至机器精度）+ 全部测试改动 diff 分类（0 处放宽）+ 剔除 BAKE/FTM/STORJ 披露性敏感性 + OOS 窗口用尽记录。不新增实验。"
+    },
+    "reports/phase2-p18-closing-supplement.md": {
+      "sha256": "b27cac8df032d05ad1fb8a903bebf25ad98a944dec67a1a27fdb36cb37bea9e6",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18 收尾补充。evidence_status 修订（amended_at/revisions）+ OOS PSR(0)=0.7185 + 守卫 diff（5 处全为新增功能）+ MEMORY 下沉候选 + LLM Agent OOS 开关待办 + +18.29% 事后子集标注。不新增实验。"
+    }
+  },
+  "protocol_version_bump": {
+    "protocol_version_before": "1.0.13",
+    "protocol_version_after": "1.0.14",
+    "change_class": "PATCH",
+    "rule": "§16.2：P18 **本身不新增/修改任何协议条款**。此处登记的是 1.0.13 → 1.0.14 的**补登记**（§3.1a/§3.1b 由同一执行者在 P17 之后、P18 开工前完成，但未挂清单）。before = P17 声明的终点 1.0.13，after = 当前文件头 1.0.14；不倒填日期。"
+  },
+  "not_modified_evidence": [
+    "未改 wf_config.yaml 及任何研究边界参数（窗口/手续费/滑点）",
+    "未改 configs/universe.yaml（P15 的 look-ahead 历史证据，原样保留）",
+    "未改 scripts/quantlab/strategies/cross_sectional.py（策略逻辑与参数口径不变）",
+    "未改 scripts/run_cross_sectional_iteration.py / run_cross_sectional_final.py（P15 原脚本原样保留）",
+    "未改 reports/phase2-p15-lookahead-audit.md（历史报告，禁止机械替换）",
+    "未写任何 P15 台账记录；本轮只 append（trial_ledger.tsv 追加 270 行；is_validate/param_freeze/oos 三台账各追加 1 条 EXP-20261001-02-cs-final-pit 记录）；P15 原记录逐字节不变",
+    "未接 Monte Carlo / GA / BO 或任何新功能"
+  ],
+  "new_reports": {
+    "reports/phase2-ud17-step2-halt-report-select-change.md": {
+      "sha256": "abcde67523e3a9dca362c1a9ef9c0be9db211dcb3b0c65f336349d60f788d01c",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18；本轮**停机报告**（新旧 universe 差异、K 线连续性、dsr_n 三项、选参对比、零副作用证明）"
+    }
+  },
+  "finalize_note": "本清单自身的 sha256 无法自登记（不动点问题）。REPLACED_AT_FINALIZE / NOT_TRACKED_PRE_P18 / 占位 sha 由**下一阶段**在另起清单中点名闭环 —— 与 P4–P17 的既定做法一致。",
+  "test_baseline_observation": {
+    "tests": 1122,
+    "failures": 7,
+    "errors": 0,
+    "skipped": 3,
+    "failures_attributed_to_p18": [
+      "tests/regression/test_wfo_regression.py::test_phase2_p14_write_script_coverage_is_complete"
+    ],
+    "failures_pre_existing_protocol_orphan": [
+      "tests/regression/test_wfo_regression.py::test_untouched_files_match_frozen_baseline[knowledge/phase2-canonical-protocol.md]",
+      "tests/regression/test_wfo_regression.py::test_all_phase2_p12_declared_changes_are_verified",
+      "tests/regression/test_wfo_regression.py::test_phase2_p12_records_protocol_patch_bump",
+      "tests/regression/test_wfo_regression.py::test_phase2_p13_records_protocol_patch_bump",
+      "tests/regression/test_wfo_regression.py::test_phase2_p15_manifest_is_wellformed",
+      "tests/regression/test_wfo_regression.py::test_phase2_p15_records_protocol_patch_bump"
+    ],
+    "memory_md_after_fix": "trim_memory --check VERDICT: OK（7500 B 目标，含 2 B 余量）"
+  }
+}

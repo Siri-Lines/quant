@@ -1,0 +1,173 @@
+{
+  "phase": "PHASE_2_P12",
+  "generated_at_utc": "2026-09-25",
+  "latest_update_reason": "P11-D1 修复（收益率序列与权益曲线断链）+ 已有证据重算。**patch 级缺陷修复**，非新裁定。",
+  "authorization": "用户任务书「授权：修复 P11-D1（收益率序列与权益曲线断链），重算已有证据」（2026-09-25）",
+  "purpose": "把 oos.py / is_validate.py 里 returns 的计算从 close.pct_change()（标的买入并持有）改为由**实际注入的 equity** 反推，使 Sharpe/Sortino/波动率等指标真正反映策略持仓下的表现；并按正确口径重算 MA 交叉与均值回归两次实验的已有证据（保留旧值）。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json",
+    "reports/phase2-p9-changed-files.json",
+    "reports/phase2-p10-changed-files.json",
+    "reports/phase2-p11-changed-files.json"
+  ],
+  "version_chain": [
+    "PHASE_1_BASELINE",
+    "PHASE_1_5",
+    "PHASE_2_P4",
+    "PHASE_2_P5",
+    "PHASE_2_P6",
+    "PHASE_2_P7",
+    "PHASE_2_P8",
+    "PHASE_2_P9",
+    "PHASE_2_P10",
+    "PHASE_2_P11",
+    "PHASE_2_P12"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P11 -> P10 -> P9 -> P8 -> P7 -> P6 -> P5 -> P4 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P12 是**缺陷修复轮**，不是新功能轮：改动范围严格限于 P11-D1 的根因（returns 断链）与其测试，以及必要的文档/版本号。不改任何判定逻辑、指标数学、门槛或协议裁定。",
+    "P12 允许：`tests/regression/test_wfo_regression.py` 自身新增 P12 支持（`_phase2_p12_changed_files()` / 优先级 P12 > P11 / `_prev_endpoint_hash` 头部插入 P12 / PHASE_2_P12 分支 / P4–P11 六个 declared-changes 测试各插入 `successor12` 检查块 / P12 专项测试）。自指哈希豁免，只校验 reason + baseline_note。",
+    "P12 首次纳入守卫：`knowledge/phase2-canonical-protocol.md`（此前从未进入任何守卫列表；本轮因 P11-D1 修复的迁移注记首次被改动 ⇒ 首次纳入，sha256_before 留空 + baseline_note）。",
+    "P12 新文件 `scripts/recompute_p11d1_metrics.py` 与 `reports/phase2-p11d1-*.{json,md}` 登记在 `added` 区块；`covered_by_hash_guard: false` 者（recompute 脚本）留给下一轮正式纳入。",
+    "**生产台账四份（experiments/trial_ledger.tsv / is_validate_ledger.json / param_freeze_ledger.json / oos_evaluation_ledger.json）全部未改动**（见 not_modified_evidence）。本修复不注册新 trial、不增 dsr_n、不重跑一次性步骤。"
+  ],
+  "changed": {
+    "scripts/quantlab/evaluation/contracts.py": {
+      "sha256_before": "fe47dd388ca7a1998c4b0a148cc8e1c24dba107fcdc85e512f786d7710cee84b",
+      "sha256_after": "d14c5553700edb9223d072f54ce9c383e4dac15b414af4ad9f16a34a6dcdfa45",
+      "changed": true,
+      "reason": "P11-D1 修复的**唯一共享落点**：新增 `derive_returns_from_equity(equity, close)` —— `equity is None` 时 `close.pct_change().fillna(0.0)`（**逐位保持原行为**，向后兼容）；给出时 `equity.pct_change().fillna(0.0)`（与注入权益同源）。`__all__` 同步新增该符号。放在 contracts.py 的理由：它紧邻 `build_input_from_arrays`（同属输入构造层），且两个端点都从 `.contracts` 导入，不引入新依赖方向。依据用户任务书（2026-09-25）第 1 条。",
+      "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点；P5–P11 均未改本文件，故 P11 把它列入 not_modified_evidence —— 该区块不记哈希，只能回退到 P4 端点）。"
+    },
+    "scripts/quantlab/evaluation/oos.py": {
+      "sha256_before": "8ab1d41ca1c4b7fe93f995846dd10d458b7cbddbc7574089c7d36d9c8e475d46",
+      "sha256_after": "d9af71951f897095e6796840b7c2c523acd03cd6a7f63abcad897d558daa56a3",
+      "changed": true,
+      "reason": "P11-D1 修复（P3 端点）。原 `returns = close.pct_change().fillna(0.0)` 一行删除；`returns = derive_returns_from_equity(equity, close)` 移到 `equity = _resolve_equity(...)` **之后**（顺序是语义的一部分：必须先确定最终生效的 equity 才能推 returns）。模块版本 `P3-OOS-0.1.0` → `P3-OOS-0.1.1`（patch）。依据用户任务书（2026-09-25）第 1 条。",
+      "baseline_note": "sha256_before 取自 P9 清单中本文件的 sha256_after（P9 端点；P10/P11 未改本文件）。"
+    },
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "sha256_before": "55e4397cba573861d2a6833359592fd25b1c6e521a0d0a6fd6b9e57f7b3f8941",
+      "sha256_after": "9f43d8be9b78cbf862b422b77e747bc589f42b9f56dfa50fa0112dca8bde99c2",
+      "changed": true,
+      "reason": "P11-D1 修复（与 P3 同源、同理由）。原 `returns = close.pct_change().fillna(0.0)` 改为 `derive_returns_from_equity(equity, close)` 并移至 `_resolve_equity` 之后；新增从 `.contracts` 导入该助手。模块版本 `ISV-0.3.0` → `ISV-0.3.1`（patch）。**不改 `IS_VALIDATE_PASSED` 判定**（仍是纯流程完整性，入参无任何指标数值）⇒ 本修复**不影响** `passed`。依据用户任务书（2026-09-25）第 1 条。",
+      "baseline_note": "sha256_before 取自 P9 清单中本文件的 sha256_after（P9 端点；P10/P11 未改本文件）。"
+    },
+    "scripts/quantlab/evaluation/__init__.py": {
+      "sha256_before": "95617f439ad00de813b8cd5227020ff96e3f3c9efd8d822c965924280ecab4fd",
+      "sha256_after": "359d756a59238b52b24e1b769848cc1059c2fe259994c06b0f824a8ea7884422",
+      "changed": true,
+      "reason": "导出面追加 `derive_returns_from_equity`（import 块 + `__all__` 各一处）。使两个端点与新测试能从包级命名空间取到它，与既有 `build_input_from_arrays` 的导出一致。依据用户任务书（2026-09-25）第 1 条。",
+      "baseline_note": "sha256_before 取自 P8 清单中本文件的 sha256_after（P8 端点；P9–P11 未改本文件）。"
+    },
+    "tests/regression/test_p11_equity_returns_consistency.py": {
+      "sha256_before": "d08120f0ea735826e1336f919fb6d15ee5a95f6e46778cb8ff6f8ddf4b50befa",
+      "sha256_after": "d39847c7c7510362000a0fc7fc575b8029afbe8c6490d53f2f53e69fc38aec0e",
+      "changed": true,
+      "reason": "**断言翻转**（授权第 5 条 + 「断言必须随事实前进」）。原 4 项 `xfail(strict=True)`（缺陷在 ⇒ 绿；修好 ⇒ strict XPASS 变 FAIL，强制翻转）现全部翻转为正断言，并新增 9 项 ⇒ 共 13 项：① `equity=None` 逐位兼容；② 注入 equity 时由 equity 决定；③ 首 bar 记 0；④⑤ 端点源码静态断言（returns 赋值必须引用 equity）；⑥⑦ **赋值顺序**断言（returns 必须在 `_resolve_equity` 之后）；⑧ **user 明确要求的不变量**（相同持仓下，由 equity 反推的收益算出的 Sharpe == 用权益曲线直接算的滚动收益）；⑨ 两口径必须不同（负向复现）；⑩ 两策略必须不同 + 反证；⑪ 端到端跑真实 `run_is_validate`；⑫ **改名留痕**断言（§4：`_RENAMED_TESTS` 登记旧名→新名，防「改名 = 静默删除」）；⑬ **xfail 归零**断言（剥离 docstring/注释后源码不含 `xfail`，防「修好后留死钉子」；该测试自身函数名含搜寻词 ⇒ 已在实现中用拼接构造 + 排除自身 def 行规避自指，即 **P11-D10**——「静态源码断言的自指陷阱」）。**同时修正旧抽取器的缺陷**（P11-D6：把关键字实参 `returns=returns,` 误当赋值，导致修复后仍误报违规）。依据用户任务书（2026-09-25）第 5 条。",
+      "baseline_note": "sha256_before 取自 P11 清单 `added` 区块登记的 sha256（该文件诞生于 P11）。`sha256_after` 含本轮 §4「改名留痕 + xfail 归零」追加段（历次哈希：83487406… → dff29f71… → d39847c7…，最后一步修掉该测试**自指**缺陷：其函数名含搜寻词 ⇒ 改拼接构造 + 排除自身 def 行）。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "PLACEHOLDER_SELF_REFERENTIAL",
+      "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+      "changed": true,
+      "self_referential": true,
+      "reason": "守卫自身新增 P12 支持：`_phase2_p12_changed_files()`；`_authorized_change` 优先级头部插入 P12；`_prev_endpoint_hash` 的 order 头部插入 P12；`test_untouched_files_match_frozen_baseline` 增加 `PHASE_2_P12` 分支（含首次纳入守卫的留空 + baseline_note 校验）；P4–P11 六个 declared-changes 测试各插入 `successor12` 检查块（**含 `changed` 与 `added` 两个循环**）；新增 P12 专项测试（`declared_changes_are_verified` / `does_not_modify_previous_ledgers` / `records_protocol_patch_bump` / `records_no_new_trial`）；参数化列表新增本轮变更文件。",
+      "baseline_note": "自指哈希是不可动点问题（实测 8 轮不收敛）：本文件若登记自身 sha256，登记动作即改变内容 ⇒ 哈希立即失效。故哈希写占位，守卫跳过其哈希校验 —— 非静默放行。"
+    },
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "",
+      "sha256_after": "ebfe3701e7dae4e7f41089cddbd9a2f90a5c8bc93c4091131a013154f2854cd3",
+      "changed": true,
+      "reason": "P11-D1 修复的迁移注记（v1.0.6）：`protocol_version` 由 `1.0.5` 改为 `1.0.6`，并新增一段说明 P11-D1 的缺陷、修复方式、以及「这是修正而非新规则」。**未改动任何裁定、判据、门槛、公式或台账 schema**。依协议 §16.2，纯修正且不改变裁定内容 ⇒ patch。依据用户任务书（2026-09-25）末段「不开新一轮协议裁定；这是修 bug，不是改规则，patch 版本号 + 一句话说明即可」。",
+      "baseline_note": "**首次纳入哈希守卫**：本文件此前从未进入任何守卫列表，且不在 Phase 1 基线（它是 Phase 2 文件）。依 §17 首次纳入规则，`sha256_before` 留空 + 本条说明即合规；下一轮（P13）起可追溯。"
+    }
+  },
+  "added": {
+    "scripts/recompute_p11d1_metrics.py": {
+      "sha256": "320d34bbba521544de56998de34d2215426cd57ca827742a6f5deeb79fd355ee",
+      "covered_by_hash_guard": false,
+      "reason": "P11-D1 重算脚本（授权第 2 条）。确定性重建每个实验每个段的真实权益（同一 `build_equity_for_segment`、同一参数、同一成本），对每段算**两遍**（修复前口径 `returns=close.pct_change()` vs 修复后口径 `returns=equity.pct_change()`），产出 before/after **并列**记录（旧值不丢弃）。脚本内含两条硬不变量：equity 类指标两口径必须完全相同；端点（修复后）Sharpe 必须等于 DSR `per_bar_sharpe × sqrt(af)`。**只读**台账，不写任何台账。下一轮（P13）正式纳入守卫。"
+    },
+    "reports/phase2-p11d1-fix-annotation.json": {
+      "sha256": "b2f861e662d6e1e6574196ed55bf572c258048ee524bfc278ff6611267b11d7f",
+      "covered_by_hash_guard": false,
+      "reason": "P11-D1 的**台账留痕**（授权第 4 条）。记录缺陷定义、修复契约、before/after 数值、性质裁定、DSR 位置、权益重建完整性核对。之所以另立独立注解文件而非改 `trial_ledger.tsv`：后者是 **38 列固定 schema 的 append-only**，本修复不产生新 trial ⇒ 不追加行；留痕改由本文件承担，既保留旧值又不必为一次修正改动固定 schema。"
+    },
+    "reports/phase2-p11d1-recompute/p11d1_recompute.json": {
+      "sha256": "af2f2eb19e4d3c752a5f699f4587cac5ecaf146d1ba48fd7227567a77f48a66c",
+      "covered_by_hash_guard": false,
+      "reason": "重算脚本的机器可读产出。两实验 × 三段 × (returns 类 before/after + equity 类对照)，外加 `dsr_cross_check`（端点 vs DSR 独立路径）与 `nature`（性质裁定）。"
+    },
+    "reports/phase2-p11d1-fix-delivery-notes.md": {
+      "sha256": "1becb5556235fe602b26c421eeb9c9415f59864676cda57eec14c949c67f2950",
+      "covered_by_hash_guard": false,
+      "reason": "P11-D1 修复交付报告（授权末段「报告只需要：改了什么、MA 和均值回归修复前后的 Sharpe/DSR 对比、测试结果、有没有在修复过程中发现新的缺陷」）。含 5 项新发现缺陷（P11-D6/D7/D8/D9/**D10**）与「DSR 本就正确」的界定更正。"
+    },
+    "reports/phase2-p12-changed-files.json": {
+      "sha256": "",
+      "covered_by_hash_guard": false,
+      "self_referential": true,
+      "baseline_note": "自指：本清单无法登记自身 sha256（登记动作即改变内容）。留空由下一轮闭环；**非静默放行**。",
+      "reason": "本清单（P12）。"
+    }
+  },
+  "added_note": "`added` 区块登记本轮新增文件与其 sha256。`covered_by_hash_guard: false` 表示「本轮尚未纳入哈希守卫」，须在下一轮（P13）正式纳入（含 `recompute_p11d1_metrics.py`）—— 这是 P6–P11 一贯遵守的「新文件先登记、下轮纳入」规则。",
+  "regenerated_evidence": {
+    "reports/phase2-p11d1-recompute/p11d1_recompute.json": {
+      "note": "本轮**新生成**（非覆写）：重算结果。之所以不直接改写 `reports/phase2-real-strategy-0{1,2}/true_oos_evaluation.json`：后者是 one-shot 终局产出，其 `result_hash` 已登记进 `oos_evaluation_ledger.json` 与 `is_validate_ledger.json`；覆写会破坏台账自证，且属「静默改写历史」。故本次**另存**重算结果，并在注解文件中并列旧值。"
+    }
+  },
+  "not_modified_evidence": [
+    "experiments/trial_ledger.tsv",
+    "experiments/is_validate_ledger.json",
+    "experiments/param_freeze_ledger.json",
+    "experiments/oos_evaluation_ledger.json",
+    "reports/phase2-real-strategy-01/true_oos_evaluation.json",
+    "reports/phase2-real-strategy-02/true_oos_evaluation.json",
+    "reports/phase2-dsr-01/dsr_evaluation.json",
+    "reports/phase2-dsr-02/dsr_evaluation.json",
+    "reports/phase2-p11-changed-files.json",
+    "reports/phase2-p10-changed-files.json",
+    "reports/phase2-p9-changed-files.json",
+    "scripts/quantlab/evaluation/metrics.py",
+    "scripts/quantlab/evaluation/engine.py",
+    "scripts/quantlab/evaluation/schema.py",
+    "scripts/quantlab/evaluation/status.py",
+    "scripts/quantlab/evaluation/risk.py",
+    "scripts/quantlab/evaluation/governance.py",
+    "scripts/quantlab/evaluation/param_freeze.py",
+    "scripts/quantlab/evaluation/dsr.py",
+    "scripts/quantlab/evaluation/wfa.py",
+    "scripts/quantlab/trials.py",
+    "scripts/quantlab/utils.py",
+    "scripts/quantlab/strategies/ma_crossover.py",
+    "scripts/quantlab/strategies/mean_reversion.py",
+    "scripts/run_dsr_wiring.py",
+    "scripts/run_mean_reversion_second_pass.py",
+    "scripts/run_ma_crossover_first_pass.py",
+    "tests/unit/test_phase2_canonical_protocol.py",
+    "tests/unit/test_mean_reversion_strategy.py",
+    "tests/unit/test_dsr_n_multiple_testing.py"
+  ],
+  "not_modified_evidence_note": "**关键**：四份生产台账与四份一次性评估产出**全部未改动** —— 这证明本轮是「后处理修正」而非「重新模拟 / 新实验」。台账内 `dsr_n` 仍为 2，`trial_ledger.tsv` 仍为 2 行 38 列。指标引擎（metrics.py / engine.py）未改：缺陷在**端点的输入装配**，不在指标数学 —— 这保证了重算结果与生产结果可在同一把「尺子」下比较。",
+  "protocol_version_bump": {
+    "protocol_file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.5",
+    "protocol_version_after": "1.0.6",
+    "sha256_before": "",
+    "sha256_after": "ebfe3701e7dae4e7f41089cddbd9a2f90a5c8bc93c4091131a013154f2854cd3",
+    "change_class": "PATCH",
+    "reason": "P11-D1 缺陷修复的迁移注记（v1.0.6）。**这是修正，不是新规则** —— 未新增/修改任何裁定，未改动判据、门槛、公式或台账 schema。依 §16.2，纯修正且不改变裁定内容 ⇒ patch（1.0.5 → 1.0.6）。",
+    "baseline_note": "首次纳入哈希守卫（此前从未进入任何守卫列表）。sha256_before 留空 + 本条说明即合规（§17 首次纳入规则）；下一轮起可追溯。"
+  }
+}

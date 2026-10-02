@@ -1,0 +1,105 @@
+{
+  "phase": "PHASE_2_P8",
+  "generated_at_utc": "2026-09-24T14:35:00+00:00",
+  "latest_update_reason": "UD-8（append_completion.passed 改必填，杜绝沉默默认值）+ UD-9（param_freeze 台账新增参数原文，与指纹同源并存）",
+  "authorization": "用户任务书（2026-09-24）：① `append_completion` 的 `passed` 参数改为必填、无默认值，调用方漏传应直接抛错；同步核查代码库所有调用点均显式传值；② `param_freeze` 台账新增字段存参数原文（不只哈希），指纹字段保留用于快速比对、原文用于事后审计，属 additive schema 变更、不破坏已有记录结构；③ 补充/更新对应测试（passed 缺失报错；原文可读出且与指纹一致）。明确不做：不开新 IR 修复、不接真实策略、不开新协议裁定（需要时按 patch 版本号 + 一句话说明）。",
+  "purpose": "登记 Phase 2 P8（UD-8 / UD-9 小修轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json"
+  ],
+  "version_chain": [
+    "reports/evaluation/phase1_baseline.json[rel].sha256",
+    "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+    "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+    "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+    "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点，若被 P5 改过)",
+    "-> reports/phase2-p6-changed-files.json[rel].sha256_after             (P6 端点，若被 P6 改过)",
+    "-> reports/phase2-p7-changed-files.json[rel].sha256_after             (P7 端点，若被 P7 改过)",
+    "-> reports/phase2-p8-changed-files.json[rel].sha256_after             (P8 端点)"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P7 -> P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P8 允许：删除**判定结果类**字段的默认值（UD-8）—— 这是授权明文要求的收紧，不是意外破坏；`passed` 的语义（纯流程完整性）不变。",
+    "P8 允许：`param_freeze` 冻结记录**追加** `parameters` 字段（UD-9）—— 属 additive schema 变更；`parameters_hash` 保留且用途不变，旧记录结构不被破坏。"
+  ],
+  "changed": {
+    "scripts/quantlab/evaluation/__init__.py": {
+      "sha256_before": "e3af35034741931c1952030be3ee1e35989f352cf8757e64019f900dc4b5becc",
+      "sha256_after": "95617f439ad00de813b8cd5227020ff96e3f3c9efd8d822c965924280ecab4fd",
+      "changed": true,
+      "reason": "导出面追加 UD-9 的两个新符号：`from .param_freeze import (... param_text, verify_freeze_record)`；`__all__` 同步新增 \"param_text\" / \"verify_freeze_record\"（后者按 UD-9 分组注释）。依据用户任务书（2026-09-24）第 2 条。",
+      "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。"
+    },
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "sha256_before": "40fd9c78c6eeaaa9c81076d646b312d644d5afff930820da507090c4afcccc8f",
+      "sha256_after": "05e84fc15363d6a81fe4f896775d19f95224215fd38ba8994553de9f665b2039",
+      "changed": true,
+      "reason": "UD-8：`IsValidateLedger.append_completion` 的 `passed` 由 `bool = False`（fail-closed 默认值）改为**必填、无默认值的 keyword-only 参数**；docstring 说明原默认值的实际危害（把程序疏漏伪装成判定结论，且漏传与明确判否在台账里不可区分），并指明漏传现为 `TypeError`（fail-fast，写盘之前抛出 ⇒ 不留半条记录）。版本 ISV-0.2.0 -> ISV-0.3.0（模块 docstring 的 0.2.0 段落同步补 0.3.0 收紧说明）。**行为变更**：仅影响「漏传」这一错误用法（此前静默记 False，现抛错）；`run_is_validate` 本就显式传值，生产行为不变。依据用户任务书（2026-09-24）第 1 条。",
+      "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。"
+    },
+    "scripts/quantlab/evaluation/param_freeze.py": {
+      "sha256_before": "95c38587c6d733751d0f6ba03fdac832e334263d41e9b2055a874fe8a9f7ea77",
+      "sha256_after": "6128a4c6d5c6de477a463cc1ba7ec924fe6f88fba03f2c4d865c2c6b6f614d67",
+      "changed": true,
+      "reason": "UD-9（additive）：新增 `param_text`（参数集的 canonical JSON 文本 —— 即 `param_hash` 所哈希的那个串；不额外做 sha256，因为原文本身就是要审计的对象）与 `verify_freeze_record`（由 `rec['parameters']` 重算指纹并比对该记录，抓「原文被改但指纹未改」的手工篡改；无原文的旧记录返回 False）。`freeze_parameters` 的记录新增 `parameters` 字段（= `param_text(parameters)`），与既有 `parameters_hash` **并存且同源** ⇒ 构造上不可能互相矛盾；`param_hash` 改为 `utils.sha256_text(param_text(parameters))`（行为不变，只是与原文共享同一 canonical 序列化）。docstring 新增不变式 E 说明「原文供事后审计、指纹供快速比对」及 additive 语义（旧指纹-only 记录仍有效）。版本 PFZ-0.1.0 -> PFZ-0.2.0。依据用户任务书（2026-09-24）第 2 条。",
+      "baseline_note": "sha256_before 取自 P7 清单 [added][scripts/quantlab/evaluation/param_freeze.py].sha256_after —— 该文件是 P7 新增，P8 是它诞生后的第一次修改。"
+    },
+    "tests/unit/test_p3_true_oos.py": {
+      "sha256_before": "8b0de71254ec3a5540fb8ea28059e49ec631293bbe94acbe0ad32741f96b7757",
+      "sha256_after": "422cbc7c75e315ca369696bd749dcf5c404051595cd0ccc11e050774697431a9",
+      "changed": true,
+      "reason": "UD-8 / UD-9 测试更新（22 项 -> 31 项）：① `_seeded_ledger` 增加 `passed: bool = True` 关键字参数并**显式传参**（UD-8 后必填），docstring 说明；② `test_require_is_validate_passed_requires_system_record` 改传 `passed=False`（不再依赖已删除的默认值）；③ 新增 UD-8 组 4 项：`test_append_completion_passed_has_no_default`（签名断言 default 为空 + KEYWORD_ONLY）、`test_append_completion_rejects_missing_passed`（漏传 TypeError 且**台账零记录、文件不生成**）、`test_append_completion_requires_explicit_passed_even_when_false`（必填 ≠ 不许为假）、`test_run_is_validate_always_passes_passed_explicitly`（生产调用点显式传值）；④ 新增 UD-9 组 5 项：`test_freeze_record_stores_parameter_text_alongside_hash`（原文可读出 + 解析回来与冻结参数一致 + 重算指纹相符 + verify 为真）、`test_parameter_text_is_canonical_key_order_independent`、`test_verify_freeze_record_detects_tampering`（改原文/改指纹两种篡改均被识破）、`test_verify_freeze_record_is_false_for_legacy_hash_only_record`（additive：旧记录有效但无原文可校验）、`test_freeze_record_text_is_additive_not_a_second_source_of_truth`（原文与指纹同源，不是两个可矛盾的事实来源）。依据用户任务书（2026-09-24）第 1、2、3 条。",
+      "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。",
+      "id_set_note": "35 项 -> 44 项。既有 ID 全部保留，(classname,name) 集合差中**消失 0**；新增 9 项见 reason。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "df774be01acc5db16677592835714412480aca2b9042d52d0a85236b24ffa44c",
+      "sha256_after": "a4991a86fd05d5391a21bfcd774fa8c89a5bad6bc68356b0fb38ae9b8d5071c3",
+      "changed": true,
+      "reason": "P8 哈希守卫接续：新增 `_phase2_p8_changed_files()`；`_authorized_change` 优先级改为 P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P8；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P8 分支；参数化列表补入 `tests/unit/test_phase2_canonical_protocol.py`（P7 已纳入，P8 沿用）；`test_all_phase2_p4/p5/p6/p7_declared_changes_are_verified` 各增加 P8 继任分支；新增 `test_all_phase2_p8_declared_changes_are_verified` / `test_phase2_p8_does_not_modify_previous_ledgers` / `test_phase2_p8_freeze_record_is_auditable_from_text`（UD-9 契约）/ `test_phase2_p7_completion_passed_is_mandatory`（UD-8 契约，置于 P7 组内因其保护的是 IR-7/P7 引入的写入口）。依据用户任务书（2026-09-24）第 3 条 + 哈希守卫链要求。",
+      "baseline_note": "sha256_before 取自 P7 清单中本文件的 sha256_after（P7 端点）。"
+    }
+  },
+  "added_note": "以下为 P8 新增文件。",
+  "added": {
+    "reports/phase2-p8-changed-files.json": {
+      "reason": "本清单自身。规则与 P4/P5/P6/P7 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+    }
+  },
+  "regenerated_evidence": {},
+  "not_modified_evidence": [
+    "data/manifests/manifest.json",
+    "configs/split_config.yaml",
+    "configs/wf_config.yaml",
+    "configs/search_space.yaml",
+    "results.tsv",
+    "data/processed/IS_Validate/segment_manifest.json",
+    "experiments/walk_forward_rolling.json",
+    "experiments/walk_forward_expanding.json",
+    "scripts/quantlab/evaluation/oos.py",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.4",
+    "protocol_version_after": "1.0.5",
+    "change_class": "patch (§16.2: wording / documentation)",
+    "reason": "① 新增 v1.0.5 迁移注记，记录 UD-8（写入口不得有沉默的默认值）与 UD-9（台账必须能回答「冻结的是哪组参数」）两项小修及其 patch 依据；② §5.5 契约段追加两段：冻结记录的「原文 + 指纹并存且同源」语义（含 verify_freeze_record 自检与 additive 声明），以及「凡判定结果类字段一律不得有默认值」的固定口径。不改变任何裁定内容（判据、门槛、允许/禁止均未变）。",
+    "sha256_after": "7b79714bde6aff3af13acd65ec365f1681d054473d88ac2a10692cf8a0ec51fe",
+    "sha256_before": "25f27c8291c7adb5dcd4695368fdc2fc1f9cfa6647d71a13be97a5f42308bd95",
+    "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。sha256_before 取自 P7 清单 protocol_version_bump.sha256_after。"
+  }
+}

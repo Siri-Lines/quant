@@ -1,0 +1,71 @@
+{
+  "scripts/walk_forward.py": {
+    "sha256": "de0d7b7bf936deb9d088f06666bfbdeed949bb21b25a9e648357ae6daef1eb4a",
+    "size": 51186
+  },
+  "scripts/quantlab/utils.py": {
+    "sha256": "938a4add63acdf12775f27769d6b2bfb91401c43cf48bc04882e5bd9a883a339",
+    "size": 19987
+  },
+  "scripts/split_engine.py": {
+    "sha256": "b96875367cfba00f9d9084dbb888df98b395b76c555675d361e9cb256b492c56",
+    "size": 13134
+  },
+  "scripts/verify_isolation.py": {
+    "sha256": "0eb5bca168820cde39216db3463337a6c34d71dc790e668012d1ccf152596011",
+    "size": 5858
+  },
+  "scripts/log_result.py": {
+    "sha256": "a72e2b047e41e4b5a901e96b6facdd80fb559336738b5905b7b2b504a9422935",
+    "size": 3841
+  },
+  "results.tsv": {
+    "sha256": "5d5328eb9546ed1d6ae9c98bcc82df53405bebbb4a7acfa90db36f5419f11595",
+    "size": 3226
+  },
+  "configs/split_config.yaml": {
+    "sha256": "972d5280537f1ffc393f1eba7d25d30db60e59a42e3f6b378496db49bae255f8",
+    "size": 348
+  },
+  "configs/wf_config.yaml": {
+    "sha256": "1a7c6f166dacf90555d3b6b44a47353238ffbc533befaa616a99fc1bb5e5d6a2",
+    "size": 4395
+  },
+  "configs/search_space.yaml": {
+    "sha256": "1bc55a8de63c5cc603f94e93cd676b8f8559a425fc2a5af036415b5f5b8625ec",
+    "size": 231
+  },
+  "data/manifests/manifest.json": {
+    "sha256": "b6ed022b83d78262e26e923bc8dca1de780483d106cd05e79845867e045cb961",
+    "size": 8968
+  },
+  "experiments/walk_forward_rolling.json": {
+    "sha256": "b373b5e4835f9e75563925ec03f6e1670000aefc09a01951de332458dbb94d9b",
+    "size": 13130
+  },
+  "experiments/walk_forward_rolling_windows.csv": {
+    "sha256": "11375eca5168c059fcc593782fb7f7c426de34c7dc75f4e7e80f51eb3f7bb5ae",
+    "size": 2119
+  },
+  "experiments/walk_forward_rolling_is_trials.csv": {
+    "sha256": "e49cc249b3729e08fce6dda96b488f7fc35bd6163f090d8b442be3655125d1b2",
+    "size": 20844
+  },
+  "experiments/walk_forward_expanding.json": {
+    "sha256": "2c6b09028fb326afa0b834bf0edbb16499635ecd579a7874d5826a02e12c7bf4",
+    "size": 13165
+  },
+  "experiments/walk_forward_expanding_windows.csv": {
+    "sha256": "e09e87c2aeaaf86ee6e78a0e12af97e3c579ba7cbece154d0d7c31ae7f181034",
+    "size": 2124
+  },
+  "experiments/walk_forward_expanding_is_trials.csv": {
+    "sha256": "0005d0b1453d6959d2e5a09fde39c2f4a4920175f4f69b2e57a6956bec304a01",
+    "size": 21241
+  },
+  "svgresults.tsv": {
+    "sha256": null,
+    "size": null,
+    "missing": true
+  }
+}

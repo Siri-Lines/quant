@@ -1,0 +1,111 @@
+{
+  "phase": "PHASE_2_P5",
+  "generated_at_utc": "2026-09-24T11:50:00+00:00",
+  "latest_update_reason": "IR-12 修复（退化区间 fail-open）+ ungoverned_scope 豁免收紧（全局 fail-open -> 区间作用域）",
+  "authorization": "用户任务书（2026-09-24）：修复 IR-12；修复 ungoverned_scope 全局 fail-open；各自补回归测试。未开新一轮协议裁定。",
+  "purpose": "登记 Phase 2 P5（IR-12 修复轮）对既有生产代码的改动端点。与 Phase 1.5 / P4 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json"
+  ],
+  "version_chain": [
+    "reports/evaluation/phase1_baseline.json[rel].sha256",
+    "-> reports/evaluation/phase15_changed_files.json[rel].sha256_after   (若存在)",
+    "-> reports/phase2-p4-baseline.json.production_code[rel].sha256        (P4 开工前快照)",
+    "-> reports/phase2-p4-changed-files.json[rel].sha256_after             (P4 端点，若被 P4 改过)",
+    "-> reports/phase2-p5-changed-files.json[rel].sha256_after             (P5 端点)"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（P4 清单里的 sha256_after；该文件未被 P4 改过时取 P4 开工前快照）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P5 只允许收紧语义（fail-closed 化）+ additive：正常路径的数值不得变化；未声明行为变更必须显式登记（本次两处均为**行为变更**，见 reason）。"
+  ],
+  "changed": {
+    "scripts/quantlab/access.py": {
+      "sha256_before": "bd1ee995f1bef0ac35bfc1447203cdf97f54716ad66a8eef3e899da7f943eb6c",
+      "sha256_after": "694e8d02409c2c505ea4cdb5d599630a3ffe62d36b1c198d070ee8c6ecf6321d",
+      "changed": true,
+      "reason": "IR-12 修复：`_range_of()` 原先不做 start < end 校验，退化/倒置区间会穿过相位门被**静默放行**（经 `_overlaps` 恒 False -> `_decide` 兜底分支 reason=NO_DECLARED_SEGMENT_INTERSECTION）。修复：`_range_of()` 对退化/倒置区间抛 ValueError；新增 `_classify_range()`；`guard_range()` 以 reason=ILLEGAL_REQUEST_RANGE 抛 SegmentAccessDenied（fail-closed）；`segments_intersecting()` 保持纯查询语义（对退化区间返回 ()，不抛）。同时修复 ungoverned_scope 全局 fail-open：豁免由 str 改为 `Exemption(reason, ranges, at)` dataclass，仅当其声明区间与请求区间相交才放行；ranges=None ⇒ 豁免实质无效；`_coerce_exempt_ranges()` 拒绝退化豁免区间（否则成为 IR-12 绕过口）；`guard_segment()` 改用段的声明区间判定覆盖。**行为变更**：此前被放行的退化区间现在被拒绝。依据：用户任务书（2026-09-24）。",
+      "baseline_note": "sha256_before 取自 reports/phase2-p4-baseline.json.production_code（P4 未改本文件，快照即 P4 端点）。"
+    },
+    "scripts/quantlab/utils.py": {
+      "sha256_before": "92068d5c0158f9e95bcbb0dd4201835091d44e0d72798ea4900d4454f0cc5702",
+      "sha256_after": "717b069e7552aa3650f68acb2b910728569599066ed0e172fd94f50572d2008b",
+      "changed": true,
+      "reason": "IR-12 修复配套：`slice_range()`（:363）在过门**之前**先调用 `rng.validate()`，使退化区间在任何相位（含 RESEARCH）都先以 ValueError 被拒，而不是依赖内核 `_range_of()` 的拒绝。此前 `slice_range` 调用方未做此项校验，而 `TimeRange.validate()` 里正写着 `start >= end` 即非法 —— 这构成 IR-12 的第二条可达路径。**行为变更**：`slice_range(df, TimeRange.parse(t,t))` 现在抛 ValueError。依据：用户任务书（2026-09-24）。",
+      "baseline_note": "sha256_before 取自 reports/phase2-p4-baseline.json.production_code（P4 未改本文件，快照即 P4 端点）。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "d1ab1fe817067b4f41d5d83faf0b849349bfd4f4e54e9c5133258a8ee2c59c31",
+      "sha256_after": "0cd72137ad46ea1656695f7fae6bc576cc3e97d0461d0adef92a0d6e613af770",
+      "changed": true,
+      "reason": "P5 哈希守卫接续：新增 _phase2_p5_changed_files() / _prev_endpoint_hash()，_authorized_change() 优先级改为 P5 > P4 > P15；test_untouched_files_match_frozen_baseline 增加 PHASE_2_P5 分支（含『before != after』与『before == 上一期端点』两条断言），并把 skip 条件收紧为『既不在 Phase 1 基线、又未被任何一期清单授权』（否则 access.py 这类 P15 新增文件会因『基线时不存在』被静默跳过）；参数化列表补入 scripts/quantlab/access.py；test_all_phase2_p4_declared_changes_are_verified 增加 P5 继任分支；新增 test_all_phase2_p5_declared_changes_are_verified 与 test_phase2_p5_does_not_modify_previous_ledgers。",
+      "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点）。依据用户任务书（2026-09-24）『两处修复各自补充对应的回归测试』。"
+    },
+    "scripts/quantlab/evaluation/__init__.py": {
+      "sha256_before": "3c1eca21df99c08db540cc80e9c24b5eda4639416ba20c948e87b12f9463d9c9",
+      "sha256_after": "176132e67f343133a18c1f3b3c7d08b1676bf7335a50b95d96480ac516dd2695",
+      "changed": true,
+      "reason": "P2/P3 导出面：新增 `from . import risk, oos`、`from .risk import (...)`（P2_VERSION/P2_METRICS/P2_METRIC_METADATA/P2_OUT_OF_SCOPE/exposure/leverage/tail_risk/risk_concentration/risk_adjusted_aggregation/aggregate_risk/risk_verdict）、`from .oos import (...)`（OOS_EVALUATION_VERSION/TRUE_OOS_SEGMENT/FreezeViolation/EvaluationAlreadyPerformed/OOSEvaluationResult/evaluate_true_oos）及对应 `__all__` 条目。依据用户任务书（2026-09-24）P2/P3 最小实现。",
+      "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点）。"
+    },
+    "tests/integration/test_vbt_reconciliation.py": {
+      "sha256_before": "29a565af520cc2eeaf17751805501bfbe611569fb24b27c6f817faeab4c96316",
+      "sha256_after": "82fe3435b6b659e127d677e557a70dfed71756d7dc4f714a150514752885b742",
+      "changed": true,
+      "reason": "P2/P3 导出面守卫：`test_adapters_package_init_imports_all_layers` 的子模块清单追加 'risk' 与 'oos'（证明新模块可正常导入且不引入 vectorbt）。依据用户任务书（2026-09-24）P2/P3 最小实现。",
+      "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点）。"
+    }
+  },
+  "added_note": "以下为 P5 新增文件（含新机制与测试）。",
+  "added": {
+    "tests/unit/test_ir12_range_and_exemption.py": {
+      "reason": "IR-12 + 豁免收紧的回归测试（14 项）：退化区间 [t,t) 各相位均被拒、1ns 区间合法且按正常区间处理、倒置区间被拒、segments_intersecting 对退化区间不抛、slice_range 在门前拒绝退化区间、豁免仅在其声明区间生效、ranges=None 实质无效、豁免拒绝退化区间、豁免记录携带 ranges、退出上下文不留痕、guard_segment 要求豁免覆盖该段。",
+      "sha256_after": "a1ce836b0b77fb8949abc49162963d1ddb923abc743718c8f662329e467d1c4a"
+    },
+    "reports/phase2-p5-changed-files.json": {
+      "reason": "本清单自身。规则与 P4 同：自描述清单条目无法自记录哈希（写入即变），故本文件不被要求登记自身 sha256_after —— 由守卫跳过后另行以结构断言覆盖。"
+    },
+    "scripts/quantlab/evaluation/risk.py": {
+      "reason": "P2 Risk Aggregation Layer 最小实现（P2-RISK-0.1.0）：exposure / leverage / tail_risk / risk_concentration / risk_adjusted_aggregation + aggregate_risk + risk_verdict。不重复 P1 已有指标（§6.1/§6.4）；风险结论为启发式且显式 UNRATIFIED。依据用户任务书（2026-09-24）『直接开始 P2 最小实现』。",
+      "sha256_after": "124e89ee8f4b9698294c9e7c7cc58c013691dbaf4e6ed575d57c9b9fa520d670"
+    },
+    "scripts/quantlab/evaluation/oos.py": {
+      "reason": "P3 TRUE_OOS Single Evaluation 最小实现（P3-OOS-0.1.0）：evaluate_true_oos 把 §14.1 九项前置落成可执行检查、one-shot 由 OOSLedger 强制、dry_run 支持不消费数据的预检。复用既有 governance.load_segment_series（G1–G7）与 schema.dumps_strict，不新造取数路径或序列化。依据用户任务书（2026-09-24）『尽快跑到冻结策略 + TRUE_OOS 一次性评估』。",
+      "sha256_after": "dfdb7f569add4cf2cfe455926828e0b795e5c5aea5c613212f85a60e46499b6d"
+    },
+    "tests/unit/test_p2_risk_aggregation.py": {
+      "reason": "P2 最小测试（28 项）：状态机选择、非有限值禁止、编排形状恒定、risk_verdict 受控词汇、P2 与 P1 指标名不相交。",
+      "sha256_after": "36f14f3a697a76d9345b8199d74e0679fd89ff87c16c31cc02aab7bfb632e613"
+    },
+    "tests/unit/test_p3_true_oos.py": {
+      "reason": "P3 最小测试（13 项）：九项前置逐项拒绝、dry_run 不消费、台账查重、真实 OOS 段 E2E（含第二次被拒）。",
+      "sha256_after": "5414fc55d560d989a2120e54e04c9d63e8dc24ca5037e8d3892ae2cf9c0b9773"
+    }
+  },
+  "regenerated_evidence": {},
+  "not_modified_evidence": [
+    "data/manifests/manifest.json",
+    "configs/split_config.yaml",
+    "configs/wf_config.yaml",
+    "configs/search_space.yaml",
+    "results.tsv",
+    "experiments/walk_forward_rolling.json",
+    "experiments/walk_forward_expanding.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p4-baseline.json"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.1",
+    "protocol_version_after": "1.0.2",
+    "change_class": "patch (§16.2: wording / documentation)",
+    "reason": "§5.5 现状登记表新增两行（退化区间⇒拒绝；豁免作用域⇒仅声明区间）；§19.1 IR-12 行由『未修』改为『已修复（2026-09-24）』。",
+    "sha256_after": "f170cd0aa646292add51fc549dbcdfcbc1353339cf92291c08cc1bb8320117dd",
+    "note": "本文件（knowledge/）不属于 code_version 范围（versioning.py 只扫 scripts/quantlab/**/*.py），故不入 changed 块，仅登记为文档端点。"
+  }
+}

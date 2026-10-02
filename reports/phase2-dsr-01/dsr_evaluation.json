@@ -1,0 +1,334 @@
+{
+  "experiment_key": "ma_first_pass",
+  "experiment_id": "EXP-20260925-01-ma-first-pass",
+  "trial_id": "EXP-20260925-01-ma-first-pass::is-train::12-26",
+  "trial_kind": "T-01",
+  "strategy_id": "ma_crossover",
+  "parameters": {
+    "fast_window": 12,
+    "slow_window": 26
+  },
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "code_version": "2738f081d4973ef0dfcedcffe979e26dcb025521c58fa453179183d87fd2040d",
+  "protocol_version": "1.0.5",
+  "returns_series": {
+    "segment": "IS_Train",
+    "n_observations": 10920,
+    "per_bar_sharpe": -0.009513543753470632,
+    "skewness": 0.044970109361690894,
+    "kurtosis_raw": 21.812586402255885,
+    "starting_capital": 10000.0,
+    "fees": 0.001,
+    "slippage": 0.0005
+  },
+  "trial_registration": {
+    "ledger_path": "D:\\Project\\quant\\experiments\\trial_ledger.tsv",
+    "ledger_created": true,
+    "trial_added_this_run": false,
+    "already_registered": true,
+    "counts_toward_dsr_n": true,
+    "selection_opportunity": true,
+    "operation": "单次 IS 网格回测（固定窗、固定组合）",
+    "reason": "单次参数候选评估，直接影响选择",
+    "row_performance": {
+      "sharpe_per_bar_is_train": -0.009513543753470632,
+      "total_return_is_train": -0.3843792635373804,
+      "max_drawdown_is_train": -0.5059805126181058
+    }
+  },
+  "dsr_n": {
+    "execution_count": 2,
+    "trial_count": 2,
+    "unique_parameter_count": 2,
+    "selection_opportunity_count": 2,
+    "dsr_n": 2,
+    "dsr_n_status": "COMPUTED",
+    "dsr_n_source": "trial_ledger(unique trial_id with counts_toward_dsr_n==true; rows_true=2, unique_ids=2)",
+    "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。",
+    "dsr_n_definition_version": "DSR-N-1.0.0",
+    "counts_toward_dsr_n_true_rows": 2,
+    "counts_toward_dsr_n_unknown_rows": 0,
+    "forbidden_n_sources_note": [
+      "len(df)",
+      "number of windows",
+      "number of executions",
+      "number of rows",
+      "number of simulations"
+    ],
+    "history_has_unknown_rows": false,
+    "historical_dsr_n": "NOT_APPLICABLE",
+    "ledger_path": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+  },
+  "dsr_n_contributors": [
+    {
+      "trial_id": "EXP-20260925-01-ma-first-pass::is-train::12-26",
+      "trial_kind": "T-01",
+      "experiment_id": "EXP-20260925-01-ma-first-pass",
+      "strategy_id": "ma_crossover",
+      "sharpe_per_bar": "-0.009513543753470632"
+    },
+    {
+      "trial_id": "EXP-20260925-02-mr-second-pass::is-train::20-1.5",
+      "trial_kind": "T-01",
+      "experiment_id": "EXP-20260925-02-mr-second-pass",
+      "strategy_id": "mean_reversion",
+      "sharpe_per_bar": "-0.08498363712469136"
+    }
+  ],
+  "dsr": {
+    "value": 0.06508684163245033,
+    "status": "COMPLETED",
+    "reason": null,
+    "unit": "probability",
+    "method": "BLP2014-DSR",
+    "formula": "Φ((SR_obs − SR*)/σ(SR))",
+    "source": "Bailey & López de Prado (2014), JPM 40(5); PSR: Bailey & López de Prado (2012), JOR 15(2); SE: Mertens (2002); approved by Phase 2 DSR Prerequisite Authorization (2026-09-23)",
+    "method_version": "dsr@DSR-1.0.0",
+    "n_observations": 10920,
+    "inputs": {
+      "observed_sharpe": {
+        "value": -0.009513543753470632,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "run_dsr_wiring(ma_first_pass bar returns)",
+        "frequency": "per_bar"
+      },
+      "trial_count": {
+        "value": 2,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+      },
+      "sample_size": {
+        "value": 10920,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "IS_Train bar count"
+      },
+      "skewness": {
+        "value": 0.044970109361690894,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "population_moments",
+        "estimator": "population"
+      },
+      "kurtosis": {
+        "value": 21.812586402255885,
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "population_moments",
+        "estimator": "population"
+      },
+      "annualization_factor": null,
+      "return_frequency": {
+        "value": "1h",
+        "status": "COMPLETED",
+        "reason": null,
+        "source": "config"
+      },
+      "expected_max_sharpe": null,
+      "conversions": {
+        "observed_sharpe_per_bar": -0.009513543753470632,
+        "observed_sharpe_frequency": "per_bar",
+        "expected_max_sharpe_per_bar": 0.004976254734510094,
+        "annualization_factor": null,
+        "rule": "SR_bar = SR_ann / √AF；SE(SR_ann) = √AF·SE(SR_bar)（估计量线性缩放）"
+      }
+    },
+    "intermediate": {
+      "sr_per_bar": -0.009513543753470632,
+      "se_sharpe_per_bar": 0.009574225237448686,
+      "se_sharpe_annualized": null,
+      "e_max_z": 0.519755344280594,
+      "expected_max_sharpe_per_bar": 0.004976254734510094,
+      "expected_max_sharpe_source": "derived: E[max Z_N]·σ(SR_obs)",
+      "z_score": -1.51341733964073
+    },
+    "known_approximations": [
+      "emax_blp2014_closed_form",
+      "plugin_moments_error_not_propagated",
+      "independent_trials_assumption",
+      "v_srn_approximated_by_se_squared"
+    ]
+  },
+  "undelegated_psr_counterfactual": {
+    "value": 0.16019372549222965,
+    "n_trials": 1,
+    "intermediate": {
+      "sr_per_bar": -0.009513543753470632,
+      "se_sharpe_per_bar": 0.009574225237448686,
+      "se_sharpe_annualized": null,
+      "e_max_z": 0.0,
+      "expected_max_sharpe_per_bar": 0.0,
+      "expected_max_sharpe_source": "derived: E[max Z_N]·σ(SR_obs)",
+      "z_score": -0.9936619953601359
+    },
+    "note": "N=1 ⇒ E[max Z_1] = 0 ⇒ SR* = 0 ⇒ DSR ≡ 未折扣 PSR。这是 DSR 折扣机制的**零值参照**，不是另一个策略的结果。"
+  },
+  "deflation_effect": {
+    "dsr_n": 2,
+    "dsr_value": 0.06508684163245033,
+    "undelegated_psr_value": 0.16019372549222965,
+    "difference_psr_minus_dsr": 0.09510688385977932,
+    "is_deflation_active": true,
+    "e_max_z_at_n": 0.519755344280594,
+    "e_max_z_at_1": 0.0,
+    "interpretation": "N=1 时 E[max Z_1]=0 ⇒ 折扣项为零，DSR 与 PSR 逐位相同（无多重检验修正）。N>=2 时 E[max Z_N]>0 ⇒ SR* > 0 ⇒ DSR 严格低于 PSR，折扣真实生效。"
+  },
+  "how_to_read": {
+    "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。",
+    "dsr_n_value": 2,
+    "dsr_n_source": "trial_ledger(unique trial_id with counts_toward_dsr_n==true; rows_true=2, unique_ids=2)",
+    "trial_kind_matrix": {
+      "protocol_section": "§2.4 Trial Definition Matrix",
+      "n_kinds": 13,
+      "dsr_n_counts_kinds": [
+        "T-01",
+        "T-02",
+        "T-07"
+      ],
+      "non_counting_kinds": [
+        "T-03",
+        "T-04",
+        "T-05",
+        "T-06",
+        "T-08",
+        "T-09",
+        "T-10",
+        "T-11",
+        "T-12"
+      ],
+      "unknown_kinds": [
+        "T-13"
+      ],
+      "kinds": {
+        "T-01": {
+          "trial_kind": "T-01",
+          "operation": "单次 IS 网格回测（固定窗、固定组合）",
+          "is_execution": true,
+          "is_trial": true,
+          "is_selection_opportunity": true,
+          "counts_toward_dsr_n": true,
+          "reason": "单次参数候选评估，直接影响选择"
+        },
+        "T-02": {
+          "trial_kind": "T-02",
+          "operation": "WFO 逐窗参数搜索（一窗内全部组合）",
+          "is_execution": true,
+          "is_trial": true,
+          "is_selection_opportunity": true,
+          "counts_toward_dsr_n": true,
+          "reason": "每组合都是独立选择机会（展开为 T-01 集合）"
+        },
+        "T-03": {
+          "trial_kind": "T-03",
+          "operation": "WFO 窗口本身（window）",
+          "is_execution": false,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "窗口是 Trial 的**属性**（window_id），不是主体"
+        },
+        "T-04": {
+          "trial_kind": "T-04",
+          "operation": "Multiple Testing 的假设检验",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "它**消费** N，**不产生** N"
+        },
+        "T-05": {
+          "trial_kind": "T-05",
+          "operation": "DSR 的一次计算",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "统计校正，不产生新的选择机会"
+        },
+        "T-06": {
+          "trial_kind": "T-06",
+          "operation": "Monte Carlo 单次重采样",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "重采样是对**同一**策略的分布刻画，不产生新假设；若计入会把 N 抬到失真（10^4 量级）"
+        },
+        "T-07": {
+          "trial_kind": "T-07",
+          "operation": "Parameter Stability 单次邻域扰动",
+          "is_execution": true,
+          "is_trial": true,
+          "is_selection_opportunity": true,
+          "counts_toward_dsr_n": true,
+          "reason": "每个扰动点是**独立参数候选**，构成真实的参数选择空间"
+        },
+        "T-08": {
+          "trial_kind": "T-08",
+          "operation": "Regime 分层分析",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "是对既有结果的重切分，不产生新候选"
+        },
+        "T-09": {
+          "trial_kind": "T-09",
+          "operation": "Stress 单次场景回测",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "场景是**合成扰动**，不参与参数选择"
+        },
+        "T-10": {
+          "trial_kind": "T-10",
+          "operation": "Concentration 分析",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "分析而非实验"
+        },
+        "T-11": {
+          "trial_kind": "T-11",
+          "operation": "OOS 单次终局评估（P3）",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "终局**消费**，不产生候选；且只读一次"
+        },
+        "T-12": {
+          "trial_kind": "T-12",
+          "operation": "定稿重跑 / 复现跑",
+          "is_execution": true,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": false,
+          "reason": "复现不产生新假设"
+        },
+        "T-13": {
+          "trial_kind": "T-13",
+          "operation": "历史不可恢复项（账本建立前）",
+          "is_execution": false,
+          "is_trial": false,
+          "is_selection_opportunity": false,
+          "counts_toward_dsr_n": null,
+          "reason": "**禁止补造**（§3.3）"
+        }
+      }
+    },
+    "pipeline": [
+      "① trial_ledger.tsv 记录每次操作（本次 = ma_first_pass 的 IS_Train 参数候选 = T-01）",
+      "② §2.4 矩阵决定该行 counts_toward_dsr_n（T-01 = true）",
+      "③ dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)",
+      "④ DSR = Φ((SR_obs − E[max Z_N]·σ(SR)) / σ(SR))，N 即 ③ 的 dsr_n",
+      "⑤ 对照：同一序列按 N=1 再算一次 = 未折扣 PSR；两者之差即折扣量"
+    ],
+    "why_not_row_count": "§3.3 绝对禁止把 len(df)/窗口数/执行次数/行数/模拟次数当作 N。§3.1 的唯一合法路径是按唯一 trial_id 去重后再计数。"
+  }
+}

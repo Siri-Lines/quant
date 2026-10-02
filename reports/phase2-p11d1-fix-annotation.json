@@ -1,0 +1,173 @@
+{
+  "annotation_id": "P11-D1-FIX",
+  "annotation_type": "POST_PROCESSING_CORRECTION",
+  "created_at_utc": "2026-09-25",
+  "supersedes_nothing": true,
+  "silently_overwrites_nothing": true,
+  "summary": "P11-D1 修复（收益率序列与权益曲线断链）。旧数值**保留**为事实的一部分（不是静默覆写）。",
+
+  "defect": {
+    "id": "P11-D1",
+    "discovered_in": "P11（第二个真实策略首次真实赋值后暴露）",
+    "location_before_fix": [
+      "scripts/quantlab/evaluation/oos.py:355",
+      "scripts/quantlab/evaluation/is_validate.py:468"
+    ],
+    "broken_line_before_fix": "returns = close.pct_change().fillna(0.0)",
+    "why_it_is_a_defect": "端点接受 equity= 注入真实策略权益，但 returns 始终取自标的 close ⇒ 同一份产出里「消耗 equity 的指标」描述策略、「消耗 returns 的指标」描述标的买入并持有。",
+    "why_dangerous": [
+      "静默：无 warning、无 status 标记，两份数字都标 COMPLETED",
+      "终局：TRUE_OOS 是 one-shot，没有「下次再修」",
+      "误导：读者会把 sharpe 当作该策略的风险调整收益",
+      "最强指纹：两个完全不同的策略得到**逐位相同**的 sharpe"
+    ],
+    "quantified_fingerprint": {
+      "claim": "修复前，MA 交叉与均值回归在同一段上的收益类指标完全相同。",
+      "evidence": {
+        "ma_first_pass.IS_Train.sharpe.before": 1.2625326439065951,
+        "mr_second_pass.IS_Train.sharpe.before": 1.2625326439065951,
+        "ma_first_pass.OOS.sharpe.before": -0.4264445684348114,
+        "mr_second_pass.OOS.sharpe.before": -0.4264445684348114,
+        "identical": true
+      }
+    }
+  },
+
+  "fix": {
+    "kind": "patch",
+    "new_helper": "quantlab.evaluation.contracts.derive_returns_from_equity(equity, close)",
+    "contract": {
+      "equity_is_none": "close.pct_change().fillna(0.0) —— 逐位保持原行为（向后兼容）",
+      "equity_given": "equity.pct_change().fillna(0.0) —— 与注入权益同源"
+    },
+    "endpoints_patched": [
+      "scripts/quantlab/evaluation/oos.py（returns 赋值移至 _resolve_equity 之后）",
+      "scripts/quantlab/evaluation/is_validate.py（同上）"
+    ],
+    "version_bumps": {
+      "OOS_EVALUATION_VERSION": {"before": "P3-OOS-0.1.0", "after": "P3-OOS-0.1.1"},
+      "IS_VALIDATE_VERSION": {"before": "ISV-0.3.0", "after": "ISV-0.3.1"}
+    },
+    "protocol_change": "NONE（修 bug 不改规则；无新裁定）",
+    "verdict_logic_change": "NONE（IS_VALIDATE_PASSED 仍为纯流程完整性，入参无任何指标数值）"
+  },
+
+  "nature_determination": {
+    "is_new_oos_data_view": false,
+    "is_new_selection_opportunity": false,
+    "registers_new_trial": false,
+    "increases_dsr_n": false,
+    "reruns_is_validate": false,
+    "reruns_parameter_freeze": false,
+    "new_experiment_id": false,
+    "statement": "本次重算为**后处理修正**：权益曲线未变、TRUE_OOS 该做的评估动作已合法发生一次。因此不构成新的 OOS 查看、不构成新的选择机会，故不注册新 trial、不增加 dsr_n、不重跑一次性步骤、不新建 experiment_id。",
+    "why_not_a_new_trial": "协议 §2.4：计入 N 的是「参数候选评估」（T-01/T-02/T-07）。本次**未评估任何新参数候选**——只是把已有权益的正确收益序列重新代入同一引擎。若登记为 trial，等于把「修正一处算错的除法」算作「又试了一个策略」，会虚增 N 并污染多重检验校正。",
+    "rationale_for_keeping_old_values": "旧数值本身是事实的一部分——「这个系统曾经算错过」值得留痕。静默覆写会抹掉缺陷的存在证据，使未来无法审计「何时、为何、改动多大」。"
+  },
+
+  "ledger_policy": {
+    "trial_ledger.tsv": {
+      "modified": false,
+      "rows_before": 2,
+      "rows_after": 2,
+      "cols": 38,
+      "dsr_n_before": 2,
+      "dsr_n_after": 2,
+      "reason": "append-only 且 schema 固定（38 列）。本修复不产生新 trial ⇒ 不追加行。留痕改由本独立注解文件承担（避免为一次修正改动固定 schema）。"
+    },
+    "is_validate_ledger.json": {"modified": false},
+    "param_freeze_ledger.json": {"modified": false},
+    "oos_evaluation_ledger.json": {"modified": false},
+    "note": "四份生产台账**全部未被本修复触碰**（哈希见 manifest 的 not_modified_evidence）。"
+  },
+
+  "dsr_position": {
+    "affected_by_p11d1": false,
+    "verdict": "DSR 数值**本就正确**，未被 P11-D1 污染 —— 任务书中「DSR 数值不可信」的假设需修正。",
+    "why": "DSR 输入来自 strategies.bar_returns(close, tgt, fees, slippage)（策略逐 bar 收益，pos_t = target_{t-1}），从不经过被污染的端点；且 run_dsr_wiring.py 由 rets 正向构造 equity，方向与缺陷相反。",
+    "independent_cross_check": {
+      "method": "端点(修复后) Sharpe 是否 == DSR 路径的 per_bar_sharpe × sqrt(af(1h)=8760)？",
+      "ma_first_pass": {
+        "dsr_per_bar_sharpe": -0.009513543753470632,
+        "expected_annualized": -0.8904189065844194,
+        "endpoint_sharpe_after_fix": -0.8904189065843889,
+        "rel_error": 3.416381957950396e-14,
+        "matches": true
+      },
+      "mr_second_pass": {
+        "dsr_per_bar_sharpe": -0.08498363712469136,
+        "expected_annualized": -7.954032609407952,
+        "endpoint_sharpe_after_fix": -7.954032609407795,
+        "rel_error": 1.976451292153097e-14,
+        "matches": true
+      },
+      "all_match": true,
+      "interpretation": "修复后的端点口径与独立 DSR 口径**语义等价**（非「换了个算法」）⇒ 同时证明修复正确、且 DSR 从未被污染。"
+    },
+    "dsr_values_unchanged": {
+      "ma_dsr_value": 0.06508684163245033,
+      "mr_dsr_value": 2.284624110567831e-22,
+      "dsr_n": 2
+    }
+  },
+
+  "equity_reconstruction_integrity": {
+    "method": "用策略模块 build_equity_for_segment（同一函数、同一参数、同一成本）确定性重建，再与生产记录逐位比对。",
+    "checks": [
+      {"path": "ma_first_pass.IS_Train.total_return", "recomputed": -0.3843792635373804, "production": -0.3843792635373804, "source": "reports/phase2-dsr-01/dsr_evaluation.json#trial_registration.row_performance.total_return_is_train", "match": true},
+      {"path": "ma_first_pass.IS_Train.max_drawdown", "recomputed": -0.5059805126181058, "production": -0.5059805126181058, "source": "reports/phase2-dsr-01/dsr_evaluation.json#trial_registration.row_performance.max_drawdown_is_train", "match": true},
+      {"path": "mr_second_pass.IS_Train.total_return", "recomputed": -0.9620185563712342, "production": -0.9620185563712342, "source": "reports/phase2-dsr-02/dsr_evaluation.json#trial_registration.row_performance.total_return_is_train", "match": true},
+      {"path": "mr_second_pass.OOS.total_return", "recomputed": -0.9612699882434413, "production": -0.9612699882434413, "source": "reports/phase2-real-strategy-02/true_oos_evaluation.json#evaluation.metrics.total_return.value", "match": true},
+      {"path": "mr_second_pass.OOS.max_drawdown", "recomputed": -0.9614083504593264, "production": -0.9614083504593264, "source": "reports/phase2-real-strategy-02/true_oos_evaluation.json#evaluation.metrics.max_drawdown.value", "match": true},
+      {"path": "mr_second_pass.OOS.cagr", "recomputed": -0.9379211009989867, "production": -0.9379211009989867, "source": "reports/phase2-real-strategy-02/true_oos_evaluation.json#evaluation.metrics.cagr.value", "match": true},
+      {"path": "mr_second_pass.OOS.calmar", "recomputed": -0.9755699547969203, "production": -0.9755699547969203, "source": "reports/phase2-real-strategy-02/true_oos_evaluation.json#evaluation.metrics.calmar.value", "match": true}
+    ],
+    "interpretation": "重建的权益曲线与生产逐位一致 ⇒ before/after 对照有效，本次重算是**真正的后处理修正**，不是重新模拟。"
+  },
+
+  "before_after": {
+    "note": "before = 修复前口径 returns=close.pct_change()；after = 修复后口径 returns=equity.pct_change()。equity 类指标两口径必然相同（对照，见 p11d1_recompute.json）。",
+    "equity_consuming_metrics_identical_across_bases": true,
+    "ma_first_pass": {
+      "IS_Train": {
+        "sharpe": {"before": 1.2625326439065951, "after": -0.8904189065843889},
+        "sortino": {"before": 1.779924662074262, "after": -1.2688877335532658},
+        "volatility": {"before": 0.5327351056762797, "after": 0.3630407036968559}
+      },
+      "IS_Validate": {
+        "sharpe": {"before": 2.84919654537474, "after": -0.20434851096308965},
+        "sortino": {"before": 4.16996953884126, "after": -0.30521103734085836},
+        "volatility": {"before": 0.4161153083868407, "after": 0.305868824826758}
+      },
+      "OOS": {
+        "sharpe": {"before": -0.4264445684348114, "after": -1.8576715116016291},
+        "sortino": {"before": -0.5973750463303904, "after": -2.6418129765684712},
+        "volatility": {"before": 0.4194045073325627, "after": 0.2813150521951962}
+      }
+    },
+    "mr_second_pass": {
+      "IS_Train": {
+        "sharpe": {"before": 1.2625326439065951, "after": -7.954032609407795},
+        "sortino": {"before": 1.779924662074262, "after": -9.995172153222715},
+        "volatility": {"before": 0.5327351056762797, "after": 0.32322073977011945}
+      },
+      "IS_Validate": {
+        "sharpe": {"before": 2.84919654537474, "after": -8.499411731324146},
+        "sortino": {"before": 4.16996953884126, "after": -10.747024491834546},
+        "volatility": {"before": 0.4161153083868407, "after": 0.2614426434504642}
+      },
+      "OOS": {
+        "sharpe": {"before": -0.4264445684348114, "after": -10.717468637560254},
+        "sortino": {"before": -0.5973750463303904, "after": -12.901272148565164},
+        "volatility": {"before": 0.4194045073325627, "after": 0.2561868221767284}
+      }
+    }
+  },
+
+  "artifacts": {
+    "recompute_script": "scripts/recompute_p11d1_metrics.py",
+    "recompute_output": "reports/phase2-p11d1-recompute/p11d1_recompute.json",
+    "report": "reports/phase2-p11d1-fix-delivery-notes.md",
+    "test": "tests/regression/test_p11_equity_returns_consistency.py（翻转版，11 tests，全部为正断言）"
+  }
+}

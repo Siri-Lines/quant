@@ -1,0 +1,672 @@
+{
+  "p11d1_recompute": true,
+  "nature": {
+    "is_new_oos_view": false,
+    "is_new_selection_opportunity": false,
+    "registers_new_trial": false,
+    "increases_dsr_n": false,
+    "reruns_is_validate_or_freeze": false,
+    "new_experiment_id": false,
+    "statement": "后处理修正：权益曲线未变、TRUE_OOS 评估动作已合法发生一次；本次仅修正「由 equity 反推 returns」的断链并重算已有数值。"
+  },
+  "returns_consuming_metrics": [
+    "sharpe",
+    "sortino",
+    "volatility",
+    "downside_deviation",
+    "skewness",
+    "kurtosis_raw",
+    "kurtosis_excess"
+  ],
+  "equity_consuming_metrics_control": [
+    "total_return",
+    "cagr",
+    "max_drawdown",
+    "calmar"
+  ],
+  "dsr_cross_check": {
+    "annualization_factor": 8760.0,
+    "note": "端点 sharpe 已年化（×sqrt(af)）；DSR 用 per-bar。两者相等 ⇒ 端点修复后与独立 DSR 口径一致 ⇒ DSR 未被污染。",
+    "rows": [
+      {
+        "experiment_key": "ma_first_pass",
+        "dsr_record": "reports/phase2-dsr-01/dsr_evaluation.json",
+        "dsr_per_bar_sharpe": -0.009513543753470632,
+        "expected_annualized": -0.8904189065844194,
+        "endpoint_sharpe_after_fix": -0.8904189065843889,
+        "rel_error": 3.416381957950396e-14,
+        "matches": true
+      },
+      {
+        "experiment_key": "mr_second_pass",
+        "dsr_record": "reports/phase2-dsr-02/dsr_evaluation.json",
+        "dsr_per_bar_sharpe": -0.08498363712469136,
+        "expected_annualized": -7.954032609407952,
+        "endpoint_sharpe_after_fix": -7.954032609407795,
+        "rel_error": 1.976451292153097e-14,
+        "matches": true
+      }
+    ],
+    "all_match": true
+  },
+  "experiments": [
+    {
+      "experiment_key": "ma_first_pass",
+      "experiment_id": "EXP-20260925-01-ma-first-pass",
+      "strategy_id": "ma_crossover",
+      "strategy_version": "ma_crossover-0.1.0",
+      "parameters": {
+        "fast_window": 12,
+        "slow_window": 26
+      },
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1h",
+      "starting_capital": 10000.0,
+      "fees": 0.001,
+      "slippage": 0.0005,
+      "segments": {
+        "IS_Train": {
+          "n_bars": 10920,
+          "n_bars_in_market": 5740,
+          "declared_range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-03-31T00:00:00+00:00"
+          },
+          "returns_old_equals_new": false,
+          "equity_metrics_identical_across_bases": true,
+          "returns_consuming": {
+            "downside_deviation": {
+              "before_p11d1": 0.3778786123944782,
+              "after_p11d1": 0.2547572160116652,
+              "delta": -0.123121396382813,
+              "changed": true,
+              "abs_change": 0.123121396382813
+            },
+            "kurtosis_excess": {
+              "before_p11d1": 8.624626900505456,
+              "after_p11d1": 18.82175271633509,
+              "delta": 10.197125815829635,
+              "changed": true,
+              "abs_change": 10.197125815829635
+            },
+            "kurtosis_raw": {
+              "before_p11d1": 11.624626900505456,
+              "after_p11d1": 21.82175271633509,
+              "delta": 10.197125815829635,
+              "changed": true,
+              "abs_change": 10.197125815829635
+            },
+            "sharpe": {
+              "before_p11d1": 1.2625326439065951,
+              "after_p11d1": -0.8904189065843889,
+              "delta": -2.152951550490984,
+              "changed": true,
+              "abs_change": 2.152951550490984
+            },
+            "skewness": {
+              "before_p11d1": -0.14826984176874372,
+              "after_p11d1": 0.044976287658923204,
+              "delta": 0.19324612942766692,
+              "changed": true,
+              "abs_change": 0.19324612942766692
+            },
+            "sortino": {
+              "before_p11d1": 1.779924662074262,
+              "after_p11d1": -1.2688877335532658,
+              "delta": -3.048812395627528,
+              "changed": true,
+              "abs_change": 3.048812395627528
+            },
+            "volatility": {
+              "before_p11d1": 0.5327351056762797,
+              "after_p11d1": 0.3630407036968559,
+              "delta": -0.16969440197942376,
+              "changed": true,
+              "abs_change": 0.16969440197942376
+            }
+          },
+          "equity_consuming_control": {
+            "cagr": {
+              "before_p11d1": -0.3224020779292921,
+              "after_p11d1": -0.3224020779292921,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "calmar": {
+              "before_p11d1": -0.6371827963513458,
+              "after_p11d1": -0.6371827963513458,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "max_drawdown": {
+              "before_p11d1": -0.5059805126181058,
+              "after_p11d1": -0.5059805126181058,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "total_return": {
+              "before_p11d1": -0.3843792635373804,
+              "after_p11d1": -0.3843792635373804,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            }
+          },
+          "strategy_meta": {
+            "n_bars": 10920,
+            "n_bars_in_market": 5740,
+            "n_position_changes": 474,
+            "total_cost_rate": 0.711
+          }
+        },
+        "IS_Validate": {
+          "n_bars": 2160,
+          "n_bars_in_market": 1186,
+          "declared_range": {
+            "start": "2025-04-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "returns_old_equals_new": false,
+          "equity_metrics_identical_across_bases": true,
+          "returns_consuming": {
+            "downside_deviation": {
+              "before_p11d1": 0.28431725653870865,
+              "after_p11d1": 0.20478892063649087,
+              "delta": -0.07952833590221778,
+              "changed": true,
+              "abs_change": 0.07952833590221778
+            },
+            "kurtosis_excess": {
+              "before_p11d1": 12.937940520721751,
+              "after_p11d1": 38.51680877055246,
+              "delta": 25.578868249830705,
+              "changed": true,
+              "abs_change": 25.578868249830705
+            },
+            "kurtosis_raw": {
+              "before_p11d1": 15.937940520721751,
+              "after_p11d1": 41.51680877055246,
+              "delta": 25.578868249830705,
+              "changed": true,
+              "abs_change": 25.578868249830705
+            },
+            "sharpe": {
+              "before_p11d1": 2.84919654537474,
+              "after_p11d1": -0.20434851096308965,
+              "delta": -3.0535450563378297,
+              "changed": true,
+              "abs_change": 3.0535450563378297
+            },
+            "skewness": {
+              "before_p11d1": 0.34730430988463923,
+              "after_p11d1": 1.3498982853655392,
+              "delta": 1.0025939754809001,
+              "changed": true,
+              "abs_change": 1.0025939754809001
+            },
+            "sortino": {
+              "before_p11d1": 4.16996953884126,
+              "after_p11d1": -0.30521103734085836,
+              "delta": -4.475180576182118,
+              "changed": true,
+              "abs_change": 4.475180576182118
+            },
+            "volatility": {
+              "before_p11d1": 0.4161153083868407,
+              "after_p11d1": 0.305868824826758,
+              "delta": -0.11024648356008271,
+              "changed": true,
+              "abs_change": 0.11024648356008271
+            }
+          },
+          "equity_consuming_control": {
+            "cagr": {
+              "before_p11d1": -0.10343476647348626,
+              "after_p11d1": -0.10343476647348626,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "calmar": {
+              "before_p11d1": -0.6201674125210677,
+              "after_p11d1": -0.6201674125210677,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "max_drawdown": {
+              "before_p11d1": -0.16678523312440652,
+              "after_p11d1": -0.16678523312440652,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "total_return": {
+              "before_p11d1": -0.02655083414292525,
+              "after_p11d1": -0.02655083414292525,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            }
+          },
+          "strategy_meta": {
+            "n_bars": 2160,
+            "n_bars_in_market": 1186,
+            "n_position_changes": 95,
+            "total_cost_rate": 0.14250000000000002
+          }
+        },
+        "OOS": {
+          "n_bars": 10248,
+          "n_bars_in_market": 5272,
+          "declared_range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "returns_old_equals_new": false,
+          "equity_metrics_identical_across_bases": true,
+          "returns_consuming": {
+            "downside_deviation": {
+              "before_p11d1": 0.29939779913426656,
+              "after_p11d1": 0.19781527416318098,
+              "delta": -0.10158252497108558,
+              "changed": true,
+              "abs_change": 0.10158252497108558
+            },
+            "kurtosis_excess": {
+              "before_p11d1": 9.708949793912913,
+              "after_p11d1": 25.16777927032906,
+              "delta": 15.458829476416147,
+              "changed": true,
+              "abs_change": 15.458829476416147
+            },
+            "kurtosis_raw": {
+              "before_p11d1": 12.708949793912913,
+              "after_p11d1": 28.16777927032906,
+              "delta": 15.458829476416147,
+              "changed": true,
+              "abs_change": 15.458829476416147
+            },
+            "sharpe": {
+              "before_p11d1": -0.4264445684348114,
+              "after_p11d1": -1.8576715116016291,
+              "delta": -1.4312269431668176,
+              "changed": true,
+              "abs_change": 1.4312269431668176
+            },
+            "skewness": {
+              "before_p11d1": -0.08198250711981965,
+              "after_p11d1": 0.13467300719563194,
+              "delta": 0.2166555143154516,
+              "changed": true,
+              "abs_change": 0.2166555143154516
+            },
+            "sortino": {
+              "before_p11d1": -0.5973750463303904,
+              "after_p11d1": -2.6418129765684712,
+              "delta": -2.0444379302380806,
+              "changed": true,
+              "abs_change": 2.0444379302380806
+            },
+            "volatility": {
+              "before_p11d1": 0.4194045073325627,
+              "after_p11d1": 0.2813150521951962,
+              "delta": -0.13808945513736648,
+              "changed": true,
+              "abs_change": 0.13808945513736648
+            }
+          },
+          "equity_consuming_control": {
+            "cagr": {
+              "before_p11d1": -0.4300608812059039,
+              "after_p11d1": -0.4300608812059039,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "calmar": {
+              "before_p11d1": -0.7262339006555081,
+              "after_p11d1": -0.7262339006555081,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "max_drawdown": {
+              "before_p11d1": -0.5921795730242356,
+              "after_p11d1": -0.5921795730242356,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "total_return": {
+              "before_p11d1": -0.4819393244708988,
+              "after_p11d1": -0.4819393244708988,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            }
+          },
+          "strategy_meta": {
+            "n_bars": 10248,
+            "n_bars_in_market": 5272,
+            "n_position_changes": 435,
+            "total_cost_rate": 0.6525000000000001
+          }
+        }
+      }
+    },
+    {
+      "experiment_key": "mr_second_pass",
+      "experiment_id": "EXP-20260925-02-mr-second-pass",
+      "strategy_id": "mean_reversion",
+      "strategy_version": "mean_reversion-0.1.0",
+      "parameters": {
+        "window": 20,
+        "threshold": 1.5,
+        "exit_threshold": null,
+        "allow_short": true
+      },
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1h",
+      "starting_capital": 10000.0,
+      "fees": 0.001,
+      "slippage": 0.0005,
+      "segments": {
+        "IS_Train": {
+          "n_bars": 10920,
+          "n_bars_in_market": 2922,
+          "declared_range": {
+            "start": "2024-01-01T00:00:00+00:00",
+            "end": "2025-03-31T00:00:00+00:00"
+          },
+          "returns_old_equals_new": false,
+          "equity_metrics_identical_across_bases": true,
+          "returns_consuming": {
+            "downside_deviation": {
+              "before_p11d1": 0.3778786123944782,
+              "after_p11d1": 0.2572150098824972,
+              "delta": -0.120663602511981,
+              "changed": true,
+              "abs_change": 0.120663602511981
+            },
+            "kurtosis_excess": {
+              "before_p11d1": 8.624626900505456,
+              "after_p11d1": 28.645339568269925,
+              "delta": 20.02071266776447,
+              "changed": true,
+              "abs_change": 20.02071266776447
+            },
+            "kurtosis_raw": {
+              "before_p11d1": 11.624626900505456,
+              "after_p11d1": 31.645339568269925,
+              "delta": 20.02071266776447,
+              "changed": true,
+              "abs_change": 20.02071266776447
+            },
+            "sharpe": {
+              "before_p11d1": 1.2625326439065951,
+              "after_p11d1": -7.954032609407795,
+              "delta": -9.216565253314391,
+              "changed": true,
+              "abs_change": 9.216565253314391
+            },
+            "skewness": {
+              "before_p11d1": -0.14826984176874372,
+              "after_p11d1": -1.304696105307212,
+              "delta": -1.1564262635384681,
+              "changed": true,
+              "abs_change": 1.1564262635384681
+            },
+            "sortino": {
+              "before_p11d1": 1.779924662074262,
+              "after_p11d1": -9.995172153222715,
+              "delta": -11.775096815296976,
+              "changed": true,
+              "abs_change": 11.775096815296976
+            },
+            "volatility": {
+              "before_p11d1": 0.5327351056762797,
+              "after_p11d1": 0.32322073977011945,
+              "delta": -0.20951436590616024,
+              "changed": true,
+              "abs_change": 0.20951436590616024
+            }
+          },
+          "equity_consuming_control": {
+            "cagr": {
+              "before_p11d1": -0.927484474740247,
+              "after_p11d1": -0.927484474740247,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "calmar": {
+              "before_p11d1": -0.963926857763694,
+              "after_p11d1": -0.963926857763694,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "max_drawdown": {
+              "before_p11d1": -0.962193829614839,
+              "after_p11d1": -0.962193829614839,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "total_return": {
+              "before_p11d1": -0.9620185563712342,
+              "after_p11d1": -0.9620185563712342,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            }
+          },
+          "strategy_meta": {
+            "n_bars": 10920,
+            "n_bars_in_market": 2922,
+            "n_position_changes": 2037,
+            "total_cost_rate": 3.066
+          }
+        },
+        "IS_Validate": {
+          "n_bars": 2160,
+          "n_bars_in_market": 549,
+          "declared_range": {
+            "start": "2025-04-01T00:00:00+00:00",
+            "end": "2025-06-30T00:00:00+00:00"
+          },
+          "returns_old_equals_new": false,
+          "equity_metrics_identical_across_bases": true,
+          "returns_consuming": {
+            "downside_deviation": {
+              "before_p11d1": 0.28431725653870865,
+              "after_p11d1": 0.20676501412084822,
+              "delta": -0.07755224241786043,
+              "changed": true,
+              "abs_change": 0.07755224241786043
+            },
+            "kurtosis_excess": {
+              "before_p11d1": 12.937940520721751,
+              "after_p11d1": 68.36274199017684,
+              "delta": 55.42480146945509,
+              "changed": true,
+              "abs_change": 55.42480146945509
+            },
+            "kurtosis_raw": {
+              "before_p11d1": 15.937940520721751,
+              "after_p11d1": 71.36274199017684,
+              "delta": 55.42480146945509,
+              "changed": true,
+              "abs_change": 55.42480146945509
+            },
+            "sharpe": {
+              "before_p11d1": 2.84919654537474,
+              "after_p11d1": -8.499411731324146,
+              "delta": -11.348608276698886,
+              "changed": true,
+              "abs_change": 11.348608276698886
+            },
+            "skewness": {
+              "before_p11d1": 0.34730430988463923,
+              "after_p11d1": -2.703494394111028,
+              "delta": -3.050798703995667,
+              "changed": true,
+              "abs_change": 3.050798703995667
+            },
+            "sortino": {
+              "before_p11d1": 4.16996953884126,
+              "after_p11d1": -10.747024491834546,
+              "delta": -14.916994030675806,
+              "changed": true,
+              "abs_change": 14.916994030675806
+            },
+            "volatility": {
+              "before_p11d1": 0.4161153083868407,
+              "after_p11d1": 0.2614426434504642,
+              "delta": -0.1546726649363765,
+              "changed": true,
+              "abs_change": 0.1546726649363765
+            }
+          },
+          "equity_consuming_control": {
+            "cagr": {
+              "before_p11d1": -0.8954191915741327,
+              "after_p11d1": -0.8954191915741327,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "calmar": {
+              "before_p11d1": -2.0299957293661897,
+              "after_p11d1": -2.0299957293661897,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "max_drawdown": {
+              "before_p11d1": -0.44109412577616736,
+              "after_p11d1": -0.44109412577616736,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "total_return": {
+              "before_p11d1": -0.42676463670497355,
+              "after_p11d1": -0.42676463670497355,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            }
+          },
+          "strategy_meta": {
+            "n_bars": 2160,
+            "n_bars_in_market": 549,
+            "n_position_changes": 408,
+            "total_cost_rate": 0.6120000000000001
+          }
+        },
+        "OOS": {
+          "n_bars": 10248,
+          "n_bars_in_market": 2680,
+          "declared_range": {
+            "start": "2025-07-01T00:00:00+00:00",
+            "end": "2026-09-01T00:00:00+00:00"
+          },
+          "returns_old_equals_new": false,
+          "equity_metrics_identical_across_bases": true,
+          "returns_consuming": {
+            "downside_deviation": {
+              "before_p11d1": 0.29939779913426656,
+              "after_p11d1": 0.21282197603595832,
+              "delta": -0.08657582309830825,
+              "changed": true,
+              "abs_change": 0.08657582309830825
+            },
+            "kurtosis_excess": {
+              "before_p11d1": 9.708949793912913,
+              "after_p11d1": 36.88533423815787,
+              "delta": 27.176384444244952,
+              "changed": true,
+              "abs_change": 27.176384444244952
+            },
+            "kurtosis_raw": {
+              "before_p11d1": 12.708949793912913,
+              "after_p11d1": 39.88533423815787,
+              "delta": 27.176384444244952,
+              "changed": true,
+              "abs_change": 27.176384444244952
+            },
+            "sharpe": {
+              "before_p11d1": -0.4264445684348114,
+              "after_p11d1": -10.717468637560254,
+              "delta": -10.291024069125442,
+              "changed": true,
+              "abs_change": 10.291024069125442
+            },
+            "skewness": {
+              "before_p11d1": -0.08198250711981965,
+              "after_p11d1": -2.254818197877163,
+              "delta": -2.1728356907573434,
+              "changed": true,
+              "abs_change": 2.1728356907573434
+            },
+            "sortino": {
+              "before_p11d1": -0.5973750463303904,
+              "after_p11d1": -12.901272148565164,
+              "delta": -12.303897102234775,
+              "changed": true,
+              "abs_change": 12.303897102234775
+            },
+            "volatility": {
+              "before_p11d1": 0.4194045073325627,
+              "after_p11d1": 0.2561868221767284,
+              "delta": -0.1632176851558343,
+              "changed": true,
+              "abs_change": 0.1632176851558343
+            }
+          },
+          "equity_consuming_control": {
+            "cagr": {
+              "before_p11d1": -0.9379211009989867,
+              "after_p11d1": -0.9379211009989867,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "calmar": {
+              "before_p11d1": -0.9755699547969203,
+              "after_p11d1": -0.9755699547969203,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "max_drawdown": {
+              "before_p11d1": -0.9614083504593264,
+              "after_p11d1": -0.9614083504593264,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            },
+            "total_return": {
+              "before_p11d1": -0.9612699882434413,
+              "after_p11d1": -0.9612699882434413,
+              "delta": 0.0,
+              "changed": false,
+              "abs_change": 0.0
+            }
+          },
+          "strategy_meta": {
+            "n_bars": 10248,
+            "n_bars_in_market": 2680,
+            "n_position_changes": 1838,
+            "total_cost_rate": 2.763
+          }
+        }
+      }
+    }
+  ]
+}

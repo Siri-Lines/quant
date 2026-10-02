@@ -1,0 +1,151 @@
+{
+  "phase": "PHASE_2_P10",
+  "generated_at_utc": "2026-09-25T03:05:00+00:00",
+  "latest_update_reason": "DSR / Multiple Testing 接线：落地 D2/D3 已裁定的 Trial 定义（§2.4 分类矩阵 + §3.1 去重计数），把已发生的 MA 交叉 TRUE_OOS 评估登记为第一条真实 trial，接通 Deflated Sharpe Ratio 计算，并按 IR-6 扩展 Trial Ledger schema。",
+  "authorization": "用户任务书（2026-09-25）：DSR / Multiple Testing 接线。范围：① 落地 D2/D3 已裁定的 Trial 定义（execution / trial / selection_opportunity / counts_toward_dsr_n 分离，不得把 Monte Carlo 次数、walk-forward 窗口数直接当 N）；② DSR N 的计算方式 dsr_n = COUNT(唯一 trial_id WHERE counts_toward_dsr_n == true)，按 trial_id 去重，不是 dataframe 行数或调用次数；③ 把已经发生的这一次真实 TRUE_OOS 评估（MA 交叉）登记为一次 trial，作为 DSR N 的第一条真实记录（不补造历史）；④ DSR 计算接入既有 Sharpe/收益序列，输出 Deflated Sharpe Ratio + 当前 dsr_n 取值与计算依据；⑤ 系统写入台账记录（延续 IS_Validate / PARAMETER_FROZEN 模式），不让「这次是否计入 N」成为调用方自报字段；⑥ 补充测试覆盖「同一策略换参数重测算不算新 trial」「Monte Carlo 模拟不应被算作 trial」两个边界场景。明确不做：不重新讨论 D1–D15；不因 MA 交叉结果难看而排除它；不开新一轮协议裁定；UD-12/P9-D1 本轮不处理。",
+  "purpose": "登记 Phase 2 P10（DSR / Multiple Testing 接线轮）对既有生产代码与测试的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 / P8 / P9 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json",
+    "reports/phase2-p9-changed-files.json"
+  ],
+  "version_chain": [
+    "PHASE_1_BASELINE",
+    "PHASE_1_5",
+    "PHASE_2_P4",
+    "PHASE_2_P5",
+    "PHASE_2_P6",
+    "PHASE_2_P7",
+    "PHASE_2_P8",
+    "PHASE_2_P9",
+    "PHASE_2_P10"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P9 -> P8 -> P7 -> P6 -> P5 -> P4 -> Phase 1.5 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "本轮**首次纳入守卫列表**两个文件（`scripts/quantlab/trials.py` / `scripts/quantlab/evaluation/dsr.py`）—— 二者此前不在 Phase 1 基线，也不在任何一期清单的 `changed` 区块，属于与 UD-5 同类的**覆盖缺口**。二者的 `sha256_before` **不是留空**，而是回退到 `reports/phase2-p4-baseline.json` 的 `production_code` 快照（`trials.py` = `5c04f97b…`，`dsr.py` = `b8dfc351…`）—— 因为它们自 P4 开工前就存在且从未被追溯，P4 快照就是它们最后一次已知状态。**「首次纳入」不等于「没有起点」**：留空只在 `_prev_endpoint_hash` 确实返回 None 时才合法，此处并非如此。",
+    "P10 允许：`tests/unit/test_phase2_canonical_protocol.py` 的 frozen-assets 参数化列表**移除** `scripts/quantlab/trials.py` —— IR-6 落地要求改它，这是被授权改动，改由本期清单的端点哈希守卫覆盖。",
+    "P10 允许：`tests/unit/test_phase2_canonical_protocol.py` 的三条**反例断言翻转** —— `test_d14_ledger_cannot_compute_dsr_n_today`（IR-6 已实施）、`test_d3_historical_ledger_absent_on_disk`（本轮授权创建账本）、`test_no_production_trial_ledger_was_created`（同上）。三者原文均写明「若实现则翻转断言」，本轮正是实现期。"
+  ],
+  "changed": {
+    "scripts/quantlab/trials.py": {
+      "sha256_before": "5c04f97b119ea212b151977f55a0101ac0ca633fb3269034093dfb3b30aaddf0",
+      "sha256_after": "d7b1c7805768fdc0f3efe03d68788c51fa4e823b220932abda87ced460aa6c4f",
+      "changed": true,
+      "reason": "用户任务书第 1/2/5 条（落地 D2/D3 定义 + dsr_n 去重计数 + 系统写入判据）。① 新增 `TrialKind`（T-01…T-13）与 `TRIAL_KIND_MATRIX`，**逐字转写协议 §2.4 的 13 类操作**及其 is_execution / is_trial / is_selection_opportunity / counts_toward_dsr_n；`trial_kind_spec` / `classify_operation` 为查询入口，未知 kind 抛 KeyError（§2.5 fail-closed，不由实现者推断）。T-13 的 counts_toward_dsr_n = **None（UNKNOWN）**，不是 False —— §3.4 禁止把「不知道」折叠成「不算」。② `LEDGER_COLUMNS` 30 → 38 列，补齐 §20.3 登记的 IR-6 八个缺失列（counts_toward_dsr_n / selection_opportunity / parent_experiment_id / strategy_id / protocol_version / search_space_version / evaluation_type / modification_reason），`LEDGER_SCHEMA_VERSION` 1.0.0 → 1.1.0（additive + versioned + backward compatible，§20.6；旧 30 列账本仍可读，缺失列读回空串）。③ 新增 `record_trial()`：**没有** counts_toward_dsr_n / selection_opportunity 形参（传即 TypeError），两值只由 §2.4 矩阵派生 —— 落实用户第 5 条「不要让这次是否计入 N 成为调用方自报的字段」。④ 新增 `_five_counts_from_frame` / `five_counts` / `dsr_n_from_ledger`：实现 §3.2 五计数分离（execution / trial / unique_parameter / selection_opportunity / dsr_n），N 按**唯一 trial_id** 去重（§3.1），并把 `forbidden_n_sources_note`（len(df)/windows/executions/rows/simulations，§3.3）随结果回显。⑤ `trial_count` 由 `is_trial` 派生（读矩阵，不读调用方字段）。⑥ 新增 `TRIAL_LEDGER_FILENAME` / `TRIAL_LEDGER` 常量。",
+      "baseline_note": "**首次纳入哈希守卫列表**：本文件此前既不在 `phase1_baseline.json`，也不在 P4–P9 任一清单的 `changed` 区块 ⇒ 由 `_prev_endpoint_hash` 回退到 `reports/phase2-p4-baseline.json` 的 `production_code` 快照（P4 开工前哈希 `5c04f97b…`）。这是 P10 的真起点：本文件自 P4 开工前至今未被动过，故 P4 快照就是它的最后一次已知状态。同时本文件已在 `tests/unit/test_phase2_canonical_protocol.py` 的 frozen-assets 列表中被移除 —— 它不再是「禁止修改」资产，而由本期端点守卫覆盖。",
+      "first_time_entry": true,
+      "guard_entry_baseline": "reports/phase2-p4-baseline.json#production_code"
+    },
+    "scripts/quantlab/evaluation/dsr.py": {
+      "sha256_before": "b8dfc3516ec19dcbdd5d539637a23b8a3648272ecea7d104665b6704586934f1",
+      "sha256_after": "faad6b85b57370f9280ad47814f8ae2a0d48e10c2e0deb8052365e8055cde8f1",
+      "changed": true,
+      "reason": "用户任务书第 2 条（DSR N 的计算方式）。`trial_count_from_ledger` 的 N 口径从**行级**「executed_trials = 已尝试总数」收紧为协议 §3.1 的**trial 级去重**：`dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)`。改动要点：① 读取改走 `trials.dsr_n_from_ledger`（唯一去重入口），不再用 `TrialLedger.counts()` 的 `executed_trials`（那是行数 = execution_count，§3.3 明文禁止当 N）；② 新增 `_experiment_dsr_trial_ids` 做**归属校验** —— DSR N 是全局选择空间大小，但「该 experiment 可否谈多重检验」要求它自己至少贡献过一个计入 N 的 trial，否则 `TRIAL_COUNT_NOT_CREDIBLE`（防「无选择机会却报 DSR」）；③ `make_field` 的 meta 从 by_status/executed_trials 改为五计数 + counts_toward_dsr_n_true_rows/unknown_rows + historical_dsr_n + definition/definition_version + forbidden_n_sources，使 N 的**计算依据**随值一同回显（用户第 4 条「让人能看懂这个数字是怎么来的」）；④ 模块 docstring 的「Trial Count」一节改写为 D3 口径并引用 §2.4/§3.1/§3.3。计量数学（`deflated_sharpe_ratio` / `expected_max_z` / `sharpe_standard_error`）**未改动**。",
+      "baseline_note": "**首次纳入哈希守卫列表**：本文件在 DSR 前置轮新增后从未进入任何一期清单的 `changed` 区块（既不在 Phase 1 基线，也不在 P4–P9 清单）⇒ 由 `_prev_endpoint_hash` 回退到 `reports/phase2-p4-baseline.json` 的 `production_code` 快照（P4 开工前哈希 `b8dfc351…`）。注意这正是「覆盖缺口」的**实际后果**：该文件自 P4 开工前就存在，此后即便被人改动也无人校验 —— 本轮把它纳入守卫后才第一次有可追溯端点。",
+      "first_time_entry": true,
+      "guard_entry_baseline": "reports/phase2-p4-baseline.json#production_code"
+    },
+    "tests/unit/test_dsr_trial_count.py": {
+      "sha256_before": "",
+      "sha256_after": "1317f50416674f9c30c3ee6abaed8e89e93124c87b1e6d00f0cf861d40abe671",
+      "changed": true,
+      "reason": "跟随 `trial_count_from_ledger` 的 N 口径变更更新测试。① 模块 docstring 改述 D3 口径并显式锚定「execution_count（行级）vs dsr_n（trial 级去重）两条口径不得重新合并」（§2.3）；② `_row` / 新增 `_rows` 辅助函数改为经 `trial_kind_spec` 派生 `counts_toward_dsr_n` / `selection_opportunity`，使测试数据与 §2.4 矩阵一致；③ `test_executed_trials_count_all_attempts_not_only_success` → `test_dsr_n_counts_all_attempted_trials_not_only_success`（同名语义、断言改为 dsr_n）：**失败的尝试仍计入选机会**这一点保留（授权 §6）；④ 新增 `test_dsr_n_dedups_by_trial_id_not_by_row`（N 不随行数虚高）与 `test_monte_carlo_rows_do_not_count_toward_n`（100 次 T-06 不进 N）。",
+      "baseline_note": "**首次纳入哈希守卫**（此前从未被任何清单收列）。"
+    },
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "sha256_before": "26caa4fbdf4e9b71a0117f702a83bca69c895cacf26a93f26543089a462c9a87",
+      "sha256_after": "b1e036fa8bd6ad043e8f3e7620a7469c51950f308bdf1e822e2b1b2b085c017e",
+      "changed": true,
+      "reason": "三类改动。① **反例断言翻转**（三处，均为原文写明「若未来实现则翻转」的断言）：`test_d14_ledger_cannot_compute_dsr_n_today` → `test_d14_ledger_can_compute_dsr_n_now`（IR-6 已实施：列数 30→38、schema 1.0.0→1.1.0）；`test_d3_historical_ledger_absent_on_disk` → `test_d3_historical_ledger_still_cannot_yield_historical_n`（账本已按授权创建，但**历史 N 仍 UNKNOWN**，断言改锚后者）；`test_no_production_trial_ledger_was_created` → `test_production_trial_ledger_exists_with_first_real_trial`（账本存在 + 第一条记录满足 §2.2 Trial Contract 六字段且 counts_toward_dsr_n=true）。② `test_change_scope_frozen_assets_unchanged` 的 frozen-assets 参数化列表**移除** `scripts/quantlab/trials.py`（本轮被授权改动，改由 P10 端点守卫覆盖），并留注释说明原因。③ `test_experiments_dir_artifacts_unchanged` 的期望集合新增 `trial_ledger.tsv`（用户第 3 条授权产出）。",
+      "baseline_note": "sha256_before 取自 P9 清单中本文件的 sha256_after（P9 端点 `26caa4fb…`）。"
+    },
+    "tests/integration/test_p4_real_parquet_wfa.py": {
+      "sha256_before": "9ac237fccd6962b46df0005e243d7667d9e5d129d7885f50089dc283426fe9bf",
+      "sha256_after": "5bce44e869420672975b47ea9702d1880b9db963b794b9e4f515ce239ce701d5",
+      "changed": true,
+      "reason": "**「断言必须随事实前进」的第四个实例**（继 P7 的 `INSUFFICIENT_DATA`、P9 的三条实验产物断言、P10 的三条反例断言之后）。`test_no_repo_pollution` 原文断言 `experiments/trial_ledger.tsv` **必须不存在** —— 那是在「尚无生产账本」时写下的，其**真实意图**是「带 `--no-trial-ledger` 的 E2E 运行不得写入账本」。P10 按任务书第 3 条**授权创建**了生产账本后，「不存在」既不再是事实、也不再是正确的断言目标。改为：① `after` 必须存在（账本是被授权的产物，不应消失）；② `before == after`（逐字节一致 —— 本运行既未创建也未修改它）。这与上游 `changed == []` 的只读纪律是同一条不变式，只是针对一个**允许存在**的文件表达：若运行真写了账本，前后哈希不同即被抓住；若合法存在但未被触碰，则通过。注意此断言**没有**被弱化：它从「不得存在」变成「不得变动」，后者对「运行写账本」这一实际风险**覆盖同样严格**。",
+      "baseline_note": "sha256_before 取自 P4 清单 `added` 区块（本文件 P4 新增，端点为 `9ac237fc…`）—— 由 `_prev_endpoint_hash` 沿 P10 -> … -> P4 链条回退命中。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "PLACEHOLDER_SELF_REFERENTIAL",
+      "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+      "changed": true,
+      "self_referential": true,
+      "reason": "P10 哈希守卫接续：新增 `_phase2_p10_changed_files()`；`_authorized_change` 优先级改为 P10 > P9 > P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P10；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P10 分支，并把 `scripts/quantlab/trials.py` / `scripts/quantlab/evaluation/dsr.py` **首次纳入守卫列表**（二者此前不在任何列表 ⇒ 覆盖缺口）；P4–P8 五个 declared-changes 测试各插入 `successor10` 检查块（最近一期优先）；新增 `test_all_phase2_p10_declared_changes_are_verified` / `test_phase2_p10_does_not_modify_previous_ledgers` / `test_phase2_p10_records_no_protocol_bump`。",
+      "baseline_note": "**自指哈希（self-referential）**：本文件是守卫本体，登记自身 sha256_after 的动作本身即改变文件内容 ⇒ 哈希立刻失效（实测 8 轮不收敛）。故写占位并在 `_SELF_REFERENTIAL_FILES` 中显式豁免（该豁免要求本条目声明自指性质，非静默放行）。",
+      "reason_guard_self_reference": "守卫已把本文件纳入 `_SELF_REFERENTIAL_FILES`；对自指文件只校验「reason 非空 + baseline_note 声明自指」，不校验哈希。"
+    }
+  },
+  "added_note": "以下为 P10 新增文件。",
+  "added": {
+    "scripts/run_dsr_wiring.py": {
+      "sha256": "250814d007e5802959bb5cf66f61d4e6f7e4c776a7b23ccb18a56c54728c76d8",
+      "covered_by_hash_guard": false,
+      "reason": "DSR / Multiple Testing 接线的可复现执行脚本（`--outdir reports/phase2-dsr-01`）。① 取 IS_Train 逐 bar 策略收益（与权益曲线同一套 `pos = target.shift(1)` / 成本口径，DSR 的 Sharpe、矩、样本量三者同源）；② 经 `TrialLedger.record_trial` 把已发生的 MA 交叉参数候选评估登记为 **T-01** trial（幂等：同 trial_id 不重复追加）；③ 用 `dsr_n_from_ledger` 取 N（去重）；④ 组装 `DSRInput` 调 `deflated_sharpe_ratio`，输出 DSR 值 + 五计数 + 中间量（sr_per_bar / se / e_max_z / z_score）+ 公式与文献来源 + `how_to_read` 依据块。不含参数搜索、不含多组比较。位置 `scripts/` 顶层 ⇒ 不在 `code_version` scope（与既有 `scripts/*.py` 惯例一致）。",
+      "note": "产出 `reports/phase2-dsr-01/dsr_evaluation.json` 与生产账本 `experiments/trial_ledger.tsv`（第一条真实 trial）。"
+    },
+    "tests/unit/test_dsr_n_multiple_testing.py": {
+      "sha256": "85459b5ab88277d70532d506af14ecf909e6916364f6f72cf965e5270210ab9f",
+      "covered_by_hash_guard": false,
+      "reason": "用户任务书第 6 条要求的边界测试（**新增文件**）。核心两场景：**① 同一策略换参数重算算不算新 trial** —— `test_same_strategy_different_params_counts_as_new_trial` 断言同 strategy_version 下三组参数 = 3 个 trial（D15 §12.7：参数搜索**不递增** strategy_version，而是产生新 trial），反方向由 `test_duplicate_trial_id_rows_do_not_inflate_n` / `test_same_params_same_trial_id_is_not_a_new_selection_opportunity` 锚定（同一 trial_id 的重复行不得抬高 N）；**② Monte Carlo 不得算作 trial** —— `test_monte_carlo_is_not_a_trial`（1000 次 T-06 后 N 仍 = 1）+ `test_monte_carlo_kind_spec_says_false` + `test_bootstrap_and_stress_and_windows_are_not_trials`（§2.5 强制禁令）。另覆盖：§2.4 矩阵完整性（13 类、只有 T-01/T-02/T-07 计入）、T-13 = UNKNOWN 不得折叠为 False、未知 kind fail-closed、`record_trial` 拒绝自报 counts 标志、五计数分离、§3.3 禁止 N 来源、§20.1 append-only TSV、§20.2 八列、additive 兼容旧 30 列账本。共 18 项。",
+      "baseline_note": "新增文件，`covered_by_hash_guard: false` —— 新文件不改变既有守卫基线；**下一轮**（P11）正式纳入守卫列表（sha256_before 留空 + baseline_note 记录本期 sha256）。"
+    },
+    "reports/phase2-p10-dsr-delivery-notes.md": {
+      "sha256": null,
+      "covered_by_hash_guard": false,
+      "reason": "本轮交付报告（用户「报告只需要」五问的答案）：DSR 现在怎么算的、当前 N 是多少、MA 交叉的 DSR 值、测试结果、新发现缺陷。属报告类产物，不进哈希守卫（与既有 `reports/phase2-p4-walk-forward-audit.md` 等同类）。",
+      "note": "报告类产物：sha256 不登记（与既有审计报告惯例一致）。"
+    },
+    "reports/phase2-p10-changed-files.json": {
+      "reason": "本清单自身。规则与 P4–P9 同：自描述清单条目无法自记录哈希（写入即变），故不登记自身 sha256_after，由守卫跳过后以结构断言覆盖。"
+    }
+  },
+  "regenerated_evidence": {
+    "experiments/trial_ledger.tsv": {
+      "sha256": null,
+      "reason": "**首次创建的生产 trial 账本**（用户第 3 条）。含 1 行：`EXP-20260925-01-ma-first-pass::is-train::12-26`，trial_kind=T-01，counts_toward_dsr_n=True，selection_opportunity=True。这是 DSR N 的第一条真实记录 —— 不是补造历史，是把刚刚真实发生的 MA 交叉评估如实计入。账本为 append-only TSV（§20.1，不建 JSON），schema TRIAL-LEDGER-1.1.0（38 列）。"
+    },
+    "reports/phase2-dsr-01/dsr_evaluation.json": {
+      "sha256": null,
+      "reason": "本轮 DSR 产出摘要：DSR 值 + dsr_n + 五计数 + 输入回显 + 中间量 + 公式/来源 + 「怎么读」依据块。由 `scripts/run_dsr_wiring.py` 写出。"
+    }
+  },
+  "not_modified_evidence": [
+    "scripts/quantlab/evaluation/param_freeze.py",
+    "scripts/quantlab/evaluation/is_validate.py",
+    "scripts/quantlab/evaluation/oos.py",
+    "scripts/quantlab/evaluation/engine.py",
+    "scripts/quantlab/evaluation/contracts.py",
+    "scripts/quantlab/evaluation/governance.py",
+    "scripts/quantlab/evaluation/metrics.py",
+    "scripts/quantlab/evaluation/risk.py",
+    "scripts/quantlab/evaluation/schema.py",
+    "scripts/quantlab/evaluation/status.py",
+    "scripts/quantlab/evaluation/wfa.py",
+    "scripts/quantlab/utils.py",
+    "scripts/quantlab/access.py",
+    "scripts/quantlab/versioning.py",
+    "configs/split_config.yaml",
+    "configs/wf_config.yaml",
+    "configs/search_space.yaml",
+    "knowledge/phase2-canonical-protocol.md"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.5",
+    "protocol_version_after": "1.0.5",
+    "change_class": "NO_CHANGE",
+    "reason": "用户任务书明文「不重新讨论 D1–D15 已经裁定的定义，直接按裁定内容实现」「不开新一轮协议裁定」。本轮**全部**是既有裁定的**实现**：§2.4 Trial Definition Matrix（D2/D3）与 §3.1 DSR N 定义**早已存在且已 RATIFIED**，本轮只是把它们写成代码并接上计算。未产生任何新的语义裁定，故协议保持 1.0.5 不变。特别注意：本轮**未**把 T-11（OOS 终局评估）计入 N —— §2.4 明裁其 counts_toward_dsr_n=false；MA 交叉那次被计入 N 的是它在 IS_Train 上的**参数候选评估**（T-01），不是 OOS 评估本身。",
+    "sha256_after": null,
+    "sha256_before": null,
+    "note": "协议文件未改动 ⇒ 前后哈希相同；此处登记以显式声明「本轮无协议变更」这一事实。"
+  }
+}

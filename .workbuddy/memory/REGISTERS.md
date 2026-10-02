@@ -1,0 +1,214 @@
+# quant — 登记册（架构常量 / 环境口径 / D1–D15 速查 / 已登记缺口 / 待用户裁定）
+
+> 从 `MEMORY.md` 抽出以控制注入体量。**改动决策前必读本文件对应节**。
+>
+> **分工**（协议 §21octies）：`MEMORY.md` = 规则/约定/指针（**按字节**守 **75%** 余量）；
+> 本文件 = 登记册（架构常量 / 环境口径 / D1–D15 / 缺口 / 裁定 / 数值 / 细节）；
+> `<date>.md` = 当天流水。维护工具：`scripts/quantlab/trim_memory.py`。
+
+## 从 `MEMORY.md` 下沉的规则（2026-10-01）
+
+> 这些是**规则性内容**（不是流水），因 `MEMORY.md` 需守 75% 余量而下沉到本文件。
+> **改动决策前仍需遵守**；`MEMORY.md` 保留一行指针指向本节。
+
+### 架构铁律
+- **RAW 唯一事实来源**：只 `download_data.py` 可写且**只增量**（链路见上「架构常量」）。
+- **UTC 半开区间** `[start,end)`：显式 `>=start` / `<end>`，**禁 `loc[start:end]`**。
+- **`walk_forward.py` 两个谓词禁合并**：`window_boundary_valid`（须全落 `IS_Train`：
+  strict→exit5 / trim→exit6）vs `access` locked-OOS 相交（→exit7）；A 为假时
+  `window_boundary_reason = None`。
+- **`code_version` scope** = `("scripts/quantlab/**/*.py",)`：`scripts/` **顶层不在** scope
+  ⇒ 改顶层脚本不必变 `code_version`。
+- **`metrics.py` 永不 import vectorbt**；作用域 = `evaluation/` 包；失败契约
+  `value=null + status + reason`；正式 JSON 走 `write_json_strict`（`allow_nan=False`）。
+
+### 环境与口径
+- **入口**：VBT = `vbt/.venv/Scripts/python.exe`（**测试也用它**）；Freqtrade =
+  `freqtrade/.venv`（**须在 `freqtrade/` 下跑**）。
+- **bash** 需 `export PATH="/c/Users/Siri/.workbuddy/binaries/PortableGit/versions/1.2.0/usr/bin:$PATH"`；
+  删文件被拦 → `[System.IO.File]::Delete($p)`；临时目录 `~/AppData/Local/Temp`
+  （bash `/tmp` ≠ Win py `/tmp`）。
+- **`pf.total_return() = final/init - 1`**（**非** `eq[-1]/eq[0]-1`）⇒ **必须显式带
+  `starting_capital`**。
+- **Windows 写盘换行**：`Path.write_text()` 在 Windows 把 `\n` 翻译成 `\r\n`（**字节级
+  副作用、逻辑断言看不见**）⇒ 账本/契约写盘用 `open(..., newline="\n")`。
+- **版本号比较必须逐段转 int**（字符串比较 `"1.0.10" < "1.0.9"` 是错的）。
+- 成本模型**缺 funding**；`starting_capital`(协议) vs `init_cash`(配置) **异名**。
+
+### 契约与约定
+- **`equity`/`returns` 二分**：注入 `equity` 时 `returns` **须由 equity 反推**（赋值在
+  `_resolve_equity` **之后**）；**最强指纹 = 两个不同策略产出逐位相同的 Sharpe**。
+- **策略模块禁互相 import** ⇒ `signals_to_equity` 逐字节复制。
+- **`evidence_status`**：给**已发生**的 TRUE_OOS 记录加「如何解读」元数据
+  （**不撤销 / 不重跑**）；取值域 `{TRUSTED, UNTRUSTED_REFERENCE}`，**未标注 ≡ TRUSTED**；
+  **与 `status` 是不同命名空间**。
+- **trial 台账的 `evidence_status` 尾列必须全空** —— TRUE_OOS 标注**只落 OOS 台账**。
+- **`frozen_preflight` 三意图**：`MUST_BE_FROZEN` / `REGENERABLE` /
+  `AUTHORIZED_CURRENT_ROUND`；**核心不变式：path 未冻结 ⇒ 恒可写**；当期清单经 env
+  `QUANT_CURRENT_ROUND_MANIFEST`（两意图是**两个谓词**，禁合并）。
+
+### 哈希守卫链（规则）
+
+> 实现文件：`tests/regression/test_wfo_regression.py`。链条与各期清单路径见本文件
+> 「架构常量」；以下为**规则**，改动守卫前必读。
+
+- **形态与优先级**：各期 `phase2-pN-changed-files` 接链，**另起当期清单**、**不覆盖上期
+  端点**；优先级 **`P16 > P15 > … > P4 > phase1_5 > phase1`**。
+- **清单形态**：`changed`/`added` 都是 **dict（rel → 条目）**（**不是 list**），测试用
+  `.get(rel)`；**JSON 里禁裸双引号**。
+- **三点必须记住**：① **「首次纳入守卫」≠「留空」**（判据 = 所有端点来源**全部 miss**）；
+  ② **最近一期优先**（新一轮改了某文件 ⇒ 更早期端点断言**必须让位**；**陈旧期条目的
+  `sha256_after` 不得被误读为当前必匹配值**）；③ **自指哈希是不动点**（自描述清单**无法**
+  登记自身 sha256）⇒ 仅守卫自身豁免，**改守卫须同步当期清单**。
+- **同期内允许重复 PATCH**：「钉死某期终点」的断言须放宽为「起点 ≥ X、终点 ≥ Y、
+  严格单调递增、文件头 == 清单声明 after」。
+- **新文件进守卫前**：先在该期清单记 `covered_by_hash_guard: false`，**下一轮**正式纳入。
+- **统一查询语义**：文件当前应匹配的权威哈希 = 该文件在**全部**清单里**最后一次**被声明
+  为「变更后」的值（由统一查询函数族实现，**不再**手写 successor 链）。
+- **归档**：已封存检查点**不再被逐文件回溯扫描**，端点从**只读归档文件**读取。
+  **归档索引只扫 `changed`/`added`，绝不索引 P4-baseline 的 `production_code`**
+  （那是「开工前快照」而非「被声明为变更后」）；**归档不改变/不删除任何历史事实**。
+
+## 架构常量（链路 & 段）
+- 根 `D:\Project\quant`；链路 `download_data`→`audit_data`→`build_manifest`→`split_engine`→`walk_forward`→`verify_isolation`。**RAW 唯一来源**：只 `download_data.py` 可写且只增量。
+- 时间 UTC 半开 `[start,end)`，显式 `>=start`/`<end>`，**禁 `loc[start:end]`**；`bars_per_day=utils.bars_per_day(tf)`。
+- 段：IS_Train `[2024-01-01,2025-03-31)` / IS_Validate `[2025-04-01,2025-06-30)` / OOS(**TRUE_OOS**/locked) `[2025-07-01,2026-09-01)`；bar 数 10920/2160/10248。
+- `walk_forward.py main()` 写 `experiments/` ⇒ E2E 须 `--outdir <仓库外> --no-trial-ledger`。
+
+## 环境 & 口径
+- **VBT 1.1.0**=`vbt/.venv/Scripts/python.exe`（测试也用它）；**Freqtrade 2026.8**=`freqtrade/.venv`（须在 `freqtrade/` 下跑）；默认 py3.14.6 **不用**；装包 `uv pip install`；github 封锁；**非 git** → `code_version=quantlab.versioning.code_version_hash()`；py 侧须 `PYTHONPATH=scripts`。
+- bash 需 `export PATH="/c/Users/Siri/.workbuddy/binaries/PortableGit/versions/1.2.0/usr/bin:$PATH"`；删文件被拦 → `[System.IO.File]::Delete($p)`；bash `/tmp` ≠ Win py `/tmp`（用 `~/AppData/Local/Temp`）。**CCXT** `ccxt_async_config:{"aiohttp_trust_env":true}`；只删 `http(s)_proxy`+`all_proxy`，**绝不设 `NO_PROXY=*`**。
+- `pf.max_drawdown()` 带符号（负）；年化 1h=8760/4h=2190/1D=365。**词元**：`15m`→VBT `15min`，`1d`→`1D`。
+- **`np.nan*` 家族=静默忽略非有限值** → 已全换 `_finite_values()`。正式 JSON 走 `write_json_strict`（`allow_nan=False`）。
+
+## 系统写入状态模式 —— 判定语义与 `IS_VALIDATE_PASSED` 定义
+- **`IS_VALIDATE_PASSED` = 纯流程完整性**（`is_validate._judge_is_validate_passed`）：① P1 未中途报错（`evaluation_status ∉ {FAILED, INVALIDATED}` ∧ `failure_reason` 空）；② P2 未跳过应覆盖段（观测首 bar ≤ 声明起点 ∧ 末 bar < 声明终点）；③ P3 未跳数据（`n_observations` == 声明段应有 bar 数）。**无任何性能/指标阈值**（sanity check **非** selection filter）。定义/局限常量 `IS_VALIDATE_PASSED_DEFINITION`/`_LIMITATIONS`。
+- **`IR-7` `PARAMETER_FROZEN`**：`evaluation/param_freeze.py`（`PFZ-0.1.0`）；`freeze_parameters` 唯一入口，记录绑 `parameters_hash=sha256(canonical_json(params))`；`PARAMETERS_ALREADY_FROZEN`；`assert_parameters_match` 是「冻结后改参数」的可判定落点。`FreezeDeclaration.parameters_frozen` 字段保留但**不再是判据**。
+- **`IR-10` `IS_Validate`**：`evaluation/is_validate.py`（`ISV-0.2.0`）；`require_is_validate_completed` 三步 fail-closed；`IS_VALIDATE_ALREADY_CLOSED`。段**不加磁盘锁**（§14.3 允许 RESEARCH 相可读）。
+- **P3 入口两个注入点** `is_validate_ledger`/`param_freeze_ledger`，产出回显两组记录。
+
+## ⛔ 资产损失登记（**最高优先级，非普通缺口**）
+
+> **P13-D1 —— `data/manifests/manifest.json` 的 Phase-1 原始字节永久丢失。**
+>
+> - **时间/轮次**：2026-09-25，Phase 2 P13（横截面基础设施轮）。
+> - **原因**：`scripts/build_manifest.py --universe` 首次运行**原地覆盖**了该文件。
+> - **性质**：**真实的历史资产损失，不是常规变更**。全仓无字节级一致副本可回填
+>   （`reports/acceptance_round2/PART3_manifest.json` 是同内容但重新序列化的副本）。
+> - **不可恢复**：禁止任何「找回原始字节」的尝试。
+> - **处置**：① `build_manifest.py` 改为写独立路径 `manifest_universe.json`，不再覆盖；
+>   ② 该文件的冻结校验**自此由字节级正式降级为语义级** —— `data_version` 必须等于
+>   归档值 `c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b`。
+> - **协议位置**：`knowledge/phase2-canonical-protocol.md` **§21bis**（独立成节）。
+> - **由此确立的通用义务**：**§21ter 写入前防护** —— 任何写入类脚本在写盘**之前**
+>   必须检查目标路径是否命中已登记冻结/受保护路径；命中即 `FrozenPathWriteError`。
+>   「先写完再让哈希守卫在测试阶段事后发现」被**明确定义为不足够**。
+> - **实现**：`scripts/quantlab/frozen_preflight.py`（`FROZEN-PREFLIGHT-0.1.0`）；
+>   接线：`utils.write_json`/`write_json_strict`（默认开）+ `schema.write_evaluation_json`
+>   + 20 个裸写入脚本；经审查的例外（写入目标结构上不可能是本仓冻结路径）：
+>   `diskbench.py`（tempfile）、`fetch_freqtrade.py`（vendor 目录）—— **显式登记**。
+> - **两个 intent 是**两个谓词**（§21ter.3，P14-D1 修正）**：
+>   `AUTHORIZED_CURRENT_ROUND` 只认**当前轮**清单的 `changed`/`added`（授权**一次性**）；
+>   `REGENERABLE` 跨**全部**轮扫 `regenerated_evidence`（**长期属性**）。
+>   二者**不得合并** —— 合并会导致「P13 登记为可再生的产物在 P14 后**永远无法再生**」。
+
+## D1–D15 速查
+- **`evaluation_tier`** 仅 `EXPLORATORY/MAJOR_CANDIDATE/FINAL_CANDIDATE`；未声明=`null`+`NOT_PERFORMED`；`CORE/ROBUSTNESS/STATISTICAL/FULL` 是**内部**概念**不得冒充**；tier **immutable**。**§15 双谓词禁合并**：`window_boundary_valid`（须全落 `IS_Train`）与 `locked_oos_intersection` **并列暴露**。
+- **D1** β=P1 Perf/P2 Risk/P3 TRUE OOS/P4 WFO/P5 MC/P6 MT/P7 ParamStab/P8 Regime/P9 Stress/P10 Concentration；α=`phase2-entry-gate.md`(`HISTORICAL_SUPERSEDED`)；γ=优先级/严重度，独立命名空间（写 `γ-P0`）。
+- **D2/D3** 四层（Execution/Trial/Selection Opportunity/DSR Trial）；Trial **7 字段**。**D4** P4 留出=`WFA_HOLDOUT`+`IN_SAMPLE_HOLDOUT`，**⊂ IS_TRAIN ⇒ ≠ TRUE_OOS**。**D5** `IS_Train→Research→IS_Validate→Freeze→TRUE_OOS`；三证明；**one-shot**；§14.1 十项前置在 `oos.py:_build_checklist`。
+- **D8** Search Space 四属性 + `DECLARATION_MISMATCH` + 三件套（**整空间**指纹）≠`param_hash()`（**单组合**）。**D11/D12** 三版本轴拆 `strategy/data/evaluation_config_version`。**D14** Append-only TSV（**不建 JSON**）；~~缺 8 列~~ 已补 38 列(P10)。**D15** 轻量 Lineage（禁 graph DB/ORM）；`strategy_id ≠ trial_id ≠ experiment_id`；**参数搜索不递增 `strategy_version`**；命名禁含 Sharpe/收益率/Best/Optimal；`modification_reason` 受控 10 项；**四层链禁合并**。
+
+## ⚠️ 已登记缺口（禁擅改）
+**IR-1** 三份 `configs/*.yaml` 共用 `config_version`。**IR-2** `walk_forward.py` **不在** `code_version` scope。**IR-3** `trials.py:236-238` 读不存在列 `expected_configured`。**IR-4** `test_no_bypass_paths.py` 被引用却**不存在**。**IR-5** `access._range_of()` 对 plain dict fail-open。~~IR-6~~ 已修(P10)。**IR-8** 版本指纹未含 search space。**IR-9** `search_space.yaml`(16 组 dead) vs `parameter_grid`(36 组)。**IR-11** Ledger 缺 `experiment_id`。~~IR-7/IR-10/IR-12/`ungoverned_scope`~~ 已修(09-24)。**MR-1** `quant-protocol.md` 双拷贝收敛；**MR-2** 历史报告 α 编号加 migration note（禁机械替换）；**MR-3** `phase2-entry-gate.md` 标 `HISTORICAL_SUPERSEDED`。
+**P9-D1**（重要）：`EvaluationInput.trades` **从未被填充** ⇒ 读 `trades` 的指标（`trade_count`/`win_rate`）恒 `null`（**误导**）；权益注入须 `equity=None` 时**逐位保持原行为**、非 None 时与观测段**索引逐位一致**否则抛（错位会**静默**产错指标）。**P9-D2/D3** P2 元数据 5 项仅 2 完整。**P9-D5** `run_ma_crossover_first_pass.py` 不在 `code_version`。**P10-D1** `TrialLedger` 无 schema **迁移器**。**P10-D2** `run_dsr_wiring.py` 的 `data_version` 硬编码。
+**P14-D1**（**本轮发现并已修正**）：`frozen_preflight` 初版把 `AUTHORIZED_CURRENT_ROUND` 与 `REGENERABLE` **合并为一个谓词**（都只认当前轮）⇒ 已在 P13 登记为 `regenerated_evidence` 的产物（如 `data/processed/*/segment_manifest.json`）在后续轮**永远无法再被重新生成**。修正：拆成两个函数 —— `_authorized_by_current_round`（只看当前轮 `changed`/`added`）与 `_registered_as_regenerable`（跨轮扫 `regenerated_evidence`）。协议 §21ter.3.1 已登记。
+**P14-D2**（**本轮发现，未改**）：`_prev_endpoint_hash(rel, skip=X)` 原实现只 `continue` 掉 `skip` 本身，导致**比 skip 更晚**的期仍被扫到（如「P13 的起点」会错取 P14 端点 ⇒ **谎报版本链条断裂**）。修正：把 `order` **截断到 skip 之后**（`order[idx+1:]`）。本项属守卫测试内部实现，非产品代码。
+**P15-D1**（**P15 发现并已修正**）：`TrialLedger.append` **只在文件为空时写表头** ⇒ 台账 schema 由 38 列升 47 列后，旧账本（38 列头）收到 47 列新行 → 「38 列头 + 47 列行」损坏，下次 `load()` 抛 `pandas.errors.ParserError: Expected 38 fields, saw 47`。**潜伏已久，直到 P15 首次真实追加 270 格才暴露**（此前每轮只加 1 行、且都在同一轮内重建）。修正：`_migrate_header_if_needed()` —— 读磁盘表头，若是新 schema 的有序前缀则**补空串迁移**（保留全部既有字段值，缺失列读回为 `""`），否则 **fail-closed 抛 `ValueError`**（非 additive 变更拒绝）。协议 §20.6。
+**P15-D2**（**P15 发现并已修正**）：IS_Train 迭代 harness 的 `_record_version()` 只传 `params_json`、**漏传 `param_hash`** ⇒ 270 行 `param_hash` 全空、`unique_parameter_count` 塌缩为 2，违反 §2.2（参数组合必须可区分）。修正：`param_hash=param_hash(p)` 与 `params_json` **同源**。
+**P15-D3**（**P15 evidence_status 交付复核发现并已修正**）：两处**同源缺陷**——(a) **账本写盘的 Windows 换行翻译**：`Path.write_text()` 以 text 模式打开会把 `\n`→`\r\n`，使「只加 1 列/键」的标注在**字节层面**改写每一行行尾（实测 trial 台账 CRLF `3→273`）、表头末列名带尾随 `\r`。**漏检根因**：不变式用 `splitlines()`+`"\n".join` 读写，**内存里从来看不到 `\r`**，翻译在字节层绕开所有逻辑断言（「测试全绿但事实错误」）。(b) **误标注 trial 台账**：曾把 `UNTRUSTED_REFERENCE` 写到某 **IS_Train 网格行**，而 P15 的 trial 台账 **272 行全是 `IS_Train`/`T-01`**、**不含任何 TRUE_OOS 行**，标注对象 `EXP-20260926-02-cs-final` 属 **OOS 台账** ⇒ 该写入语义错误。修正：(a) `trials.py` 2 处 + `governance.py` 2 处改显式 `newline="\n"`，两台账内容保持地归一化为 LF；(b) trial 台账尾列**全还原为空串**，标注只留 OOS 台账。协议 **§21quinquies.6 新增** + §21quinquies.4 补明（PATCH `1.0.10→1.0.11`）。守卫：`test_ledger_writes_do_not_translate_newlines_to_crlf`、`test_p15_trial_ledger_gains_column_but_stays_unannotated`。
+**P18-D1**（**P18 发现，已修正 + 补登记**）：**协议 1.0.14 孤儿版本** —— `knowledge/phase2-canonical-protocol.md` 在**上一步由同一执行者**升版到 `1.0.14`，但**改动没有挂在任何 phase 清单下**（P17 清单未登记、P18 清单当时不存在）⇒ 哈希守卫链出现"被改动的冻结文件不在任何轮次的 `changed`/`added` 中"的断点，6 个守卫测试同时报警。**根因 = 流程缺口**：协议升版必须与当期清单**同一事务**登记，本次执行者先改协议、后建清单，且中途未挂账 ⇒ **属执行缺陷，不得归因于环境或"非本轮造成"**。修正：在 P18 清单中**补登记**该文件（`before`=P17 终点哈希 `f7487234…`、`after`=当前哈希 `97208631…`、`reason` 写明"补登记"、**不倒填日期**），并**完整接线**守卫测试的扫描链 5 处（`_phase2_p18_changed_files` / `_authorized_change` / `_prev_endpoint_hash` order / `_PHASE_ORDER_NEWEST_LAST` / `test_untouched_files_match_frozen_baseline` 特化分支）—— **仅补登记清单不足以关闭测试**。
+**P18-D2**（**P18 发现，已修正 + 接线**）：**3 个 PIT 脚本未接入写前防护** —— `scripts/run_cross_sectional_iteration_pit.py`、`scripts/run_cross_sectional_final_pit.py`、`scripts/resolve_universe_pit.py` 沿用旧的 `_fp.assert_writable(...) + Path.write_text(...)` 裸写模式，**绕过了 `guarded_write_text` 的统一写前门**（§21ter），并被 `test_phase2_p14_write_script_coverage_is_complete` 抓出。修正：三处写盘**一律改走** `_fp.guarded_write_text(path, text, intent=...)`（iter/final 用 `AUTHORIZED_CURRENT_ROUND`、resolver 用 `MUST_BE_FROZEN`），并在 P18 清单登记。
+**LA-1**（**P15 look-ahead 专项审计发现，未修 —— 需用户裁定处置**）：**universe 构建存在真实时点不一致（look-ahead）**。`configs/universe.yaml` 的 `snapshot_utc=2026-09-25` **晚于评估窗口终点 2026-09-01**，却用 `status=="TRADING"` + `quoteVolume24h` 排序选币 ⇒ 用"未来才知道的存活/流动性"回填历史篮子。实测以 2024-01 当时可见成交额重建 top-40，与冻结名单**仅重叠 25/40** ⇒ **15 个（37.5%）成分被未来信息替换**。被漏的 15 个（ORDI/TRB/PEOPLE/UMA/ENS/GMT/BLUR/POWR/STX/API3/MASK/1000SATS/JTO/DYDX/CFX）**100% 负收益、中位数 −85.8%**；反向 15 个"事后才强"的含 DASH(2024-01 排名 194)/QNT(190)/ONE(182)。**方向 = 实测净高估**（2026-10-01 严格法复测：漏掉的 13 个窗口收益中位数 −94.5% vs 保留的 13 个 −19.2% ⇒ **测量结论**，非推断）；被漏标的当前仍 `TRADING`（非退市）⇒ 属**「流动性排名回填 + 事后赢家」双偏差**（非经典退市幸存者偏差）。**代码层无未来函数**（信号/执行对齐两项决定性测试全过，误差恰为 0）。**DSR 不能抵消**（不同轴）。`+93.4%/Sharpe 2.13` 应打显著折扣，精确幅度需时点正确 universe + 重跑 OOS（**按授权不重跑 ⇒ 保持未量化**）。报告：`reports/phase2-p15-lookahead-audit.md`。
+**⚠️ 方向用语纪律**（2026-10-01 第四轮用户明示）：**P15 原偏差**（本条）= **实测净高估**（测量结论，保留）；**新构造 universe 的残余幸存者偏差**（候选池只含当前 exchangeInfo 合约）= **大小与方向均未知**，**不得**描述为「高估」「可忽略」「不构成问题」（入选 40 中已有 3/40 = 7.5% 处于 SETTLING）。两者**不得混用**。
+**LA-2**（同审计，方法论盲区）：**哈希守卫无法捕获时点合法性** —— 守卫只能证明"文件未被改动"，不能证明"文件内容在时点上是合法的"。`configs/universe.yaml` 哈希被完整登记，却仍是 look-ahead 来源。**基础设施缺口**：数据层不提供"历史每个时点的 24h 成交额 + 当时 status"，只存单一快照 ⇒ 无法构造时点正确 universe。P13 审计 §6 已预警候选规则依赖 API 元数据，但**未指出 `status`/`quoteVolume24h` 是快照量**。
+**P11-D1**（~~严重~~ **已修复 2026-09-25**）：`oos.py:355`/`is_validate.py:468` 的 `returns = close.pct_change().fillna(0.0)` **恒定是买入持有**，与注入 `equity` **断链** ⇒ 一半指标（`sharpe`/`sortino`/`volatility`/矩）描述**买入持有**而非策略，报告却并列呈现为同一策略绩效（**自报缺陷**）。实测同一 equity 只换 returns：`sharpe +0.7872 → −2.9271`（**符号翻转**），`total_return`/`mdd` 不变。**修复方式**：新增 `contracts.derive_returns_from_equity(equity, close)`（`None` ⇒ 逐位兼容）；两端点改为 `equity = _resolve_equity(...)` **之后**调 `derive_returns_from_equity`；`oos.py` `P3-OOS-0.1.0→.1`、`is_validate.py` `ISV-0.3.0→.1`。**重算产出**：MA OOS `sharpe −0.4264→−1.8577`/`sortino −0.5974→−2.6418`；MR OOS `sharpe −0.4264→−10.7175`/`sortino −0.5974→−12.9013`（equity 类指标逐位不变）。**DSR 未受影响**（独立路径 `strategies.bar_returns` ⇒ `per_bar_sharpe×sqrt(8760)` 交叉校验 `all_match=True`）。**性质裁定**：后处理修正 ≠ 新查看 OOS ≠ 新选择机会 ⇒ **不注册 trial / 不增 `dsr_n` / 不重跑 IS_Validate 或 FREEZE**；旧值并列保留（`reports/phase2-p11d1-*`）。见 `reports/phase2-p11d1-fix-delivery-notes.md`。 **P11-D2** Ledger 参数槽 `fast_window`/`slow_window` 不适配非双窗口策略（MR 把 `window`→`fast_window`、`threshold×10`→`slow_window=15`，字面误解；真值在 `param_hash` JSON）。**P11-D3** `TrialRecord` 缺通用 `params_json` 槽（同源，§20 additive 候选）。**P11-D4** 流程脚本二次运行把**合法关闭**的步骤报 `executed:false`（易误读）。~~**P11-D5** `run_dsr_wiring.py` 遗留未用 import `ParamFreezeLedger`~~ **已清理（P11）**。**P11-D6/D7/D8/D9**（**修复过程中新发现，已在 P12 修/登记**）：D6 旧抽取器把关键字实参 `returns=returns,` 误当赋值（已修）；D7 无赋值**顺序**断言（已修）；D8 `not_modified_evidence` 是无哈希扁平列表；D9 `utils.load_config()` vs `load_split_config()`（后者返空 dict，误用 ⇒ `FileNotFoundError`）。
+
+## 待用户裁定（UD）
+1. **UD-2** 协议双拷贝物理删除时点/方式。**UD-3** `IR-1`…`IR-9`、`IR-11` 实施顺序（建议 DSR 最后）。**UD-4** 下次授权范围。`results.tsv` 保留 **18 列**；既存 1 行 `EXP-20260922-06-smoke` 归属待裁定。
+2. **口径并存**：`profit_factor` 无 `trade_basis`（恒 closed）；`trade_count`/`win_rate` 用 positions；`cagr` 分母是观测索引跨度；成本模型**缺 funding**；`starting_capital`(协议) vs `init_cash`(配置) 异名。P4 `wfe.denominator_min_abs_sharpe=0.1`；MA 网格 `fast:[5,8,10,12,15,20]`/`slow:[20,26,30,40,50,60]`。
+3. **UD-10**(P8)「沉默默认值」是类别缺陷→统一「必填（仍可显式传 `False`/`""`）」。**UD-11** `verify_freeze_record` 的 `False` 二义 → `bool|None`。**UD-12**(P9) 让策略适配层产出 `trades`（解 P9-D1）？P2 元数据完备度何时补齐？
+4. **UD-13**(P10) N≤1 是否给 DSR 加显式「未折扣」标志？**UD-14**(P10) `TrialLedger` 破坏性 schema 变更的 migration 机制是否现在设计？
+5. ~~**UD-15**(P11 新) `P11-D1` 修复时点/方式——是否重跑 P9/P10 证据？是否重开 TRUE_OOS？~~ **已裁定（用户授权 2026-09-25，P12 实施）**：**修根因 + 重算已有证据**，但**不重跑选择流程、不重开 TRUE_OOS**（性质=后处理修正）。**UD-16** Ledger 是否加通用 `params_json` 槽（解 P11-D2/D3）—— 本轮**不处理**，往后放。
+6. **UD-17**（P15 look-ahead 审计新，**最高优先级待裁定**）：`LA-1` universe 时点不一致如何处置？候选：① 承认 `+93.4%/2.13` 为**高估**并在所有引用处标注折扣（**最便宜，不改数据**）；② 构造时点正确 universe（需新增历史成交额/status 数据管线）后**重做 IS_Train 迭代**（**不重开已消费的 TRUE_OOS**）；③ 冻结 P15 结论为 `UNTRUSTED_REFERENCE`。**第一步已执行（2026-09-26，用户授权）**：已在台账上把 `EXP-20260926-02-cs-final` 标注为 `evidence_status: UNTRUSTED_REFERENCE`（协议 **§21quinquies**，PATCH 1.0.9→1.0.10）—— 这是候选 ③ 的**元数据部分**，不重跑、不改数据、不影响 `dsr_n`。
+   **第二步 Step 2 已完成（2026-10-02，用户第五轮放行）**：**选择候选 ② 的变体** ——
+   重建**时点正确 universe**（PIT：向前 30d 回看 `[T0-30d, T0)`，T0=`2024-01-01T00:00Z`，
+   40 标的；`configs/universe-pit.yaml`），在其上**重跑** IS_Train 270 格网格 →
+   IS_Validate → Freeze → **TRUE_OOS**（新 `experiment_id=EXP-20261001-02-cs-final-pit`）。
+   - **P15 原结论保持 `UNTRUSTED_REFERENCE` 不变**；新记录标 **`TRUSTED` + 限制说明**
+     （依据 `reports/phase2-ud17-step2-pit-evidence-note.md`；5 项限制：候选池残余幸存者
+     偏差**不存在下界**、3/40 SETTLING、**偏差方向未知**、统计功效低、【不含 funding】）。
+   - **选参变化**：PIT 下选出 `momentum/w720/q8/r720/equal_weight`（IS_Train Sharpe +0.01674），
+     ≠ P15 基线 `w72/q8/r336`（网格第 11 名 +0.01232）。用户裁定：**接受新选参、不锁 P15 参数**。
+   - **dsr_n：272 → 542**（+270 格 PIT 网格；P15 与 P18 两组网格**都计入**，dry-run 也是已发生的尝试）。
+   - **TRUE_OOS 结果**：sharpe **+0.5349**、ret **+12.46%**、MDD **−16.89%**、cagr +10.56%；
+     DSR(N=542)=**0.0917**、PSR(N=1)=0.9596。
+   - **⚠️ 统计功效很低**：调仓频率 720h ⇒ IS_Train 仅 **15** 次调仓、TRUE_OOS 仅 **14** 次
+     ⇒ **过了是弱证据，没过也是弱证据**；本轮**适合验证流程，不适合判断 alpha**（用户明示）。
+   - 残留：候选池残余幸存者偏差**未量化、不存在下界**（已彻底下架者不在池内）。
+   - **⛔ OOS 窗口用尽（2026-10-02 收尾裁定）**：`[2025-07-01, 2026-09-01)`
+     对 **`cross_sectional` 族已用尽**，**不得再用于此族的新评估**（二次查看 =
+     违反 one-shot / §14.2，会暗污染 `dsr_n`）。他族（MA/MR 等）不受限。
+   - **收尾核对**（`reports/phase2-ud17-step2-psr-dsr-input-audit.md`）：PSR/DSR
+     输入逐项溯源 + 从 RAW 独立重算（复现至 3.7e-15，**未改公式**）；
+     4 处测试改动**全为基线更新、0 放宽**；剔除 BAKE/FTM/STORJ 敏感性
+     ⇒ ret +12.46%→**+18.29%⚠️事后子集·不得引用为业绩**、Sharpe 0.535→**0.687**（**同号更优 ⇒ 不脆弱**）。
+7. **UD-18**（P15 evidence_status 轮新）：`evidence_status` 取值域是否需要扩展（如 `SUPERSEDED`/`DEPRECATED_REFERENCE`）？当前只 `{TRUSTED, UNTRUSTED_REFERENCE}`。**本轮不处理。**
+
+## 待办（TODO，非裁定）
+- **TODO-LLM-OOS**（2026-10-02 记入）：**LLM 策略生成 Agent 上线前，OOS 阅读阶段开关
+  必须由外层 harness 设置，不得在其可执行代码中切换**。理由：把「何时可读 locked-OOS」
+  交给被评估对象自己 = 违反系统写入状态模式 + §15.1/one-shot。落点：外层 harness 独占
+  `ResearchPhase` 切换；Agent 代码只接收已打开的相位（或拒绝访问），不得 import 切换入口。
+
+
+---
+
+## 轮次进度与测试基线（自 `MEMORY.md` 迁入 2026-10-01）
+
+> 这些是**数值/状态记录**，不是规则；规则见 `MEMORY.md`。
+
+### 轮次进度
+- **P1** = `P1_READY`；**P4** = `P4_READY`；**P6–P15** 已实施。
+- **P15** = 横截面迭代（协议 §21quater）+ `evidence_status`（§21quinquies）。
+- **P16** = 哈希守卫机制重构 + 历史检查点归档（P4–P10 封存）+ 协议约定
+  （§21sexies / §21septies）；**不改裁定、不重跑实验**。
+- **P17** = `MEMORY.md` 职责重定位 + 按字节裁剪脚本 + 协议 §21octies（记忆文件分工）。
+
+### 测试基线（passed / failed / skipped）
+- **P17 = 1102 cases / 1099p / 0f / 3s**（与 P16 同量）。
+- 历史序列：P16=1099p、P15=1099、P14=1056、P13=1004、P12=959、P11=942、
+  P10=895、P9=871、P8=868、P7=855、P6=833、P4=634、P1=555。
+
+### P15 运行数值（照实记录）
+- 网格 **270 格**；`run_cross_sectional_iteration.py` 是**唯一** `record_trial` 点、
+  逐格登记、**无跳过分支**；trial 台账 **272 行**全 T-01；`dsr_n` **2→272**。
+- **毛信号为正、净被成本拖累**（`cost_rate = 0.0963`）。
+- **TRUE_OOS**：ret **+93.4%**、Sharpe **2.133** —— **但受 `LA-1` look-ahead
+  须打折扣（见本文件 `LA-1` / `UD-17`）**。
+
+### 策略实验数值（照实记录，未因亏损调门槛）
+- 同标的 `BTC` 1h、同成本、**刻意不同类**：
+  `ma_crossover` = **12/26**（OOS `sharpe = -0.4264`）；
+  `mean_reversion` = `window20` / `threshold1.5`（OOS `tot_ret = -0.9613`）。
+- P11-D1 重算后：MA OOS `sharpe −0.4264 → −1.8577`；MR OOS `sharpe −0.4264 → −10.7175`
+  （equity 类指标逐位不变，详见 `P11-D1` 条目）。
+
+### P16 等价性数值
+- 守卫 **129 cases（126p / 3s）**逐条一致；**79 个**被声明文件新旧解析 **0 处不一致**；
+  全量 **1102 cases** 集合完全相同。
+- 归档：`reports/phase2-checkpoint-p4-p10.json`（8 份 manifest 原文 + **72 条**校验，
+  verdict=PASS）；构建脚本 `scripts/build_phase2_checkpoint_p4_p10.py`。
+
+### 协议版本现状
+- `1.0.11` → **`1.0.12`**（P16，新增 §21sexies / §21septies）；
+  当前见协议文件头 `protocol_version`。

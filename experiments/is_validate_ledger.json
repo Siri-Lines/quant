@@ -1,0 +1,108 @@
+{
+  "is_validate_records": [
+    {
+      "record_kind": "IS_VALIDATE_COMPLETED",
+      "experiment_id": "EXP-20260925-01-ma-first-pass",
+      "segment": "IS_Validate",
+      "executed_at": "2026-09-25T02:02:55+00:00",
+      "written_by": "SYSTEM",
+      "is_validate_version": "ISV-0.3.0",
+      "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "66f8f226bbad0e9b17e3dc94022ec8ea1110fa9b3b15f78ea1da38036aaf3a78",
+      "declared_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "observed_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-29T23:00:00+00:00"
+      },
+      "n_observations": 2160,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "result_hash": "1c0a5cb94ee877c435faf0338635759a44b60d6f562806df15c7376d372b1a0f",
+      "passed": true,
+      "passed_reasons": [],
+      "passed_definition": "IS_Validate 阶段被完整执行、未中途报错、未跳过应覆盖的数据段 -> PASSED。纯流程完整性检查，不含任何性能/指标阈值。",
+      "status": "COMPLETED"
+    },
+    {
+      "record_kind": "IS_VALIDATE_COMPLETED",
+      "experiment_id": "EXP-20260925-02-mr-second-pass",
+      "segment": "IS_Validate",
+      "executed_at": "2026-09-25T04:16:12+00:00",
+      "written_by": "SYSTEM",
+      "is_validate_version": "ISV-0.3.0",
+      "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "2738f081d4973ef0dfcedcffe979e26dcb025521c58fa453179183d87fd2040d",
+      "declared_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "observed_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-29T23:00:00+00:00"
+      },
+      "n_observations": 2160,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "result_hash": "b0c715b5810abbfdf9837dc5cfc62e21f5eb9ee2517d4f38189a09300a6352fe",
+      "passed": true,
+      "passed_reasons": [],
+      "passed_definition": "IS_Validate 阶段被完整执行、未中途报错、未跳过应覆盖的数据段 -> PASSED。纯流程完整性检查，不含任何性能/指标阈值。",
+      "status": "COMPLETED"
+    },
+    {
+      "record_kind": "IS_VALIDATE_COMPLETED",
+      "experiment_id": "EXP-20260926-02-cs-final",
+      "segment": "IS_Validate",
+      "executed_at": "2026-09-26T04:31:55+00:00",
+      "written_by": "SYSTEM",
+      "is_validate_version": "ISV-0.4.0",
+      "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "99ec7f6c129e20990159831796411d938124bd25faf717df36c49c8c09138a3e",
+      "declared_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "observed_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-29T23:00:00+00:00"
+      },
+      "n_observations": 2160,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "result_hash": "fcde5213020676af2eed4b206f4fe678784deccba99cba6e944392081d836128",
+      "passed": true,
+      "passed_reasons": [],
+      "passed_definition": "IS_Validate 阶段被完整执行、未中途报错、未跳过应覆盖的数据段 -> PASSED。纯流程完整性检查，不含任何性能/指标阈值。",
+      "status": "COMPLETED"
+    },
+    {
+      "record_kind": "IS_VALIDATE_COMPLETED",
+      "experiment_id": "EXP-20261001-02-cs-final-pit",
+      "segment": "IS_Validate",
+      "executed_at": "2026-10-02T04:19:21+00:00",
+      "written_by": "SYSTEM",
+      "is_validate_version": "ISV-0.4.0",
+      "data_version": "41e8ca7da29f95c55e22df102f7101dc305c9313ef47f86b6bae01255cf369bd",
+      "configuration_version": "CONFIG-20260922-V01",
+      "code_version": "3c8667e9a60d88b4b421f436e4279dcbc6d0bec5010024635c16eb3f2a32cd29",
+      "declared_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-30T00:00:00+00:00"
+      },
+      "observed_range": {
+        "start": "2025-04-01T00:00:00+00:00",
+        "end": "2025-06-29T23:00:00+00:00"
+      },
+      "n_observations": 2160,
+      "evaluation_status": "INSUFFICIENT_DATA",
+      "result_hash": "e496a621d559aeb64991cf6f4c4ad2655d4b79228b01ae1b619ce0a061804151",
+      "passed": true,
+      "passed_reasons": [],
+      "passed_definition": "IS_Validate 阶段被完整执行、未中途报错、未跳过应覆盖的数据段 -> PASSED。纯流程完整性检查，不含任何性能/指标阈值。",
+      "status": "COMPLETED"
+    }
+  ]
+}

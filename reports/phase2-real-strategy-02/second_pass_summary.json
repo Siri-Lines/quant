@@ -1,0 +1,111 @@
+{
+  "strategy_id": "mean_reversion",
+  "strategy_version": "mean_reversion-0.1.0",
+  "strategy_family": "mean_reversion",
+  "contrast_with": {
+    "previous_strategy_id": "ma_crossover",
+    "previous_family": "trend_following",
+    "why_different": "趋势跟随押注「偏离会延续」，均值回归押注「偏离会回归」—— 同一标的上收益序列符号/分布不同，构成一次真正独立的选择机会"
+  },
+  "experiment_id": "EXP-20260925-02-mr-second-pass",
+  "trial_id": "EXP-20260925-02-mr-second-pass::is-train::20-1.5",
+  "trial_kind": "T-01",
+  "parameters": {
+    "window": 20,
+    "threshold": 1.5,
+    "exit_threshold": null,
+    "allow_short": true
+  },
+  "symbol": "BTC/USDT:USDT",
+  "timeframe": "1h",
+  "costs": {
+    "fees": 0.001,
+    "slippage": 0.0005
+  },
+  "starting_capital": 10000.0,
+  "protocol_version": "1.0.5",
+  "steps": {
+    "is_train": {
+      "declared_range": {
+        "start": "2024-01-01T00:00:00+00:00",
+        "end": "2025-03-31T00:00:00+00:00"
+      },
+      "n_bars": 10920,
+      "n_bars_in_market": 2922,
+      "n_bars_long": 1394,
+      "n_bars_short": 1528,
+      "n_position_changes": 2037,
+      "total_turnover": 2044.0,
+      "total_cost_rate": 3.066,
+      "total_return": -0.9620185563712342,
+      "per_bar_sharpe": -0.08498363712469136,
+      "skewness": -1.3045168819705442,
+      "kurtosis_raw": 31.631675851489106,
+      "n_observations": 10920,
+      "note": "参数直接取常见值，未做搜索（授权明确不要搜索）"
+    },
+    "is_validate": {
+      "executed": false,
+      "error_type": "IsValidateAlreadyClosed",
+      "error": "IS_VALIDATE_ALREADY_CLOSED: experiment_id='EXP-20260925-02-mr-second-pass' 的 IS_Validate 已由系统执行过（闭环）。协议 §5.2 第 5 条禁止反复读取验证窗口形成隐性 selection loop；撤销**不会**重新开放该窗口，如需重新验证请新建 Experiment ID（协议 §14.2 同源规则）。"
+    },
+    "freeze": {
+      "executed": false,
+      "error_type": "ParametersAlreadyFrozen",
+      "error": "PARAMETERS_ALREADY_FROZEN: experiment_id='EXP-20260925-02-mr-second-pass' 的参数已由系统冻结过。协议 §14.2 规定 TRUE_OOS 之后不得修改策略参数；同理，**冻结之后如需调整参数必须新建 Experiment ID**。撤销不会重新开放冻结窗口 —— 否则「撤销 + 换参数重冻结」将绕过本条。"
+    },
+    "true_oos": {
+      "executed": false,
+      "error_type": "EvaluationAlreadyPerformed",
+      "error": "OOS_ALREADY_EVALUATED: experiment_id='EXP-20260925-02-mr-second-pass' 已评估过 TRUE_OOS（已于 2026-09-25T04:16:12+00:00 评估）。须新建 Experiment ID（协议 §7.3 / §14.2）。"
+    }
+  },
+  "trial_registration": {
+    "ledger_path": "D:\\Project\\quant\\experiments\\trial_ledger.tsv",
+    "trial_id": "EXP-20260925-02-mr-second-pass::is-train::20-1.5",
+    "trial_kind": "T-01",
+    "trial_added_this_run": true,
+    "already_registered": false,
+    "counts_toward_dsr_n": true,
+    "selection_opportunity": true,
+    "operation": "单次 IS 网格回测（固定窗、固定组合）",
+    "reason": "单次参数候选评估，直接影响选择",
+    "why_t01_not_t11": "登记的是**参数候选评估**那一次（T-01，选择机会 ∈ N）。TRUE_OOS 是验证而非选择（T-11，§2.4 明确 counts_toward_dsr_n=false）；把验证算成「又试了一个」会虚增 N。",
+    "row_performance": {
+      "sharpe_per_bar_is_train": -0.08498363712469136,
+      "total_return_is_train": -0.9620185563712342,
+      "max_drawdown_is_train": -0.962193829614839
+    }
+  },
+  "dsr_n": {
+    "execution_count": 2,
+    "trial_count": 2,
+    "unique_parameter_count": 2,
+    "selection_opportunity_count": 2,
+    "dsr_n": 2,
+    "dsr_n_status": "COMPUTED",
+    "dsr_n_source": "trial_ledger(unique trial_id with counts_toward_dsr_n==true; rows_true=2, unique_ids=2)",
+    "dsr_n_definition": "dsr_n = COUNT(unique trial_id WHERE counts_toward_dsr_n == true)。计数单位是唯一 trial_id，不是 dataframe 行数、不是窗口数、不是执行次数。",
+    "dsr_n_definition_version": "DSR-N-1.0.0",
+    "counts_toward_dsr_n_true_rows": 2,
+    "counts_toward_dsr_n_unknown_rows": 0,
+    "forbidden_n_sources_note": [
+      "len(df)",
+      "number of windows",
+      "number of executions",
+      "number of rows",
+      "number of simulations"
+    ],
+    "history_has_unknown_rows": false,
+    "historical_dsr_n": "NOT_APPLICABLE",
+    "ledger_path": "D:\\Project\\quant\\experiments\\trial_ledger.tsv"
+  },
+  "dsr_n_before_this_run": 1,
+  "trial_rows_before_this_run": 1,
+  "pre_state": {
+    "is_validate_ledger.json": true,
+    "param_freeze_ledger.json": true,
+    "oos_evaluation_ledger.json": true,
+    "trial_ledger.tsv": true
+  }
+}

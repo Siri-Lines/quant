@@ -1,0 +1,5337 @@
+{
+  "generated_at": "2026-09-25T12:05:09+00:00",
+  "raw_dir": "D:\\Project\\quant\\data\\raw\\binance\\futures",
+  "total_checks_per_file": 22,
+  "readonly_verification": {
+    "check": "no_raw_mutation",
+    "status": "PASS",
+    "detail": "审计前后 RAW 快照一致=True（文件数 46 -> 46）"
+  },
+  "files": [
+    {
+      "symbol": "BTC/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BTC_USDT_USDT-1h-futures.parquet",
+      "file_size": 1013611,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "BTC_USDT_USDT-1h-futures.parquet (1013611 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ETH/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ETH_USDT_USDT-1h-futures.parquet",
+      "file_size": 991092,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ETH_USDT_USDT-1h-futures.parquet (991092 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "SOL/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\SOL_USDT_USDT-1h-futures.parquet",
+      "file_size": 838384,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "SOL_USDT_USDT-1h-futures.parquet (838384 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ZEC/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ZEC_USDT_USDT-1h-futures.parquet",
+      "file_size": 767093,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ZEC_USDT_USDT-1h-futures.parquet (767093 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "XRP/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\XRP_USDT_USDT-1h-futures.parquet",
+      "file_size": 822475,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "XRP_USDT_USDT-1h-futures.parquet (822475 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "NEAR/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\NEAR_USDT_USDT-1h-futures.parquet",
+      "file_size": 637142,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "NEAR_USDT_USDT-1h-futures.parquet (637142 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "DOGE/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\DOGE_USDT_USDT-1h-futures.parquet",
+      "file_size": 968890,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "DOGE_USDT_USDT-1h-futures.parquet (968890 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "SUI/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\SUI_USDT_USDT-1h-futures.parquet",
+      "file_size": 892776,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "SUI_USDT_USDT-1h-futures.parquet (892776 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "LTC/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\LTC_USDT_USDT-1h-futures.parquet",
+      "file_size": 685001,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "LTC_USDT_USDT-1h-futures.parquet (685001 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "UNI/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\UNI_USDT_USDT-1h-futures.parquet",
+      "file_size": 702220,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "UNI_USDT_USDT-1h-futures.parquet (702220 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "WARN",
+          "detail": "|收益|>30% 的 bar 数=1",
+          "extremes": [
+            {
+              "at": "2024-02-23T14:00:00+00:00",
+              "return": 0.5462885738115097
+            }
+          ]
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 21,
+        "WARN": 1,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "WARN"
+    },
+    {
+      "symbol": "LINK/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\LINK_USDT_USDT-1h-futures.parquet",
+      "file_size": 794661,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "LINK_USDT_USDT-1h-futures.parquet (794661 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "1000PEPE/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\1000PEPE_USDT_USDT-1h-futures.parquet",
+      "file_size": 1270244,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "1000PEPE_USDT_USDT-1h-futures.parquet (1270244 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "WARN",
+          "detail": "|收益|>30% 的 bar 数=1",
+          "extremes": [
+            {
+              "at": "2024-11-13T13:00:00+00:00",
+              "return": 0.3280221402214021
+            }
+          ]
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 21,
+        "WARN": 1,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "WARN"
+    },
+    {
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BNB_USDT_USDT-1h-futures.parquet",
+      "file_size": 833933,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "BNB_USDT_USDT-1h-futures.parquet (833933 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "BCH/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BCH_USDT_USDT-1h-futures.parquet",
+      "file_size": 858504,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "BCH_USDT_USDT-1h-futures.parquet (858504 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "WLD/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\WLD_USDT_USDT-1h-futures.parquet",
+      "file_size": 882898,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "WLD_USDT_USDT-1h-futures.parquet (882898 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "AVAX/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\AVAX_USDT_USDT-1h-futures.parquet",
+      "file_size": 845270,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "AVAX_USDT_USDT-1h-futures.parquet (845270 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ADA/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ADA_USDT_USDT-1h-futures.parquet",
+      "file_size": 703265,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ADA_USDT_USDT-1h-futures.parquet (703265 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "WARN",
+          "detail": "|收益|>30% 的 bar 数=1",
+          "extremes": [
+            {
+              "at": "2025-03-02T15:00:00+00:00",
+              "return": 0.3360630407911003
+            }
+          ]
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 21,
+        "WARN": 1,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "WARN"
+    },
+    {
+      "symbol": "QNT/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\QNT_USDT_USDT-1h-futures.parquet",
+      "file_size": 616510,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "QNT_USDT_USDT-1h-futures.parquet (616510 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "XLM/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\XLM_USDT_USDT-1h-futures.parquet",
+      "file_size": 1010865,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "XLM_USDT_USDT-1h-futures.parquet (1010865 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ETC/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ETC_USDT_USDT-1h-futures.parquet",
+      "file_size": 826404,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ETC_USDT_USDT-1h-futures.parquet (826404 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ONE/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ONE_USDT_USDT-1h-futures.parquet",
+      "file_size": 681983,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ONE_USDT_USDT-1h-futures.parquet (681983 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "WARN",
+          "detail": "|收益|>30% 的 bar 数=3",
+          "extremes": [
+            {
+              "at": "2026-07-21T13:00:00+00:00",
+              "return": 0.31206293706293686
+            },
+            {
+              "at": "2026-09-16T23:00:00+00:00",
+              "return": 0.4288960171077252
+            },
+            {
+              "at": "2026-09-17T22:00:00+00:00",
+              "return": 0.448416878369168
+            }
+          ]
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 21,
+        "WARN": 1,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "WARN"
+    },
+    {
+      "symbol": "ARB/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ARB_USDT_USDT-1h-futures.parquet",
+      "file_size": 820914,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ARB_USDT_USDT-1h-futures.parquet (820914 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "FET/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\FET_USDT_USDT-1h-futures.parquet",
+      "file_size": 786086,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "FET_USDT_USDT-1h-futures.parquet (786086 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "AAVE/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\AAVE_USDT_USDT-1h-futures.parquet",
+      "file_size": 775808,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "AAVE_USDT_USDT-1h-futures.parquet (775808 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "FIL/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\FIL_USDT_USDT-1h-futures.parquet",
+      "file_size": 683130,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "FIL_USDT_USDT-1h-futures.parquet (683130 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "INJ/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\INJ_USDT_USDT-1h-futures.parquet",
+      "file_size": 830031,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "INJ_USDT_USDT-1h-futures.parquet (830031 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ARK/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ARK_USDT_USDT-1h-futures.parquet",
+      "file_size": 676667,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ARK_USDT_USDT-1h-futures.parquet (676667 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "DASH/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\DASH_USDT_USDT-1h-futures.parquet",
+      "file_size": 624371,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "DASH_USDT_USDT-1h-futures.parquet (624371 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "XMR/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\XMR_USDT_USDT-1h-futures.parquet",
+      "file_size": 816174,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "XMR_USDT_USDT-1h-futures.parquet (816174 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "DOT/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\DOT_USDT_USDT-1h-futures.parquet",
+      "file_size": 697111,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "DOT_USDT_USDT-1h-futures.parquet (697111 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "APT/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\APT_USDT_USDT-1h-futures.parquet",
+      "file_size": 930839,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "APT_USDT_USDT-1h-futures.parquet (930839 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "ICP/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\ICP_USDT_USDT-1h-futures.parquet",
+      "file_size": 705349,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "ICP_USDT_USDT-1h-futures.parquet (705349 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "LDO/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\LDO_USDT_USDT-1h-futures.parquet",
+      "file_size": 831103,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "LDO_USDT_USDT-1h-futures.parquet (831103 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "TIA/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\TIA_USDT_USDT-1h-futures.parquet",
+      "file_size": 947305,
+      "row_count": 23964,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T11:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "TIA_USDT_USDT-1h-futures.parquet (947305 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23964"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 11:00:00 / 0 days 01:00:00 -> 期望≈23964"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23964 期望≈23964 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T11:00:00+00:00 滞后=0 days 01:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "OP/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\OP_USDT_USDT-1h-futures.parquet",
+      "file_size": 863694,
+      "row_count": 23965,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T12:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "OP_USDT_USDT-1h-futures.parquet (863694 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23965"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 12:00:00 / 0 days 01:00:00 -> 期望≈23965"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23965 期望≈23965 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T12:00:00+00:00 滞后=0 days 00:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "HBAR/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\HBAR_USDT_USDT-1h-futures.parquet",
+      "file_size": 948247,
+      "row_count": 23965,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T12:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "HBAR_USDT_USDT-1h-futures.parquet (948247 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23965"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 12:00:00 / 0 days 01:00:00 -> 期望≈23965"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23965 期望≈23965 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T12:00:00+00:00 滞后=0 days 00:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "SEI/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\SEI_USDT_USDT-1h-futures.parquet",
+      "file_size": 757533,
+      "row_count": 23965,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T12:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "SEI_USDT_USDT-1h-futures.parquet (757533 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23965"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 12:00:00 / 0 days 01:00:00 -> 期望≈23965"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23965 期望≈23965 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T12:00:00+00:00 滞后=0 days 00:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "TRX/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\TRX_USDT_USDT-1h-futures.parquet",
+      "file_size": 946728,
+      "row_count": 23965,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T12:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "TRX_USDT_USDT-1h-futures.parquet (946728 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23965"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 12:00:00 / 0 days 01:00:00 -> 期望≈23965"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23965 期望≈23965 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T12:00:00+00:00 滞后=0 days 00:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "1000SHIB/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\1000SHIB_USDT_USDT-1h-futures.parquet",
+      "file_size": 992733,
+      "row_count": 23965,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T12:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "1000SHIB_USDT_USDT-1h-futures.parquet (992733 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23965"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 12:00:00 / 0 days 01:00:00 -> 期望≈23965"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23965 期望≈23965 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T12:00:00+00:00 滞后=0 days 00:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    },
+    {
+      "symbol": "1000BONK/USDT:USDT",
+      "timeframe": "1h",
+      "path": "D:\\Project\\quant\\data\\raw\\binance\\futures\\1000BONK_USDT_USDT-1h-futures.parquet",
+      "file_size": 1072660,
+      "row_count": 23965,
+      "first_bar": "2024-01-01T00:00:00+00:00",
+      "last_bar": "2026-09-25T12:00:00+00:00",
+      "checks": [
+        {
+          "check": "file_exists",
+          "status": "PASS",
+          "detail": "1000BONK_USDT_USDT-1h-futures.parquet (1072660 bytes)"
+        },
+        {
+          "check": "schema_columns",
+          "status": "PASS",
+          "detail": "列=['open', 'high', 'low', 'close', 'volume']"
+        },
+        {
+          "check": "dtypes",
+          "status": "PASS",
+          "detail": "OHLCV 均为数值: {'open': 'float64', 'high': 'float64', 'low': 'float64', 'close': 'float64', 'volume': 'float64'}"
+        },
+        {
+          "check": "index_is_datetime",
+          "status": "PASS",
+          "detail": "type=DatetimeIndex"
+        },
+        {
+          "check": "index_tz_utc",
+          "status": "PASS",
+          "detail": "tz=UTC"
+        },
+        {
+          "check": "no_nat",
+          "status": "PASS",
+          "detail": "NaT 数量=0"
+        },
+        {
+          "check": "index_unique",
+          "status": "PASS",
+          "detail": "重复时间戳=0"
+        },
+        {
+          "check": "index_monotonic",
+          "status": "PASS",
+          "detail": "单调递增=True"
+        },
+        {
+          "check": "row_count",
+          "status": "PASS",
+          "detail": "行数=23965"
+        },
+        {
+          "check": "expected_bar_count",
+          "status": "PASS",
+          "detail": "跨度=998 days 12:00:00 / 0 days 01:00:00 -> 期望≈23965"
+        },
+        {
+          "check": "coverage_ratio",
+          "status": "PASS",
+          "detail": "实际=23965 期望≈23965 覆盖率=100.0000%"
+        },
+        {
+          "check": "gap_detection",
+          "status": "PASS",
+          "detail": "缺口段数=0 缺失 bar 总数=0",
+          "gaps": [],
+          "gap_count": 0,
+          "total_missing_bars": 0
+        },
+        {
+          "check": "gap_reason_unknown",
+          "status": "PASS",
+          "detail": "全部缺口 reason=UNKNOWN（0 段）"
+        },
+        {
+          "check": "first_bar_alignment",
+          "status": "PASS",
+          "detail": "首 bar=2024-01-01T00:00:00+00:00 对齐周期边界=True"
+        },
+        {
+          "check": "last_bar_recency",
+          "status": "PASS",
+          "detail": "末 bar=2026-09-25T12:00:00+00:00 滞后=0 days 00:05:09.707739 阈值=0 days 08:00:00"
+        },
+        {
+          "check": "no_null_ohlcv",
+          "status": "PASS",
+          "detail": "缺失总数=0 明细={'open': 0, 'high': 0, 'low': 0, 'close': 0, 'volume': 0}"
+        },
+        {
+          "check": "high_ge_low",
+          "status": "PASS",
+          "detail": "high>=low 违规 bar 数=0"
+        },
+        {
+          "check": "high_ge_open_close",
+          "status": "PASS",
+          "detail": "high>=max(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "low_le_open_close",
+          "status": "PASS",
+          "detail": "low<=min(open,close) 违规 bar 数=0"
+        },
+        {
+          "check": "volume_non_negative",
+          "status": "PASS",
+          "detail": "volume>=0 违规 bar 数=0"
+        },
+        {
+          "check": "extreme_return",
+          "status": "PASS",
+          "detail": "|收益|>30% 的 bar 数=0",
+          "extremes": []
+        },
+        {
+          "check": "zero_volume",
+          "status": "PASS",
+          "detail": "零成交量 bar 数=0（占比 0.0000%）"
+        }
+      ],
+      "summary": {
+        "PASS": 22,
+        "WARN": 0,
+        "FAIL": 0,
+        "SKIP": 0
+      },
+      "overall": "PASS"
+    }
+  ],
+  "totals": {
+    "PASS": 876,
+    "WARN": 4,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "overall": "WARN",
+  "env": {
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas": "3.0.6",
+    "generated_at": "2026-09-25T12:05:09+00:00",
+    "numpy": "2.4.6",
+    "vectorbt": "1.1.0",
+    "freqtrade": null
+  },
+  "config_hash": "eb86066abfd5b6ac255f4ad8e3725e9cfee725e90b0fef511a6a086bb376c6b9"
+}

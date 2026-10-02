@@ -1,0 +1,27 @@
+{
+  "segment": "is_validate",
+  "label": "IS_Validate",
+  "mode": "LOGICAL_ONLY_NO_DATA_COPY",
+  "note": "本目录存放该逻辑段的行号区间清单，**不含任何 parquet 副本**。RAW 是唯一事实来源，永不物理切分（README §3.1 / §3.2）。实际切片在运行时由 utils.slice_range 用半开区间 [start, end) 完成。",
+  "config_version": "CONFIG-20260922-V01",
+  "split_config_path": "D:\\Project\\quant\\configs\\split_config.yaml",
+  "split_config_source": "configs",
+  "source_key": "is_validate",
+  "range": {
+    "start": "2025-04-01T00:00:00+00:00",
+    "end": "2025-06-30T00:00:00+00:00"
+  },
+  "duration_days": 90.0,
+  "half_open_semantics": "[start, end)",
+  "boundary_rule": "index >= start AND index < end",
+  "bars": 2160,
+  "raw_file": "D:\\Project\\quant\\data\\raw\\binance\\futures\\BTC_USDT_USDT-1h-futures.parquet",
+  "raw_total_rows": null,
+  "row_start": 10944,
+  "row_end": 13103,
+  "first_bar": "2025-04-01T00:00:00+00:00",
+  "last_bar": "2025-06-29T23:00:00+00:00",
+  "data_version": "c20c4abc4836f705f6cc0a1fb9e9c4ca0cbaf687a4098218cbcf26bd289ee16b",
+  "read_allowed_research_phase": true,
+  "lock": null
+}

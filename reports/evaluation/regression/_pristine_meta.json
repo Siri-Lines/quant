@@ -1,0 +1,28 @@
+{
+  "purpose": "A/B 回归对照：pristine（Phase 1 指标语义）vs patched（Phase 1.5 canonical 引擎）",
+  "source": "scripts/walk_forward.py",
+  "pristine_output": "reports/evaluation/regression/_pristine_walk_forward.py",
+  "method": "语义反向：导入当前脚本，仅将 run_backtest 换成 Phase 1 实现（VBT 直算 + 失败契约），并剥离 Phase 1.5 additive 键。单一自变量 = 指标由谁计算。",
+  "single_variable": "metric_authority (vectorbt_direct -> canonical_engine)",
+  "phase15_additive_payload_keys": [
+    "metric_authority",
+    "trial_ledger"
+  ],
+  "phase15_additive_record_keys": [
+    "canonical_provenance"
+  ],
+  "phase2_p4_additive_payload_keys": [
+    "wfa_contract",
+    "wfe",
+    "experiment_id",
+    "evaluation_tier",
+    "evaluation_tier_status",
+    "evaluation_tier_vocabulary",
+    "evaluation_tier_note"
+  ],
+  "phase2_p4_additive_record_paths": [
+    "is_metrics.cagr",
+    "oos_metrics.cagr"
+  ],
+  "history": "Phase 1 使用「文本锚点反向替换」；Phase 1.5 因 run_backtest 主体被整体重写而改为语义反向（旧锚点已不存在，放宽匹配等于猜着改）。"
+}

@@ -1,0 +1,175 @@
+{
+  "phase": "PHASE_1.5_RULING_Q3_DEPENDENCIES",
+  "generated_at_utc": "2026-09-23T00:40:00.290962+00:00",
+  "purpose": "为 Phase 2 的 DSR / statistical testing 准备并**验证**依赖；本检查不计算任何策略 DSR、不读任何策略数据、不启动 Phase 2 实施。",
+  "environment": {
+    "python_version": "3.13.13",
+    "python_implementation": "CPython",
+    "executable": "D:\\Project\\quant\\vbt\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "venv": "vbt/.venv（量化环境；与 freqtrade/.venv 刻意分开）",
+    "package_manager": "uv pip install",
+    "installation_source": "PyPI（经 uv 解析）",
+    "installed_at_utc": "2026-09-23T00:40:00.362053+00:00",
+    "proxy_note": "本次安装未设置代理环境变量；PyPI 直连可达。"
+  },
+  "packages": {
+    "statsmodels": {
+      "metadata": {
+        "installed": true,
+        "name": "statsmodels",
+        "version": "0.15.0",
+        "summary": "Statistical computations and models for Python",
+        "author_email": null,
+        "project_url": "homepage, https://www.statsmodels.org",
+        "requires_python": ">=3.10",
+        "requires_dist": [
+          "numpy<3,>=1.23.5",
+          "scipy!=1.9.2,>=1.8",
+          "pandas!=2.1.0,>=1.4",
+          "patsy>=0.5.6",
+          "packaging>=21.3",
+          "formulaic>=1.1.0",
+          "pytest<10,>=8.4.1; extra == \"test\"",
+          "pytest-randomly; extra == \"test\"",
+          "pytest-run-parallel; extra == \"test\"",
+          "pytest-xdist; extra == \"test\"",
+          "pytest-cov; extra == \"test\"",
+          "coverage[toml]; extra == \"test\"",
+          "meson; extra == \"test\"",
+          "ninja; sys_platform != \"emscripten\" and extra == \"test\"",
+          "sphinx; extra == \"doc\"",
+          "pandas!=2.1.0,>=2.2.2; extra == \"doc\"",
+          "pydata-sphinx-theme; extra == \"doc\"",
+          "jupyter; extra == \"doc\"",
+          "notebook; extra == \"doc\"",
+          "nbsphinx; extra == \"doc\"",
+          "nbconvert; extra == \"doc\"",
+          "pyyaml; extra == \"doc\"",
+          "pandas-datareader; extra == \"doc\"",
+          "simplegeneric; extra == \"doc\"",
+          "seaborn; extra == \"doc\"",
+          "numpydoc; extra == \"doc\"",
+          "pymc; os_name != \"nt\" and extra == \"doc\"",
+          "arviz; os_name != \"nt\" and extra == \"doc\"",
+          "jinja2; extra == \"doc\"",
+          "pickleshare; extra == \"doc\"",
+          "pytest<10,>=8.4.1; extra == \"doc\"",
+          "cython<4,>=3.0.10; extra == \"dev\"",
+          "setuptools_scm~=9.0; extra == \"dev\"",
+          "meson-python>=0.18.0; extra == \"dev\"",
+          "meson; extra == \"dev\"",
+          "ninja; extra == \"dev\"",
+          "matplotlib>=3; extra == \"dev\"",
+          "colorama; extra == \"dev\"",
+          "joblib; extra == \"dev\"",
+          "pywinpty; os_name == \"nt\" and extra == \"dev\"",
+          "ruff; extra == \"dev\"",
+          "polars>=1.0.0; extra == \"polars\""
+        ]
+      },
+      "import_check": {
+        "imported": true,
+        "file": "D:\\Project\\quant\\vbt\\.venv\\Lib\\site-packages\\statsmodels\\__init__.py",
+        "version_attr": "0.15.0",
+        "public_names": [
+          "test"
+        ]
+      },
+      "status": "READY"
+    },
+    "deflated-sharpe": {
+      "metadata": {
+        "installed": true,
+        "name": "deflated-sharpe",
+        "version": "0.1.0",
+        "summary": "Deflated Sharpe Ratio and statistical gates for quantitative strategy validation",
+        "author_email": "Mnemox AI <dev@mnemox.ai>",
+        "project_url": "Homepage, https://github.com/mnemox-ai/deflated-sharpe",
+        "requires_python": ">=3.10",
+        "requires_dist": [
+          "scipy>=1.10; extra == 'scipy'"
+        ]
+      },
+      "import_check": {
+        "imported": true,
+        "file": "D:\\Project\\quant\\vbt\\.venv\\Lib\\site-packages\\deflated_sharpe\\__init__.py",
+        "version_attr": "0.1.0",
+        "public_names": [
+          "DecayAssessment",
+          "DecaySignal",
+          "RegimeDecayDetector",
+          "RegimeDetectorConfig",
+          "StrategyBaseline",
+          "TradeResult",
+          "benjamini_hochberg",
+          "deflated_sharpe_ratio",
+          "gates",
+          "min_backtest_length",
+          "regime"
+        ]
+      },
+      "semantics_check": {
+        "signature": "(observed_sr: 'float', num_trials: 'int', num_obs: 'int', skewness: 'float' = 0.0, kurtosis: 'float' = 3.0) -> 'Tuple[float, float]'",
+        "module": "deflated_sharpe.gates",
+        "docstring_says": "Compute the Deflated Sharpe Ratio (DSR).",
+        "computes_sr_max_from_trial_sharpe_dispersion": true,
+        "returns_probability_in_unit_interval": false,
+        "unit_consistency_demo": {
+          "note": "函数 docstring 声明 observed_sr 为**年化** Sharpe，但其内部阈值 sr_max = e_max * sqrt(1/(T-1)) 的量纲是**逐 bar**（T=bar 数）。因此同一策略按两种口径传入会得到相反的显著性结论。",
+          "annualization_factor_1h": 8760.0,
+          "observed_sr_annualized": 1.5,
+          "observed_sr_per_bar": 0.01602651911890081,
+          "result_annualized_input": {
+            "first": 43.868513,
+            "p_value": 0.0
+          },
+          "result_per_bar_input": {
+            "first": -2.399767,
+            "p_value": 0.991797
+          },
+          "conclusion_flips": true
+        },
+        "source_excerpt": "def deflated_sharpe_ratio(\n    observed_sr: float,\n    num_trials: int,\n    num_obs: int,\n    skewness: float = 0.0,\n    kurtosis: float = 3.0,\n) -> Tuple[float, float]:\n    \"\"\"Compute the Deflated Sharpe Ratio (DSR).\n\n    Adjusts the observed Sharpe ratio for the number of trials (strategies tested),\n    accounting for non-normality of returns.\n\n    Args:\n        observed_sr: Observed (annualized) Sharpe ratio.\n        num_trials: Number of independent strategies/trials tested (M).\n        num_obs: Number of observations (T) in the backtest.\n        skewness: Skewness of returns (0 for normal).\n        kurtosis: Kurtosis of returns (3 for normal).\n\n    Returns:\n        (dsr, p_value): DSR value and associated p-value.\n        DSR > 0 means the strategy likely has real alpha after accounting for trials.\n        p_value < 0.05 means statistically significant.\n    \"\"\"\n    if num_trials < 1 or num_obs < 2:\n        return 0.0, 1.0\n\n    if num_trials <= 1:\n        sr_max = 0.0\n    else:\n        ln_m = math.log(num_trials)\n        z = math.sqrt(2 * ln_m)\n        e_z_max = z - (math.log(math.log(num_trials)) + math.log(4 * math.pi)) / (2 * z)\n        sr_max = e_z_max * math.sqrt(1.0 / (num_obs - 1))\n\n    sr = observed_sr\n    se_sr = math.sqrt(\n        max(\n            (1 - skewness * sr + ((kurtosis - 1) / 4) * sr * sr) / (num_obs - 1),\n            1e-12,\n        )\n    )\n\n    dsr = (sr - sr_max) / se_sr\n\n    p_value = 1.0 - _norm_cdf(dsr)\n\n    return round(dsr, 6), round(p_value, 6)",
+        "sr_max_scaling_used": "sqrt(1.0 / (num_obs - 1))",
+        "value_samples": [
+          {
+            "observed_sr": 1.5,
+            "num_trials": 1000,
+            "num_obs": 2000,
+            "returned_first": 43.868513,
+            "returned_second": 0.0,
+            "first_in_0_1": false
+          },
+          {
+            "observed_sr": 0.5,
+            "num_trials": 10,
+            "num_obs": 500,
+            "returned_first": 9.246345,
+            "returned_second": 0.0,
+            "first_in_0_1": false
+          },
+          {
+            "observed_sr": 2.0,
+            "num_trials": 5000,
+            "num_obs": 10000,
+            "returned_first": 113.408251,
+            "returned_second": 0.0,
+            "first_in_0_1": false
+          }
+        ],
+        "returns_are_rounded_to_6dp": false,
+        "num_trials_le_1_yields_zero_threshold": true
+      },
+      "status": "DEPENDENCY_BLOCKED",
+      "note": "实现不符合预期：文献定义下 DSR 是 [0,1] 的概率（CDF），本包返回的是一个 z 统计量（可与 0 比较的标准化差值），另有独立 p 值。把 ``[0]`` 当 DSR 消费会系统性误读。"
+    }
+  },
+  "forbidden_action_respected": "未实现任何 DSR 计算、未安装替代 DSR 库、未开始策略研究。",
+  "verdict": "DEPENDENCY_BLOCKED",
+  "verdict_detail": {
+    "statsmodels": "READY",
+    "deflated_sharpe": "DEPENDENCY_BLOCKED",
+    "blocking_reason": "实现不符合预期：文献定义下 DSR 是 [0,1] 的概率（CDF），本包返回的是一个 z 统计量（可与 0 比较的标准化差值），另有独立 p 值。把 ``[0]`` 当 DSR 消费会系统性误读。"
+  }
+}

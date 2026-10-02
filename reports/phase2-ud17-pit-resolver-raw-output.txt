@@ -1,0 +1,78 @@
+PIT as-of T0 = 2024-01-01T00:00:00+00:00
+24h window   = [2023-12-31T00:00:00+00:00, 2024-01-01T00:00:00+00:00)
+
+Fetching exchangeInfo (candidate superset only) ...
+  perpetual/usdt/coin candidates (superset) = 655
+
+Fetching 1h klines [24 bars] for each candidate (concurrency=2) ...
+    ...50/655  (trading@T0 so far = 50, transient_failures = 0, invalid_symbols = 0)
+    ...100/655  (trading@T0 so far = 100, transient_failures = 0, invalid_symbols = 0)
+    ...150/655  (trading@T0 so far = 150, transient_failures = 0, invalid_symbols = 0)
+    ...200/655  (trading@T0 so far = 200, transient_failures = 0, invalid_symbols = 0)
+    ...250/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...300/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...350/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...400/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...450/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...500/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...550/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 0)
+    ...600/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 2)
+    ...650/655  (trading@T0 so far = 229, transient_failures = 0, invalid_symbols = 4)
+
+[INFO] 6 个候选名本身无效（非 ASCII / HTTP 400），已跳过并记录：
+    币安人生USDT: non-ascii symbol name: '币安人生USDT'
+    GAIBUSDT: HTTP 400 for 'GAIBUSDT'
+    我踏马来了USDT: non-ascii symbol name: '我踏马来了USDT'
+    龙虾USDT: non-ascii symbol name: '龙虾USDT'
+    牛来USDT: non-ascii symbol name: '牛来USDT'
+    哈基米USDT: non-ascii symbol name: '哈基米USDT'
+
+--- PIT 规则过滤统计 ---
+  candidate_superset        : 655
+  trading_at_T0             : 229
+  onboarded_before_cutoff   : 229
+  selected_top              : 40
+
+--- PIT universe top-40（按 2024-01-01 当时 24h quoteVolume）---
+   1. TRB/USDT:USDT      onboard≈2023-12-31 vol24h=     8,031,824,325
+   2. BTC/USDT:USDT      onboard≈2023-12-31 vol24h=     7,373,114,617
+   3. ETH/USDT:USDT      onboard≈2023-12-31 vol24h=     3,840,542,440
+   4. SOL/USDT:USDT      onboard≈2023-12-31 vol24h=     1,951,400,777
+   5. ICP/USDT:USDT      onboard≈2023-12-31 vol24h=     1,532,807,754
+   6. ORDI/USDT:USDT     onboard≈2023-12-31 vol24h=     1,282,061,765
+   7. FIL/USDT:USDT      onboard≈2023-12-31 vol24h=     1,030,434,987
+   8. ONT/USDT:USDT      onboard≈2023-12-31 vol24h=       651,274,060
+   9. ARB/USDT:USDT      onboard≈2023-12-31 vol24h=       582,186,372
+  10. SEI/USDT:USDT      onboard≈2023-12-31 vol24h=       529,859,735
+  11. OP/USDT:USDT       onboard≈2023-12-31 vol24h=       492,504,770
+  12. BNB/USDT:USDT      onboard≈2023-12-31 vol24h=       411,337,028
+  13. AVAX/USDT:USDT     onboard≈2023-12-31 vol24h=       372,187,006
+  14. BSV/USDT:USDT      onboard≈2023-12-31 vol24h=       364,260,845
+  15. XRP/USDT:USDT      onboard≈2023-12-31 vol24h=       306,314,116
+  16. INJ/USDT:USDT      onboard≈2023-12-31 vol24h=       245,222,169
+  17. NFP/USDT:USDT      onboard≈2023-12-31 vol24h=       243,232,168
+  18. BCH/USDT:USDT      onboard≈2023-12-31 vol24h=       234,829,051
+  19. LINK/USDT:USDT     onboard≈2023-12-31 vol24h=       217,522,068
+  20. ADA/USDT:USDT      onboard≈2023-12-31 vol24h=       217,367,371
+  21. BAKE/USDT:USDT     onboard≈2023-12-31 vol24h=       217,137,798
+  22. DOT/USDT:USDT      onboard≈2023-12-31 vol24h=       214,420,394
+  23. 1000SATS/USDT:USDT onboard≈2023-12-31 vol24h=       203,624,693
+  24. NEAR/USDT:USDT     onboard≈2023-12-31 vol24h=       201,468,205
+  25. WLD/USDT:USDT      onboard≈2023-12-31 vol24h=       196,764,347
+  26. DOGE/USDT:USDT     onboard≈2023-12-31 vol24h=       182,532,905
+  27. MINA/USDT:USDT     onboard≈2023-12-31 vol24h=       181,823,803
+  28. LTC/USDT:USDT      onboard≈2023-12-31 vol24h=       173,865,739
+  29. 1000BONK/USDT:USDT onboard≈2023-12-31 vol24h=       160,064,467
+  30. USTC/USDT:USDT     onboard≈2023-12-31 vol24h=       158,733,361
+  31. GMT/USDT:USDT      onboard≈2023-12-31 vol24h=       151,814,594
+  32. TIA/USDT:USDT      onboard≈2023-12-31 vol24h=       150,236,470
+  33. SUI/USDT:USDT      onboard≈2023-12-31 vol24h=       142,667,222
+  34. JTO/USDT:USDT      onboard≈2023-12-31 vol24h=       139,290,281
+  35. BAND/USDT:USDT     onboard≈2023-12-31 vol24h=       137,645,055
+  36. AAVE/USDT:USDT     onboard≈2023-12-31 vol24h=       136,700,431
+  37. API3/USDT:USDT     onboard≈2023-12-31 vol24h=       136,680,631
+  38. STX/USDT:USDT      onboard≈2023-12-31 vol24h=       135,589,120
+  39. DYDX/USDT:USDT     onboard≈2023-12-31 vol24h=       133,180,339
+  40. ATOM/USDT:USDT     onboard≈2023-12-31 vol24h=       115,973,841
+
+(未写文件；加 --write 写入 configs/universe-pit.yaml)

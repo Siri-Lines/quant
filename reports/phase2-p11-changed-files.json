@@ -1,0 +1,169 @@
+{
+  "phase": "PHASE_2_P11",
+  "generated_at_utc": "2026-09-25T09:40:00+00:00",
+  "latest_update_reason": "第二个真实策略（均值回归）跑通完整流程：新增 mean_reversion 策略模块与第二根真实权益曲线，IS_Train 定参（不搜索）→ IS_Validate（系统写入台账）→ 冻结参数（系统写入台账）→ TRUE_OOS 单次评估 → 注册为第二条真实 trial（T-01），把 dsr_n 从 1 推进到 2，使 DSR 的折扣机制由「N=1 恒等」变为可验证的非恒等。",
+  "authorization": "用户任务书（2026-09-25）：「授权：第二个真实策略——均值回归，跑通完整流程，推进 DSR N」。范围：① 策略=最简单的均值回归（价格对滚动均值的 z-score 偏离超阈值则反向开仓、回归到均值附近平仓），只用最少参数（滚动窗口长度、偏离阈值），不加止损/仓位管理/过滤条件；② 标的与周期延用 `BTC/USDT:USDT` 1h，与第一个策略一致；③ 数据窗口沿用现有 IS_Train / IS_Validate / TRUE_OOS 划分，不重新定义边界；④ 真实权益曲线，基于实际持仓计算，不用占位符；⑤ 完整走一遍流程：IS_Train 定参（直接取一组常见值，不做搜索）→ IS_Validate（系统写入台账）→ 冻结参数（系统写入台账）→ TRUE_OOS 评估 → 注册为一条新 trial 纳入 DSR 计算；⑥ DSR 重新计算：确认 `dsr_n` 变成 2，报告折扣后 DSR 相对未折扣 PSR 的变化，使「折扣在生效」可验证。明确不做：不参数优化/不多组参数比较；不处理 UD-13/UD-14；不因策略结果好坏调整任何判定逻辑/阈值/DSR 公式；不开新一轮协议裁定（如需要 patch 版本号 + 一句话说明）。",
+  "purpose": "登记 Phase 2 P11（第二个真实策略 = 均值回归，推进 DSR N）对既有生产代码与测试的改动端点。与 Phase 1.5 / P4 / P5 / P6 / P7 / P8 / P9 / P10 清单同一套规则，独立成册，不覆盖上期端点。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json",
+    "reports/phase2-p9-changed-files.json",
+    "reports/phase2-p10-changed-files.json"
+  ],
+  "version_chain": [
+    "PHASE_1_BASELINE",
+    "PHASE_1_5",
+    "PHASE_2_P4",
+    "PHASE_2_P5",
+    "PHASE_2_P6",
+    "PHASE_2_P7",
+    "PHASE_2_P8",
+    "PHASE_2_P9",
+    "PHASE_2_P10",
+    "PHASE_2_P11"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P10 -> P9 -> P8 -> P7 -> P6 -> P5 -> P4 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P11 把 P10 新增、当时以 `covered_by_hash_guard: false` 登记的 `tests/unit/test_dsr_n_multiple_testing.py` **正式纳入哈希守卫** —— P10 的 `baseline_note` 已明文预告「下一轮（P11）正式纳入」。其 P11 起点取 P10 清单 `added` 区块登记的 sha256（85459b5a…），不是留空。",
+    "P11 首次纳入守卫的其余文件：`scripts/quantlab/strategies/mean_reversion.py` / `scripts/run_mean_reversion_second_pass.py` / `tests/regression/test_p11_equity_returns_consistency.py` / `tests/unit/test_mean_reversion_strategy.py` —— 均为本轮**新增**文件（登记在 `added` 区块）。`scripts/quantlab/strategies/__init__.py` 是 P9 新增（诞生期端点见 P9 `added`），本轮**首次被改动**，其 P11 起点取 P9 `added` 里的 sha256（3be8e98c…）。",
+    "P11 允许：`tests/unit/test_phase2_canonical_protocol.py` 的 frozen-assets 参数化列表**新增** `scripts/quantlab/strategies/ma_crossover.py` 之外的本轮新策略模块处理 —— 本轮实际做法是把新策略模块**不加进** frozen-assets（新策略模块由守卫端点覆盖），故该文件在本轮**未改动**（列于 not_modified_evidence）。",
+    "P11 允许：`tests/regression/test_wfo_regression.py` 自身新增 P11 支持（`_phase2_p11_changed_files()` / 优先级 P11 > P10 / `_prev_endpoint_hash` 头部插入 P11 / PHASE_2_P11 分支 / P4–P10 五个 declared-changes 测试各插入 `successor11` 检查块 / 新文件进参数化列表）。自指哈希豁免，只校验 reason + baseline_note。"
+  ],
+  "changed": {
+    "scripts/quantlab/strategies/__init__.py": {
+      "sha256_before": "3be8e98cd3e693c2fcc58c40ca4222b9ac7abd928e12364b199c49bc71f61852",
+      "sha256_after": "d15cb35cb7308cf73ad2281c09f613cfbfecd610e647c48876ee1092ec181426",
+      "changed": true,
+      "reason": "用户任务书第 1 条（新增第二个策略 = 均值回归）。本文件在 P9 新增时只重导出 `ma_crossover` 的 7 个符号（无前缀）。本轮加入 mean_reversion 后，**保留**那 7 个历史无前缀名（绝不静默改名，否则既有调用点会断），同时新增前缀别名 `MA_PARAMETER_NAMES` / `MA_STRATEGY_ID` / `MA_STRATEGY_VERSION`，以及 mean_reversion 的全部前缀导出 `MR_PARAMETER_NAMES` / `MR_STRATEGY_ID` / `MR_STRATEGY_VERSION` / `DEFAULT_EXIT_THRESHOLD` / `MeanReversionParams` / `mean_reversion_bar_returns` / `mean_reversion_build_equity_for_segment` / `mean_reversion_compute_signals` / `mean_reversion_signals_to_equity`，并新增 `MA_CROSSOVER_SYMBOLS` / `MEAN_REVERSION_SYMBOLS` 两个元组。docstring 新增禁令：两个策略模块**不得**互相 import（各自独立可替换），因此 `signals_to_equity` 是**刻意的逐字节复制**而不是共享实现。",
+      "baseline_note": null,
+      "guard_entry_baseline": "reports/phase2-p9-changed-files.json#added"
+    },
+    "scripts/run_dsr_wiring.py": {
+      "sha256_before": "250814d007e5802959bb5cf66f61d4e6f7e4c776a7b23ccb18a56c54728c76d8",
+      "sha256_after": "ed4a4640db2a6056a1ed9b2ebe6a8b4e11fff9be2270fa7ec6a19ce25beff623",
+      "changed": true,
+      "reason": "用户任务书第 6 条（DSR 重新计算，让折扣生效可验证）。原来的脚本**硬编码** MA 交叉一个实验 —— 若照抄第二份脚本，两条 DSR 路径就会各自演化（P10 刚把 `trial_count_from_ledger` 收敳成 §3.1 去重，正是为了避免这种分叉）。本轮把它**参数化为实验无关的单一路径**：① 新增 frozen dataclass `ExperimentSpec`（key / experiment_id / trial_id / trial_kind / strategy_id / `bar_returns` 回调 / params / params_note / slot_a / slot_b / source_artifact / method / strategy_version）；② `EXPERIMENTS` 字典含 `ma_first_pass` 与 `mr_second_pass`；③ 新增 CLI `--experiment {ma_first_pass,mr_second_pass}`（默认 `ma_first_pass`）与按 key 解析的 `--outdir`（`reports/phase2-dsr-01` vs `reports/phase2-dsr-02`）；④ **新增 Step 4**：在给出实际 `dsr_n` 的 DSR 之外，**额外**以 `_run_dsr(1, ...)` 计算一次「未折扣 PSR 反事实」（N=1 ⇒ `E[max Z_1] = 0` ⇒ DSR 恒等于未折扣 PSR），并把两者差值写入 `summary.deflation_effect`（含 `dsr_n` / `dsr_value` / `undelegated_psr_value` / `difference_psr_minus_dsr` / `is_deflation_active` / `e_max_z_at_n` / `e_max_z_at_1` / `interpretation`），另加 `summary.psr_undelegated_counterfactual` 与 `summary.dsr_n_contributors`（逐行列出 N 的贡献者）。这样「折扣在生效」就是一个**可验证的算术恒等式**（`z_2 == z_1 - e_max_z(2)`），而不是一个孤立的数字。计量数学（`deflated_sharpe_ratio` / `expected_max_z`）**未改动**。",
+      "baseline_note": null
+    },
+    "tests/unit/test_dsr_n_multiple_testing.py": {
+      "sha256_before": "85459b5ab88277d70532d506af14ecf909e6916364f6f72cf965e5270210ab9f",
+      "sha256_after": "de6cd0e9dc88d9053efa497676335cd276169a70447c6d2eaeef6a457073c21f",
+      "changed": true,
+      "reason": "用户任务书第 6 条（DSR 重新计算的边界覆盖）。P10 的 `baseline_note` 已明文预告本文件将在 P11 正式纳入守卫，本轮同时补 4 项案例（18 → 22）：① `test_n_two_produces_nonzero_e_max_z_and_actual_deflation` —— 断言 `expected_max_z(1) == 0.0`、`expected_max_z(2) > 0`、`at2.value < at1.value`、`z2 == z1 - e2`、两者 SE 相同（把「折扣 = 期望最大值上移」写成可判定恒等式）；② `test_dsr_n_two_is_reachable_from_ledger_dedup` —— 两条不同 trial_id 的 T-01 行去重后 N=2；③ `test_two_different_strategy_families_both_count` —— 趋势跟随与均值回归两个不同 strategy_id 都计入 N（`classify_operation(\"T-01\")[\"counts_toward_dsr_n\"] is True`）；④ `test_live_ledger_now_has_two_counting_trials` —— 对**生产账本**的事实断言：`dsr_n == 2` 且出现 2 个不同 `strategy_id`（账本不存在时 skip）。",
+      "baseline_note": "P10 新增、当时以 `covered_by_hash_guard: false` 登记；P11 正式纳入守卫，起点取 P10 清单 `added` 区块的 sha256（85459b5a…）。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": "PLACEHOLDER_SELF_REFERENTIAL",
+      "sha256_after": "PLACEHOLDER_SELF_REFERENTIAL",
+      "changed": true,
+      "self_referential": true,
+      "reason": "P11 哈希守卫接续：新增 `_phase2_p11_changed_files()`；`_authorized_change` 优先级改为 P11 > P10 > P9 > P8 > P7 > P6 > P5 > P4 > P15；`_prev_endpoint_hash` 链条头部插入 P11；`test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P11 分支，并把本轮新文件（`tests/unit/test_dsr_n_multiple_testing.py` / `tests/unit/test_mean_reversion_strategy.py` / `tests/regression/test_p11_equity_returns_consistency.py` / `scripts/quantlab/strategies/__init__.py` / `scripts/quantlab/strategies/mean_reversion.py`）纳入守卫列表；P4–P10 各 declared-changes 测试插入 `successor11` 检查块（最近一期优先）；新增 `test_all_phase2_p11_declared_changes_are_verified` / `test_phase2_p11_does_not_modify_previous_ledgers` / `test_phase2_p11_records_no_protocol_bump`。",
+      "baseline_note": "**自指哈希（self-referential）**：本文件是守卫本体，登记自身 sha256_after 的动作本身即改变文件内容 ⇒ 哈希立刻失效（实测 8 轮不收敛）。故写占位并在 `_SELF_REFERENTIAL_FILES` 中显式豁免（该豁免要求本条目声明自指性质，非静默放行）。",
+      "reason_guard_self_reference": "守卫已把本文件纳入 `_SELF_REFERENTIAL_FILES`；对自指文件只校验「reason 非空 + baseline_note 声明自指」，不校验哈希。"
+    }
+  },
+  "added_note": "以下为 P11 新增文件。",
+  "added": {
+    "scripts/quantlab/strategies/mean_reversion.py": {
+      "sha256": "304db8318499c39978045fc222079adc8049b19298253726c3ec008671731fe1",
+      "covered_by_hash_guard": false,
+      "reason": "第二个真实策略（用户第 1 条）。刻意选择与趋势跟随（双均线交叉）**不同类**的逻辑：对价格偏离滚动均值的程度做 z-score 判定，`z < -threshold` 做多、`z > +threshold` 做空（`allow_short=False` 时不开空），`|z| <= exit_threshold` 回到平仓，中间是**滞回带**（保持上一状态）。参数刻意最少：`window`（滚动窗口长度）、`threshold`（偏离阈值）、`exit_threshold`（可选，默认 None=平仓阈值等于开仓阈值）、`allow_short`。**不加止损、不加仓位管理、不加过滤条件**（用户明文）。`STRATEGY_ID=\"mean_reversion\"` / `STRATEGY_VERSION=\"mean_reversion-0.1.0\"`，与 ma_crossover 的 identity 互不冒充。`signals_to_equity` 与 ma_crossover **逐字节同源**（两个模块禁止互相 import，故为刻意复制）；meta 是**超集**（额外 `n_bars_long` / `n_bars_short` / `total_turnover`），且 `n_bars_in_market` 语义**刻意改变**为 `(pos != 0.0).sum()`（含空头；ma_crossover 为 `> 0`），由跨策略等价测试显式锚定。`bar_returns` 输出 DSR 输入序列（与权益同一套 `pos = target.shift(1)` + 成本口径）。",
+      "baseline_note": "本轮新增文件，`covered_by_hash_guard: false` —— 新文件不改变既有守卫基线；**下一轮（P12）**正式纳入守卫列表（sha256_before 留空 + baseline_note 记录本期 sha256）。不过本轮已把它加入 `test_untouched_files_match_frozen_baseline` 的参数化列表（由 `added` 区块端点校验），故其改动已受保护。"
+    },
+    "scripts/run_mean_reversion_second_pass.py": {
+      "sha256": "7552845de8a59e739dcf7676d04b73a8145b7cd8c993e577f55ce3af9c8145f7",
+      "covered_by_hash_guard": false,
+      "reason": "用户第 2/5 条的完整流程执行脚本（`--outdir reports/phase2-real-strategy-02`）。6 步：① IS_Train 上直接取一组常见参数（user 明文「不做搜索」）：`window=20` / `threshold=1.5` / `exit_threshold=None` / `allow_short=True`，算真实权益与逐 bar 收益；② `run_is_validate(equity=eq_iv)` —— 系统写入 `is_validate_ledger.json`；③ `freeze_parameters(...)` —— 系统写入 `param_freeze_ledger.json`（绑定参数指纹）；④ `evaluate_true_oos(equity=eq_oos, ...)` —— 单次 TRUE_OOS 评估；⑤ `record_trial(...)` 以 **T-01** 注册（§2.4：计入 N 的是 IS_Train 上的**参数候选评估**，不是 OOS 终局评估 T-11）；⑥ `dsr_n_from_ledger` 回显注册前后的 N。`EXPERIMENT_ID=\"EXP-20260925-02-mr-second-pass\"` / `TRIAL_ID=\"EXP-20260925-02-mr-second-pass::is-train::20-1.5\"`。位置 `scripts/` 顶层 ⇒ 不在 `code_version` scope（与既有 `scripts/*.py` 惯例一致）。",
+      "note": "产出 `reports/phase2-real-strategy-02/second_pass_summary.json` 与 `reports/phase2-real-strategy-02/true_oos_evaluation.json`，并追加生产账本 `experiments/trial_ledger.tsv` 第 2 行。"
+    },
+    "tests/unit/test_mean_reversion_strategy.py": {
+      "sha256": "d0c7208f846f27604035cfeeaec6b28431c8e5c5e1dda54c147ea3b94a1c4b2c",
+      "covered_by_hash_guard": false,
+      "reason": "均值回归策略的契约测试（共 30 项，全绿）。三节：**参数契约**（参数名集合恰为最少 4 个、不得出现 stop/size/filter 类、identity 与 ma_crossover 不重复、`__post_init__` 拒绝退化输入、`to_dict` 含 `allow_short`、frozen）；**信号语义**（取值域 ⊆ {−1,0,1}、`allow_short=False` 永不为负、预热期一律 flat、**在线性斜坡上**验证开仓方向而非阶跃跳变、零波动窗口不得产生 ±inf、滞回带内保持上一状态、回归到阈值内平仓）；**时序与跨策略契约等价** —— `test_signals_to_equity_matches_ma_crossover_bit_for_bit`（对费率为参数）比对两模块共同 meta 键**逐位相等**，并把 `n_bars_in_market` 放入 `semantics_changed` 集合**排除在共同比较之外**（两模块该定义刻意不同），改为**分别断言各自的定义**（`!=0` vs `>0`）。",
+      "baseline_note": "本轮新增文件，`covered_by_hash_guard: false`；**下一轮（P12）**正式纳入守卫列表。"
+    },
+    "tests/regression/test_p11_equity_returns_consistency.py": {
+      "sha256": "d08120f0ea735826e1336f919fb6d15ee5a95f6e46778cb8ff6f8ddf4b50befa",
+      "covered_by_hash_guard": false,
+      "reason": "**新发现缺陷 P11-D1 的守卫（4 项，全部 `xfail(strict=True)`）**。缺陷：`evaluate_true_oos` / `run_is_validate` 接受 `equity=` 注入，却**仍然**用 `returns = close.pct_change().fillna(0.0)`（即买入持有）计算消耗 `returns` 的那一半指标。后果：`total_return` / `cagr` / `max_drawdown` / `calmar`（消耗 `equity`）是**策略的**，而 `sharpe` / `sortino` / `volatility` / 矩（消耗 `returns`）却在描述**买入持有** —— P9 交付报告把注入权益当作这些数字的驱动，属**自报缺陷**而非单纯缺口。本测试用**静态源码断言**钉住 `returns = …` 的赋值必须引用 `equity`（先剥离 docstring/注释再扫，避免被文档里的示例代码骗过），另加两项运行时探针（同一 `close` 下两条不同 `equity` 必须给出不同 `sharpe`）与一项 `build_input_from_arrays` 配对一致性守卫。`strict=True` 是关键：**现在绿**（缺陷存在 ⇒ xfail 成立），**修好后会 strict XPASS 而 FAIL**，强制未来实践者翻转断言并删除本文件 —— 缺陷不会被静默「修着修着测试就没了」。",
+      "baseline_note": "本轮新增文件，`covered_by_hash_guard: false`；**下一轮（P12）**正式纳入守卫列表。"
+    },
+    "reports/phase2-p11-dsr-delivery-notes.md": {
+      "sha256": null,
+      "covered_by_hash_guard": false,
+      "reason": "本轮交付报告（用户「报告只需要」六问的答案）：用的什么参数、每一步台账是否成功写入、TRUE_OOS 结果、`dsr_n` 变化后的 DSR 值与相对未折扣 PSR 的差异、测试结果、新发现的缺陷（含 **P11-D1** 严重缺陷的量化证据与「为何不擅自修」的裁定理由）。属报告类产物，不进哈希守卫（与既有 `reports/phase2-p4-walk-forward-audit.md` / `phase2-p10-dsr-delivery-notes.md` 同类）。",
+      "note": "报告类产物：sha256 不登记（与既有审计报告惯例一致）。"
+    },
+    "reports/phase2-p11-changed-files.json": {
+      "reason": "本清单自身。规则与 P4–P10 同：自描述清单条目无法自记录哈希（写入即变），故不登记自身 sha256_after，由守卫跳过后以结构断言覆盖。"
+    }
+  },
+  "regenerated_evidence": {
+    "experiments/trial_ledger.tsv": {
+      "sha256": "bc25a73d2e4615218aa2bd8b8215295a38b5380f6be004018e6327a704a615d8",
+      "reason": "**生产 trial 账本第 2 行**（用户第 5 条「注册为一条新 trial」）。append-only（§20.1，不建 JSON），schema 仍为 TRIAL-LEDGER-1.1.0（38 列），现共 2 行。新增行：`trial_id=EXP-20260925-02-mr-second-pass::is-train::20-1.5`，`trial_kind=T-01`，`strategy_id=mean_reversion`，`counts_toward_dsr_n=True`，`selection_opportunity=True`，`evaluation_type=IN_SAMPLE`，`protocol_version=1.0.5`。**append-only 已实测验证**：改动前第 1 行逐字节不变、列数不变（30 → 38 是 P10 的事，本轮不动 schema），仅追加第 2 行。",
+      "note": "哈希不登记（账本为持续追加的证据文件，登记哈希会在每次追加时失效）。"
+    },
+    "reports/phase2-dsr-01/dsr_evaluation.json": {
+      "sha256": "a9ce2cb89011c6646ef7b0027d16e2cdd02487f247ec80cbe06dd882507b18c2",
+      "reason": "**P10 已有产出被本轮重新生成**（用户第 6 条）。原因：`dsr_n` 是**全局**的选择空间大小，加入第二个 trial 后，MA 交叉的 DSR 也必须按 N=2 重算 —— 否则同一时点存在两个互相矛盾的 N。差异（40 个叶键）**全部**可归因于：(a) N 1→2；(b) 新增 `psr_undelegated_counterfactual` / `deflation_effect` / `dsr_n_contributors` 字段；(c) `code_version` 因代码 scope 变化而改变（bc4f8924… → 2738f081…）。**计量路径未变**：`intermediate.sr_per_bar` 与 `se_sharpe_per_bar` 与 P10 完全一致（逐位相同）。关键变化：`dsr.value` 0.16019372549222965 → **0.06508684163245033**；`intermediate.e_max_z` 0.0 → **0.519755344280594**；`intermediate.z_score` −0.9936619953601359 → **−1.51341733964073**；`deflation_effect.difference_psr_minus_dsr = 0.09510688385977932`，`is_deflation_active = true`。",
+      "note": "哈希不登记（由 `scripts/run_dsr_wiring.py` 每次运行重写的产出摘要）。"
+    },
+    "reports/phase2-dsr-02/dsr_evaluation.json": {
+      "sha256": "16c2fb4b650d1dffe4d3487a6f65861677d838fbf3aeca39408a47bcf6e49749",
+      "reason": "**本轮新增的第二个 DSR 产出**（用户第 6 条）：均值回归实验的 DSR 摘要。`dsr_n=2`；`dsr.value=2.284624110567831e-22`；`intermediate.sr_per_bar=-0.08498363712469136`、`se_sharpe_per_bar=0.009300296732084089`、`e_max_z=0.519755344280594`、`expected_max_sharpe_per_bar=0.004833878929896049`、`z_score=-9.657489286845617`；`psr_undelegated_counterfactual.value=3.1887303240623997e-20`（z=−9.137733942565024）；`deflation_effect.difference_psr_minus_dsr=3.165884082956721e-20`，`is_deflation_active=true`。注意 MA 与 MR 共享同一个全局 N=2，因此两条 DSR 用的是**同一个** `e_max_z`。",
+      "note": "哈希不登记（每次运行重写的产出摘要）。"
+    },
+    "reports/phase2-real-strategy-02/second_pass_summary.json": {
+      "sha256": "735b0e84eb37584667a6a7e55e35bdbfa820e4838cd2a6332baf6a5fbdd3edc6",
+      "reason": "本轮流程执行摘要：`dsr_n_before_this_run=1` / `trial_rows_before_this_run=1` / 注册后 `dsr_n=2` / `trial_registration.trial_added_this_run=true`；IS_Train meta（n_bars=10920、in_market=2922、long=1394、short=1528、changes=2037、turnover=2044.0、cost=3.066、total_return=−0.9620185563712342、per_bar_sharpe=−0.08498363712469136、skewness=−1.3045、kurtosis_raw=31.6317）。**注意 reads 方式**：第二次运行时 `steps.is_validate.executed=false`（IsValidateAlreadyClosed）/ `steps.freeze.executed=false`（ParametersAlreadyFrozen）/ `steps.true_oos.executed=false`（EvaluationAlreadyPerformed）—— 因为**第一次**运行（在 Step 5 崩溃）已经写入了这三份台账。这是「系统写入的状态不可重放」的**正确**表现，但也暴露了 **P11-D4**（见报告：合法关闭的步骤在二次运行时被报为未执行，易被误读为流程坏了）。",
+      "note": "哈希不登记（每次运行重写的执行摘要）。"
+    },
+    "reports/phase2-real-strategy-02/true_oos_evaluation.json": {
+      "sha256": "72eddea83edd87ff5ca135c469b5412e21ab42b278d92ab37734fc3c5409444c",
+      "reason": "均值回归的 TRUE_OOS 单次评估产出（用户第 5 条）。`experiment_id=EXP-20260925-02-mr-second-pass`、`n_observations=10248`、`evaluation_status=INSUFFICIENT_DATA`。指标：`total_return=−0.9612699882434413`、`max_drawdown=−0.9614083504593264`、`cagr=−0.9379211009989867`、`calmar=−0.9755699547969203`、`sharpe=−0.4264445684348114`、`volatility=0.4194045073325627`、`sortino=−0.5973750463303904`（带 WARNING）、`skewness=−0.08198250711981965`、`kurtosis_raw=12.708949793912913`。**其中 `sharpe` / `volatility` / `sortino` / 矩受 P11-D1 污染**（描述买入持有而非策略），而 `total_return` / `cagr` / `max_drawdown` / `calmar` 才是策略真实值。",
+      "note": "哈希不登记（每次评估重写的产出文件）。"
+    }
+  },
+  "not_modified_evidence": [
+    "knowledge/phase2-canonical-protocol.md",
+    "scripts/quantlab/strategies/ma_crossover.py",
+    "scripts/run_ma_crossover_first_pass.py",
+    "scripts/quantlab/evaluation/oos.py",
+    "scripts/quantlab/evaluation/is_validate.py",
+    "scripts/quantlab/evaluation/param_freeze.py",
+    "scripts/quantlab/evaluation/engine.py",
+    "scripts/quantlab/evaluation/contracts.py",
+    "scripts/quantlab/evaluation/governance.py",
+    "scripts/quantlab/evaluation/metrics.py",
+    "scripts/quantlab/evaluation/risk.py",
+    "scripts/quantlab/evaluation/schema.py",
+    "scripts/quantlab/evaluation/status.py",
+    "scripts/quantlab/evaluation/wfa.py",
+    "scripts/quantlab/trials.py",
+    "scripts/quantlab/evaluation/dsr.py",
+    "scripts/quantlab/utils.py",
+    "tests/unit/test_phase2_canonical_protocol.py",
+    "tests/unit/test_dsr_trial_count.py",
+    "tests/integration/test_p4_real_parquet_wfa.py"
+  ],
+  "not_modified_evidence_note": "上述文件在本轮**未改动**，故其当前哈希仍等于它们在 P9/P10 登记的端点。这一点由 `tests/regression/test_wfo_regression.py` 的 successors 链**间接强制**（P4–P10 的 declared-changes 测试在本轮插入了 `successor11` 检查块；若这些文件在 P11 被改动，它们会被要求出现在本清单的 `changed` 区块）。特别注意 **P11-D1 未被修复**：`oos.py` / `is_validate.py` 保持原状是**刻意**的 —— 修复会改变 P9/P10 已产出的证据文件、且 TRUE_OOS 是 one-shot（重跑需重新裁定）。缺陷以 `tests/regression/test_p11_equity_returns_consistency.py` 的 4 项 `xfail(strict=True)` 钉住，等新裁定。",
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "protocol_version_before": "1.0.5",
+    "protocol_version_after": "1.0.5",
+    "change_class": "NO_CHANGE",
+    "reason": "用户任务书明文「不开新一轮协议裁定；如需要，patch 版本号 + 一句话说明」。本轮**全部**是既有裁定的**实现与运用**，未产生任何新的语义裁定，故协议保持 1.0.5 不变。具体：① 加入第二个策略不改变任何既有条款含义；② `dsr_n` 从 1 到 2 只是 §3.1 去重计数在新数据上的**结果**，公式未变；③ 本次注册的是 T-01（IS_Train 上的参数候选评估），§2.4 早已裁定 T-01 计入 N、T-11（OOS 终局）不计入 —— 本轮只是**遵守**该裁定；④ IS_VALIDATE_PASSED 仍是纯流程完整性判定（本轮未触碰其判据），PARAMETER_FROZEN 仍由系统写入记录满足，TRUE_OOS 仍 one-shot。**唯一的 patch 级候选**是 P11-D1（returns 与注入 equity 断链）—— 本轮**不修**，因为修它会改变 P9/P10 已产出证据与已消费的 OOS 运行，须**新裁定**；已作为缺陷登记并加 xfail-strict 守卫。",
+    "sha256_after": "7b79714bde6aff3af13acd65ec365f1681d054473d88ac2a10692cf8a0ec51fe",
+    "sha256_before": "7b79714bde6aff3af13acd65ec365f1681d054473d88ac2a10692cf8a0ec51fe",
+    "note": "协议文件未改动 ⇒ 前后哈希相同（`7b79714b…`）；此处登记以显式声明「本轮无协议变更」这一事实，避免被误读为漏登记。该哈希与 P8/P9/P10 清单声明的端点一致。"
+  }
+}

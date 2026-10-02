@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Shim exposing the managed CPython 3.13 as `python3.13`, which is what
+# freqtrade's setup.sh probes for on PATH.
+exec "/c/Users/Siri/.workbuddy/binaries/python/versions/3.13.12/python.exe" "$@"

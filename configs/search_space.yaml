@@ -1,0 +1,11 @@
+config_version: "CONFIG-20260922-V01"
+
+max_trials_total: 16
+max_candidates: 3
+
+families:
+  - name: "double_ma_cross"
+    enabled: true
+    parameters:
+      fast_period: [8, 12, 16, 20]
+      slow_period: [24, 32, 40, 50]

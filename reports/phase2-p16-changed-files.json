@@ -1,0 +1,92 @@
+{
+  "phase": "PHASE_2_P16",
+  "generated_at_utc": "2026-09-27T01:30:00+00:00",
+  "latest_update_reason": "哈希守卫机制重构（逐轮 successorN 手工链 → 统一「最新声明值」查询）+ 历史检查点归档（P4–P10 封存）+ 协议新增 §21sexies/§21septies（1.0.11→1.0.12）",
+  "authorization": "用户任务书：授权：哈希守卫机制重构 + 历史检查点归档（2026-09-27）",
+  "purpose": "① 把守卫里每一期测试手写的 successorN 判断链替换为统一的「自动扫描最新声明值」查询函数（`_latest_declared_record` / `_verify_latest_successor`），重构不改变任何一条测试原本验证的内容；② 把 P4–P10 的 manifest 一次性逐文件校验后原样封存进只读归档 `reports/phase2-checkpoint-p4-p10.json`，查询函数此后主扫描只覆盖 P11 起（P4–P10 端点从归档读取）；③ 在协议中写入「小改动攒批提交」工作节奏约定与「策略开发两条硬性要求」。",
+  "predecessor_ledgers": [
+    "reports/phase2-p15-changed-files.json"
+  ],
+  "version_chain": "phase1 -> phase15 -> p4 -> ... -> p14 -> p15 -> p16",
+  "changed": {
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": null,
+      "sha256_after": null,
+      "changed": true,
+      "reason": "本轮重构核心：新增统一查询函数族（`_PHASE_ORDER_NEWEST_LAST` / `_record_after_hash` / `_latest_declared_record` / `_latest_declared_after` / `_latest_declared_phase` / `_phase15_declared_record` / `_latest_declared_record_with_phase15`）与统一 successor 校验原语（`_ancestor_endpoint_record` / `_verify_latest_successor` / `_check_self_linked_record_chain` / `_endpoint_and_origin_chain_ok` / `_p4_exception_chain_ok`），并用它们替换 P4/P5/P6/P7/P8/P9/P10/P11/P12 各期测试里手写的 successorN 判断链；同时新增归档感知扫描（`_SCAN_PHASES` 只覆盖 P11 起 + `_sealed_checkpoint_after` 从归档兜底）。**判定结果零变化**（重构前后守卫 126 passed / 3 skipped 逐条一致；全量回归逐条一致）。",
+      "self_referential": true,
+      "baseline_note": "自指文件：无法登记自身哈希（不动点问题，实测 8 轮不收敛）。守卫跳过对其哈希校验。"
+    },
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "194103a2ca4c1d24089ad7d945388e414bf58c4145f6196b2f4c58b77be11366",
+      "sha256_after": "786eb1e52156b9bf4d43adc38c7d56cb2ce1dfbbfa7cef6a693fcf6881ac3f39",
+      "changed": true,
+      "reason": "协议 1.0.11 → 1.0.12：新增 §21sexies（工作节奏约定「小改动攒到 2–3 个一起提交为一轮」，含不受攒批约束的五类严重问题）与 §21septies（策略开发两条硬性要求：可优化参数只能出现在信号生成函数、必须运行 lookahead-analysis/recursive-analysis 并贴原始输出）。**均不改任何既有裁定**（不改判定逻辑/阈值/公式/门槛）。"
+    }
+  },
+  "added": {
+    "scripts/build_phase2_checkpoint_p4_p10.py": {
+      "sha256": "3ab7c4b3fe833314240ec22dcf5b0639df4612f001a18e99bc00646b92a60698",
+      "covered_by_hash_guard": false,
+      "reason": "历史检查点归档构建脚本（只读原 manifest + 一次性逐文件校验 + 经 write-before 防护写出归档）。一次性产物，不纳入哈希守卫。",
+      "first_time_entry": true,
+      "baseline_note": "本轮新增脚本，首次纳入清单；下一轮（P17）正式纳入哈希守卫列表（covered_by_hash_guard: false → true）。"
+    },
+    "reports/phase2-checkpoint-p4-p10.json": {
+      "sha256": "d650a4644b2a1373f9fe4b229e1be3ef954cb51fca57e0563fb4acf7148ab94b",
+      "covered_by_hash_guard": false,
+      "reason": "P4–P10 历史检查点归档（只读封存文件）：原样封存 8 份 manifest + 72 条逐文件校验结果 + 封存时间，verdict=PASS。归档**不改变、不删除**任何历史事实。",
+      "note": "归档文件**不自描述**：其内部记录的 manifest_sha256 是**封存时**各原 manifest 的哈希（历史事实），而非自身哈希；自身哈希登记在本清单（其值在封存后固定）。因其被 P16 清单登记为 changed/added，若日后再生需在新一轮显式授权 —— 归档属「一次性验证后封存」，不随守卫持续重算。"
+    }
+  },
+  "new_reports": {
+    "reports/phase2-p16-hash-guard-refactor-and-checkpoint.md": "P16 交付报告：重构实现方式（统一查询函数族 + 校验原语）、重构前后测试结果逐条对比、P4–P10 归档清单与校验结果、协议 §21sexies/§21septies 新增内容、测试结果、本轮新发现缺陷（归档脚本未接线）。",
+    "reports/phase2-checkpoint-p4-p10.json": "P4–P10 历史检查点归档（只读封存文件，同时登记在 added 区块）。"
+  },
+  "not_modified_evidence": [
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json",
+    "reports/phase2-p9-changed-files.json",
+    "reports/phase2-p10-changed-files.json"
+  ],
+  "checkpoint_archive": {
+    "artifact": "reports/phase2-checkpoint-p4-p10.json",
+    "sealed_phases": [
+      "PHASE_2_P4",
+      "PHASE_2_P5",
+      "PHASE_2_P6",
+      "PHASE_2_P7",
+      "PHASE_2_P8",
+      "PHASE_2_P9",
+      "PHASE_2_P10"
+    ],
+    "sealed_at_utc": "2026-09-27T01:16:02+00:00",
+    "sealed_manifests": 8,
+    "entries_checked": 72,
+    "entries_passed": 72,
+    "verdict": "PASS",
+    "consequence": "守卫的自动扫描（`_SCAN_PHASES`）此后**只覆盖 P11 起**；P4–P10 端点从归档读取（`_sealed_checkpoint_after`），不再逐文件回溯扫描已归档部分。归档**不改变、不删除**任何历史事实 —— 原 manifest 保持可读、内容一字未改。",
+    "not_a_rewrite": true
+  },
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "from": "1.0.11",
+    "to": "1.0.12",
+    "protocol_version_before": "1.0.11",
+    "protocol_version_after": "1.0.12",
+    "change_class": "PATCH",
+    "change_type": "PATCH",
+    "reason": "新增 §21sexies（工作节奏约定）与 §21septies（策略开发两条硬性要求），均不改任何既有裁定 ⇒ patch。",
+    "sha256_before": "194103a2ca4c1d24089ad7d945388e414bf58c4145f6196b2f4c58b77be11366",
+    "sha256_after": "786eb1e52156b9bf4d43adc38c7d56cb2ce1dfbbfa7cef6a693fcf6881ac3f39"
+  },
+  "notes": [
+    "本轮为**机制重构 + 归档 + 协议约定**轮：不新增/修改任何评估裁定，不改变任何历史事实，不重跑任何实验。",
+    "重构等价性证据：(a) 守卫文件重构前后 126 passed / 3 skipped 逐条一致；(b) 对全部 79 个被声明文件比较新旧查询函数解析结果，0 处不一致。",
+    "本轮新发现缺陷 1 项：新增归档脚本 `scripts/build_phase2_checkpoint_p4_p10.py` 直接写盘却未接线，被既有 `test_phase2_p14_write_script_coverage_is_complete` 抓出 → 已改为经 `guarded_write_json` 写盘（守卫正常工作，非守卫缺陷）。"
+  ]
+}

@@ -1,0 +1,60 @@
+# =====================================================================
+# .gitattributes — 字节稳定策略：**一律不转换**
+# ---------------------------------------------------------------------
+# 本项目的核心契约是「**字节级 sha256**」：
+#   * 哈希守卫链（tests/regression/test_wfo_regression.py）对文件按 sha256 断言；
+#   * 只读哨兵（test_no_repo_pollution）按 sha256 比对运行前后；
+#   * 清单/台账登记的是 sha256_before / sha256_after。
+#
+# 而这些哈希**是在当前磁盘字节上算出来的**，磁盘状态本身是**混用** CRLF/LF 的
+# （建立本文件时实测：122 个文本文件为 CRLF、202 个为 LF）。例如
+# `scripts/walk_forward.py` 在守卫里登记的就是它的 **CRLF 形式**哈希
+# （78d2b54d…）；`reports/evaluation/phase1_baseline.json` 也是 CRLF。
+#
+# ⇒ 结论：只要 git 对**任何一个**文件做换行归一，就会改变其字节、使其 sha256
+#    与守卫登记值不符，从而**静默破坏守卫链**（clone 出来的仓库无法通过回归）。
+#
+# 因此本文件采取**最保守**策略：`* -text` ——
+#   **所有文件一律不做换行/编码转换，git 逐字节原样存取。**
+# 这保证「clone 出来的工作区字节 == 原工作区字节 == 守卫登记的哈希」。
+#
+# 为什么不用 `text eol=lf` 统一到 LF？
+#   统一到 LF 需要**同时**重写 122 个文件的磁盘字节**并**重算全部守卫哈希
+#   —— 那是一次全项目哈希迁移（属独立轮次的 schema/治理变更），
+#   不应夹带在「建立快照」这一步里。快照的职责是**冻结现状**，不是重塑现状。
+# =====================================================================
+
+# 默认且唯一规则：所有路径都不做任何转换（二进制安全）
+* -text
+
+# ---------------------------------------------------------------------
+# 显式标注（仅为可读性 / diff 工具提示；不改变上面的 `-text` 语义）
+# 注意：即使声明为 text，也必须 `-text` 在前述默认下不被覆盖 ——
+# 故这里**不再**声明任何 `text`/`eol`，只写不影响字节的 diff 提示。
+# ---------------------------------------------------------------------
+*.py    diff=python
+*.md    diff=markdown
+*.json  diff=json
+
+# 明确二进制类型（`binary` 宏 == `-text -diff`，与默认 `-text` 同向，
+# 额外关闭 diff 以免对二进制做文本 diff）
+*.parquet  binary
+*.feather  binary
+*.pkl      binary
+*.npy      binary
+*.npz      binary
+*.duckdb   binary
+*.db       binary
+*.gz       binary
+*.zip      binary
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.pdf      binary
+*.woff     binary
+*.woff2    binary
+*.so       binary
+*.pyd      binary
+*.dll      binary
+*.exe      binary

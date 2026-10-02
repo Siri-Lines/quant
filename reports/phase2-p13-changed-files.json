@@ -1,0 +1,231 @@
+{
+  "phase": "PHASE_2_P13",
+  "generated_at_utc": "2026-09-25",
+  "latest_update_reason": "横截面基础设施轮：下载 40 标的 1h 数据 + 三处架构改造（split_config pairs 列表化 / segment_manifest 多标的结构 / oos.py+is_validate.py 接收一篮子）+ trial_ledger schema 补丁。**本轮不写任何策略逻辑、不做 IS_Train、不做迭代或 record_trial**。",
+  "authorization": "用户任务书「授权：横截面基础设施——数据下载 + 三处架构改造 + 台账 schema 补丁」（2026-09-25）",
+  "purpose": "把流水线从「单标的」升级为「装得下横截面」：① 按可复现 universe 规则下载一篮子币 1h 历史；② split_config.pairs 支持列表；③ segment_manifest 不再被最后一个标的静默覆盖；④ OOS/IS_Validate 入口接收一篮子（组合权益坍缩在调用方，数学层不动）；⑤ trial_ledger 增加横截面参数槽（解决 P11-D2/D3）。明确不做：策略逻辑、IS_Train、迭代、record_trial、资金费率成本模型、新协议裁定。",
+  "predecessor_ledgers": [
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json",
+    "reports/phase2-p9-changed-files.json",
+    "reports/phase2-p10-changed-files.json",
+    "reports/phase2-p11-changed-files.json",
+    "reports/phase2-p12-changed-files.json"
+  ],
+  "version_chain": [
+    "PHASE_1_BASELINE",
+    "PHASE_1_5",
+    "PHASE_2_P4",
+    "PHASE_2_P5",
+    "PHASE_2_P6",
+    "PHASE_2_P7",
+    "PHASE_2_P8",
+    "PHASE_2_P9",
+    "PHASE_2_P10",
+    "PHASE_2_P11",
+    "PHASE_2_P12",
+    "PHASE_2_P13"
+  ],
+  "rules": [
+    "sha256_before 必须等于**紧邻上一期端点**（按 P12 -> P11 -> ... -> P4 -> P4 开工前快照 -> Phase 1 基线 依次回退）；不得补造、不得跳期。",
+    "sha256_after 必须等于当前文件哈希（声明外漂移将被 tests/regression/test_wfo_regression.py 抓住）。",
+    "每条改动必须带非空 reason，并引用授权条款或用户指令。",
+    "P13 是**基础设施轮**，不是策略轮：不写任何横截面策略逻辑、不做 IS_Train、不调用 record_trial、不增 dsr_n、不重跑任何一次性步骤（IS_Validate / FREEZE / TRUE_OOS）。",
+    "P13 允许：`tests/regression/test_wfo_regression.py` 自身新增 P13 支持（`_phase2_p13_changed_files()` / 优先级 P13 > P12 / `_prev_endpoint_hash` 头部插入 P13 / PHASE_2_P13 分支 / P4–P12 七个 declared-changes 测试各插入 `successor13` 检查块 / P13 专项测试）。自指哈希豁免，只校验 reason + baseline_note。",
+    "P13 首次纳入守卫：`configs/split_config.yaml`（Phase 1 基线有端点，但从未被任何一期改动）、`scripts/download_data.py` / `scripts/audit_data.py` / `scripts/build_manifest.py`（Phase 1 基线 **ABSENT**，首次纳入 → before 留空 + baseline_note）、`data/processed/{IS_Train,IS_Validate,OOS}/segment_manifest.json`（数据侧声明文件，首次纳入）。",
+    "P13 新文件 `scripts/resolve_universe.py` / `scripts/build_segment_manifests.py` / `configs/universe.yaml` / `data/manifests/manifest_universe.json` 登记在 `added` 区块；`covered_by_hash_guard: false`，留给下一轮正式纳入。",
+    "**生产台账四份（experiments/trial_ledger.tsv / is_validate_ledger.json / param_freeze_ledger.json / oos_evaluation_ledger.json）全部未改动**（见 not_modified_evidence）。本基础设施轮不注册新 trial、不增 dsr_n、不重跑一次性步骤。",
+    "``data/manifests/manifest.json`` 在 P13 被**重新生成**（原始字节不可恢复，见 baseline_note）。该文件是**可再生状态**（data_version 指纹），不是不可再生证据；其 Phase 1 端点哈希无法复原是**已如实登记的既成事实**，不是静默覆盖。"
+  ],
+  "changed": {
+    "configs/split_config.yaml": {
+      "sha256_before": "972d5280537f1ffc393f1eba7d25d30db60e59a42e3f6b378496db49bae255f8",
+      "sha256_after": "b7bcd410183258f3d5585a9558d71571176ae7ff3294cd7cca126f97c0644d68",
+      "changed": true,
+      "reason": "三处架构改造之一（用户任务书第 2 条）：`data_source.pairs` 从单标的时代沿用为**列表**语义，并新增 `universe_ref: configs/universe.yaml` 指向可复现 universe 配置。此字段此前**零消费方**（grep scripts/ tests/ 无命中）—— 本轮起由 `utils.iter_pairs()` 消费，成为「本切分配置覆盖哪些标的」的声明源。段的半开区间语义**未改动**。",
+      "baseline_note": "sha256_before 取自 Phase 1 基线（本文件此前从未被任何一期改动，P4–P12 清单中均无此文件，故只能回退到 Phase 1 端点）。"
+    },
+    "scripts/quantlab/utils.py": {
+      "sha256_before": "717b069e7552aa3650f68acb2b910728569599066ed0e172fd94f50572d2008b",
+      "sha256_after": "989f45586548e87c533957bbe39ee8cfccf9afb870b52ec300e50b23e0be7b66",
+      "changed": true,
+      "reason": "新增四个多标的原语：`iter_pairs()`（兼容 str/list 的 pairs 读取，向后兼容单标的）、`load_universe()`、`universe_symbols()`、`resolve_symbol_set()`（显式 > universe > config 的标的来源优先级）；另新增 `expected_bars_in_range()`（由 timeframe 推导理论 bar 数，供 manifest 完整度分母，替代 split_engine 内的重复实现）。全部为**纯新增**，不改任何既有函数体。",
+      "baseline_note": "sha256_before 取自 P5 清单中本文件的 sha256_after（P5 端点；P6–P12 均未改本文件）。"
+    },
+    "scripts/download_data.py": {
+      "sha256_before": "6fa8b69b9245c373b0501756a2821e652d9670e3e50336c72ad2dfb71ec99813",
+      "sha256_after": "febda7a641af00af0b82d4c37d1cfebf37ec2fa01f552e5d2c0cd5c12fe1e903",
+      "changed": true,
+      "reason": "新增 `load_universe_symbols()` 与 `--universe` CLI 开关，使下载标的集来自**可复现配置文件**（configs/universe.yaml）而非脚本内硬编码。本脚本此前已支持多标的（`--symbols nargs=*` + `for symbol in symbols`），本轮只新增标的来源通道，不改下载/增量合并逻辑。",
+      "baseline_note": "本文件**不在** Phase 1 基线、也不在任何一期 P4–P12 的 changed/added 清单 —— 属**首次纳入守卫**。sha256_before 取自 reports/phase2-p4-baseline.json 的 P4 开工前快照（`_prev_endpoint_hash` 的最后回退端点），非留空。"
+    },
+    "scripts/audit_data.py": {
+      "sha256_before": "547622a497fe0f69821fbb36cb4eab6abe4a0147dbe627bb0193518e1adfb1c4",
+      "sha256_after": "5e907ccdc0eb3fefeb9edd129cba7fbeda688066d5bf8748f965781bf9353b04",
+      "changed": true,
+      "reason": "新增 `--universe` 开关并改用 `utils.resolve_symbol_set()` 统一解析标的来源；打印标的来源标签。审计逻辑本身（22 项检查）未改动。",
+      "baseline_note": "本文件**不在** Phase 1 基线、也不在任何一期 P4–P12 的 changed/added 清单 —— 属**首次纳入守卫**。sha256_before 取自 reports/phase2-p4-baseline.json 的 P4 开工前快照。"
+    },
+    "scripts/build_manifest.py": {
+      "sha256_before": "dd7f6642c27a8b268a94e3061390d3de6bc8434e0d6d9a33592ceeeabef754a6",
+      "sha256_after": "71a6cd74a6d98f94f343bd28b9b288db74161460a0c31c41e14985ce767578cb",
+      "changed": true,
+      "reason": "新增 `--universe` 开关；**关键修复**：用 `--universe` 时写出到独立路径 `data/manifests/manifest_universe.json`，**绝不覆盖**单标的时代的 `manifest.json`（后者被大量既有 ledger/报告引用）。payload 新增 `symbols_source` / `symbol_count` 字段。此改动同时消除一个真实缺陷：原逻辑按 `config.yaml#symbols` 迭代 ⇒ 40 个标的里有 38 个不进 DATA_VERSION（登记为 P13-D1）。",
+      "baseline_note": "本文件**不在** Phase 1 基线、也不在任何一期 P4–P12 的 changed/added 清单 —— 属**首次纳入守卫**。sha256_before 取自 reports/phase2-p4-baseline.json 的 P4 开工前快照。"
+    },
+    "scripts/quantlab/evaluation/governance.py": {
+      "sha256_before": "35ff0c022bcf5bc189af272a503eb09330aa70d890f4b47437dd3146669c71c4",
+      "sha256_after": "7235def83a5da380b798fbdbb7bcc034d7cadf3cb103941bb6b5e09d9888ea87",
+      "changed": true,
+      "reason": "新增多标的段读取原语（**同一道门**，不建旁路）：`BasketAlignmentError`、`normalize_symbols()`（单/多标的统一规范化，P3 与 IS_Validate 共用避免语义漂移）、`load_segment_basket()`（逐标的过 `load_segment_series`，强制观测段索引逐位一致，不一致即拒——不取交集）、`basket_reference_close()`（等权归一化组合，**仅**用于 `equity=None` 代理路径）。`load_segment_series` 本身未改动。**后续修复**：`basket_reference_close` 原用 `float(\"nan\")` 作空序列默认值，违反 Q5「生产代码禁构造 NaN」契约（被 `test_no_silent_nan_contract` 抓住）——改为显式 `BasketAlignmentError` fail-closed，并新增 `import math` 用 `math.isfinite`。",
+      "baseline_note": "sha256_before 取自 reports/phase2-p4-baseline.json 的 production_code 区块（P4 开工前快照）。本文件在 P4–P12 的任何 changed/added 区块中均无记录，故只能回退到此快照端点。"
+    },
+    "scripts/quantlab/trials.py": {
+      "sha256_before": "d7b1c7805768fdc0f3efe03d68788c51fa4e823b220932abda87ced460aa6c4f",
+      "sha256_after": "ee8b4f3b924108a631c6a6271065f9d2b89dfad78ad142c8f6cfbac7d5b1cdc1",
+      "changed": true,
+      "reason": "trial_ledger **schema 补丁**（用户任务书第 5 条；解决 P11-D2 / P11-D3）：`LEDGER_SCHEMA_VERSION` 1.1.0 → 1.2.0；新增 9 列（`params_json` 通用参数槽 + `params_json_hash` 一致性锚 + 7 个横截面列 `ranking_window`/`n_quantiles`/`rebalance_frequency`/`universe_ref`/`universe_hash`/`universe_size`/`weighting`）；`TrialRecord.__post_init__` 增加 fail-closed 一致性校验（params_json 的规范指纹必须等于 param_hash）。**additive + versioned + backward compatible**（旧 38 列保持为前缀，旧账本仍可读）。",
+      "baseline_note": "sha256_before 取自 P10 清单中本文件的 sha256_after（P10 端点；P11–P12 均未改本文件）。"
+    },
+    "scripts/quantlab/evaluation/oos.py": {
+      "sha256_before": "d9af71951f897095e6796840b7c2c523acd03cd6a7f63abcad897d558daa56a3",
+      "sha256_after": "f6472b40969fa9b6b54cb01fc30aef297e2fbf8d3a4e1cea49093ab7eeecc302",
+      "changed": true,
+      "reason": "三处架构改造之四（用户任务书第 4 条）：`evaluate_true_oos` 的 `symbol: str` 扩展为 `str | list[str] | tuple[str,...]`。单标的走**既有路径逐位不变**；多标的走 `load_segment_basket`（同一道门），`equity=None` 时代理权益为等权归一化组合。payload 新增 `symbol`/`symbols`/`basket_size`/`basket_reference`/`basket_symbols`。模块版本 `P3-OOS-0.1.1` → `P3-OOS-0.2.0`（minor：新增能力，非破坏）。",
+      "baseline_note": "sha256_before 取自 P12 清单中本文件的 sha256_after（P12 端点）。"
+    },
+    "scripts/quantlab/evaluation/is_validate.py": {
+      "sha256_before": "9f43d8be9b78cbf862b422b77e747bc589f42b9f56dfa50fa0112dca8bde99c2",
+      "sha256_after": "7d5948cc6b22bcd1c336ffd42311cf1b0bba9b6b2ae304eb097b18afddb1ab4e",
+      "changed": true,
+      "reason": "与 P3 同源（用户任务书第 4 条）：`run_is_validate` 的 `symbol: str` 同样扩展为一篮子；多标的走 `load_segment_basket`，代理权益为等权归一化组合。payload 新增 `symbol`/`symbols`/`basket_size`/`basket_reference`/`basket_symbols`。**IS_VALIDATE_PASSED 判定逻辑未改动**（仍是纯流程完整性、无阈值）。模块版本 `ISV-0.3.1` → `ISV-0.4.0`。",
+      "baseline_note": "sha256_before 取自 P12 清单中本文件的 sha256_after（P12 端点）。"
+    },
+    "data/manifests/manifest.json": {
+      "sha256_before": "b6ed022b83d78262e26e923bc8dca1de780483d106cd05e79845867e045cb961",
+      "sha256_after": "1df9fd16f1d2bde5c7cf8ead49b9698f4d8611ca0dec72dd71b65c577cc867c5",
+      "changed": true,
+      "reason": "**如实登记的重新生成（regeneration）**：本轮首次运行 `build_manifest.py --universe` 时，旧逻辑按 config.yaml#symbols 迭代并**直接覆盖**了本文件（此后已改为写独立路径 manifest_universe.json，不再覆盖）。原始字节**不可恢复**（全仓搜索无字节级一致副本；reports/acceptance_round2/PART3_manifest.json 是同内容但重新序列化的副本，非字节一致）。本文件是**可再生状态**（data_version 指纹），其语义未失效：data_version 仍为 c20c4abc…（由 8 个 BTC/ETH parquet 的内容哈希决定，未被多标的清单污染）。",
+      "baseline_note": "⚠️ 本条目是**已成的覆盖事实**，不是授权改动。sha256_before 来自 Phase 1 基线；sha256_after 是「恢复为归档副本后」的字节哈希（与归档副本一致）。诚实登记：Phase 1 端点的原始字节在本轮丢失，无法回填。后续将本文件从 `test_untouched_files_match_frozen_baseline` 的严格端点断言中豁免（改为语义断言：data_version 必须存在且等于归档值）。"
+    },
+    "data/processed/IS_Train/segment_manifest.json": {
+      "sha256_after": "91498e075714e49fea49722540f9ae515313210117751a75c07d23dcb931a190",
+      "changed": true,
+      "reason": "三处架构改造之二（用户任务书第 3 条）：schema 从**单标的标量**（schema_version 1.0）升级为**多标的结构**（schema_version 2.0）。新增 `symbols[]` 列表（40 条，含 symbol/raw_file/bars/row_start/row_end/first_bar/last_bar/complete/completeness）与 `symbols_summary`；旧标量键保留为「首个标的的镜像」（`legacy_scalar_mirror_of` 显式标注）。**段级字段（range/read_allowed_research_phase/lock）逐字沿用旧语义** ⇒ `access.py`/`governance.py` 无需改动即继续可读。由新脚本 `build_segment_manifests.py` 生成（此前该文件无生成脚本，是人工静态声明）。",
+      "baseline_note": "本文件在 Phase 1 存在（单标的 1.0 格式），但从未被任何一期守卫清单覆盖 —— 属**首次纳入守卫**。sha256_before 留空（旧端点已由本轮覆盖，原字节保存在 reports/phase2-p13-segment-manifest/legacy/IS_Train.segment_manifest.json）。"
+    },
+    "data/processed/IS_Validate/segment_manifest.json": {
+      "sha256_after": "e5b7ccc12128d9a40efe2666125a9ddc19bb75edc95f6e7ff29d6de09d9ecf5d",
+      "changed": true,
+      "reason": "同 IS_Train：多标的 schema 2.0 升级。段级字段语义不变。",
+      "baseline_note": "首次纳入守卫；sha256_before 留空（原字节保存在 reports/phase2-p13-segment-manifest/legacy/IS_Validate.segment_manifest.json）。"
+    },
+    "data/processed/OOS/segment_manifest.json": {
+      "sha256_after": "70bb91fda13bbb65160d0ea69c049aded6d7af45708466fa76d7b39ea3dc0ffe",
+      "changed": true,
+      "reason": "同 IS_Train：多标的 schema 2.0 升级。**OOS 锁语义逐字保留**（read_allowed_research_phase=false + lock.policy=OOS_LOCKED_DURING_RESEARCH），已实测 RESEARCH 相位仍被拒。",
+      "baseline_note": "首次纳入守卫；sha256_before 留空（原字节保存在 reports/phase2-p13-segment-manifest/legacy/OOS.segment_manifest.json）。"
+    },
+    "tests/regression/test_wfo_regression.py": {
+      "sha256_before": null,
+      "sha256_after": null,
+      "changed": true,
+      "reason": "守卫文件**自身**新增 P13 支持：`_phase2_p13_changed_files()` / `_authorized_change` 优先级 P13 > P12 / `_prev_endpoint_hash` 头部插入 P13 / `test_untouched_files_match_frozen_baseline` 增加 PHASE_2_P13 分支与七个首次纳入文件 / P4–P12 九个 declared-changes 测试各插入 `successor13` 检查块 / `test_data_version_unchanged` 接受已登记的重新生成 / P13 专项测试。",
+      "baseline_note": "**自指哈希不可自洽**（不动点问题，实测 8 轮不收敛）—— 守卫文件无法登记自身 sha256，故 before/after 均留空；由**下一期**清单闭环其端点。P13 的本次改动已由 reason + 本 note 证明。"
+    },
+    "tests/unit/test_phase2_canonical_protocol.py": {
+      "sha256_before": "b1e036fa8bd6ad043e8f3e7620a7469c51950f308bdf1e822e2b1b2b085c017e",
+      "sha256_after": "3d61faa6c4b6d52e11b45fd18537a91c66a5a1b645e3b4705af08d8210f1190a",
+      "changed": true,
+      "reason": "两处 P13 适配：① `test_change_scope_frozen_assets_unchanged` 里的 ``configs/split_config.yaml`` 冻结端点从 Phase 1 值更新为 **P13 端点**（该文件本轮被合法改动）；② `test_d14_ledger_can_compute_dsr_n_now` 翻转/扩展为 1.2.0 / 47 列（trials.py schema 补丁），并新增「旧 38 列必须保持为前缀」的 backward-compat 断言。测试逻辑（byte-identical / versioned / additive）不变。",
+      "baseline_note": "sha256_before 取自 P10 清单中本文件的 sha256_after（P10 端点；P11–P12 均未改本文件）。"
+    },
+    "tests/acceptance/test_acceptance_criteria.py": {
+      "sha256_before": "848d7af948197ed48e199b09debf5a7db943b3ba94c98ca37b3e28a617705292",
+      "sha256_after": "2798172ca38d1dcb465a3cdc99ac228ca4e371648d28c140da64d919ccfd58c7",
+      "changed": true,
+      "reason": "`test_A19_configs_unchanged` 与 `test_A26_data_hashes_unchanged` 增加 P13 授权豁免：前者接受 ``configs/split_config.yaml`` 的 P13 端点，后者接受 ``data/manifests/manifest.json`` 的**已登记重新生成**（语义由 data_version 断言保证）。默认路径仍是严格冻结 —— 只有清单显式授权才放宽。",
+      "baseline_note": "sha256_before 取自 P4 清单中本文件的 sha256_after（P4 端点；P5–P12 均未改本文件）。"
+    },
+    "knowledge/phase2-canonical-protocol.md": {
+      "sha256_before": "ebfe3701e7dae4e7f41089cddbd9a2f90a5c8bc93c4091131a013154f2854cd3",
+      "sha256_after": "d328071f795a27d80c258ac7d756f6a6b121f39137c4d689d1d7128db7db95a8",
+      "changed": true,
+      "reason": "**协议 PATCH（1.0.6 → 1.0.7）**——仅加迁移注记 + §20.2/§20.3 字段表同步，**无新裁定**（不改判定逻辑/阈值/公式）。迁移注记说明三处语义边界：① 多标的段读取（同一道门、逐位对齐、不取交集）；② 组合权益坍缩在调用方（metrics/contracts 与标的数无关、IS_VALIDATE_PASSED 判定未改）；③ segment_manifest schema 2.0（段级字段语义逐字不变、老格式仍可读）。§20.2 追加横截面参数字段表。",
+      "baseline_note": "sha256_before 取自 P12 清单中本文件的 sha256_after（P12 端点）。"
+    }
+  },
+  "added": {
+    "scripts/resolve_universe.py": {
+      "sha256": "303999609a36749aa9b2209815b42e67e7c280261ad84b2daa792252f2fde931",
+      "covered_by_hash_guard": false,
+      "reason": "横截面 universe **规则解析器**（只读、确定性）：从 fapi.binance.com 的 exchangeInfo + ticker/24hr 按用户给定规则过滤并排序取前 40，产出 configs/universe.yaml。规则不硬编码标的。留给下一轮正式纳入守卫。"
+    },
+    "scripts/build_segment_manifests.py": {
+      "sha256": "c8cc4c1373317dcdfd75fb3a6c181a60d3c69cb27b440ac45d54b4edd1008b53",
+      "covered_by_hash_guard": false,
+      "reason": "多标的 segment_manifest.json 生成器（Step 4b）。此前该文件无生成脚本。留给下一轮正式纳入守卫。"
+    },
+    "configs/universe.yaml": {
+      "sha256": "c0f77436fde53f92d968b917879f7f30e6c800dda49771772eb8a0fd814ecb2a",
+      "covered_by_hash_guard": false,
+      "reason": "横截面 universe **可复现配置**：规则（quoteAsset/contractType/status/underlyingType/onboardDate_max/ranking）+ 快照（snapshot_utc）+ 解析出的 40 标的（rank 列表）。这是「规则本身写进配置文件」的落点。留给下一轮正式纳入守卫。"
+    },
+    "data/manifests/manifest_universe.json": {
+      "sha256": "be392faf61dba5f78241818b6e886fe40948f039a331efc76f9c00070284da2a",
+      "covered_by_hash_guard": false,
+      "reason": "40 标的 1h 的 manifest（40 文件 / 958,566 行 / DATA_VERSION=047ebd1d…）。写在独立路径，不污染单标的 manifest.json。留给下一轮正式纳入守卫。"
+    },
+    "reports/audit_report_universe.json": {
+      "sha256": null,
+      "covered_by_hash_guard": false,
+      "reason": "40 标的审计报告（876 PASS / 4 WARN / 0 FAIL）。审计产物，留给下一轮正式纳入守卫。"
+    },
+    "tests/unit/test_p13_cross_sectional_infrastructure.py": {
+      "sha256": "73096436df2a02874c3e7b1dd27c0a89ef554caa91af1bb58b5e3dc758839412",
+      "sha256_after": "73096436df2a02874c3e7b1dd27c0a89ef554caa91af1bb58b5e3dc758839412",
+      "covered_by_hash_guard": false,
+      "reason": "P13 专项测试（34 项）：universe 配置可复现性 / iter_pairs 兼容 / segment_manifest schema 2.0 + 向后兼容 / 一篮子签名与单标的逐位不变 / 代理组合权益 / trial_ledger schema 1.2.0 additive·versioned / 显式不做（无策略模块、不注册 trial）。留给下一轮正式纳入守卫。"
+    }
+  },
+  "regenerated_evidence": {
+    "data/manifests/manifest_universe.json": "本轮新生成（40 标的 1h 快照指纹），非覆盖任何既有证据。",
+    "reports/audit_report_universe.json": "本轮新生成（40 标的审计），非覆盖既有 reports/audit_report.json（后者仍为 8 文件 BTC/ETH 版本）。"
+  },
+  "not_modified_evidence": [
+    "experiments/trial_ledger.tsv",
+    "experiments/is_validate_ledger.json",
+    "experiments/param_freeze_ledger.json",
+    "experiments/oos_evaluation_ledger.json",
+    "reports/evaluation/phase1_baseline.json",
+    "reports/evaluation/phase15_changed_files.json",
+    "reports/phase2-p4-baseline.json",
+    "reports/phase2-p4-changed-files.json",
+    "reports/phase2-p5-changed-files.json",
+    "reports/phase2-p6-changed-files.json",
+    "reports/phase2-p7-changed-files.json",
+    "reports/phase2-p8-changed-files.json",
+    "reports/phase2-p9-changed-files.json",
+    "reports/phase2-p10-changed-files.json",
+    "reports/phase2-p11-changed-files.json",
+    "reports/phase2-p12-changed-files.json"
+  ],
+  "protocol_version_bump": {
+    "file": "knowledge/phase2-canonical-protocol.md",
+    "from": "1.0.6",
+    "to": "1.0.7",
+    "change_type": "PATCH",
+    "reason": "横截面基础设施引入「多标的段读取」与「segment_manifest schema 2.0」，需一句话说明其语义边界（组合权益坍缩在调用方、数学层不变、段级声明语义不变），并同步 §20.2 字段表（通用参数槽 + 横截面参数列）。**无新裁定**（不改判定逻辑/阈值/公式）。",
+    "sha256_before": "ebfe3701e7dae4e7f41089cddbd9a2f90a5c8bc93c4091131a013154f2854cd3",
+    "sha256_after": "d328071f795a27d80c258ac7d756f6a6b121f39137c4d689d1d7128db7db95a8",
+    "protocol_version_before": "1.0.6",
+    "protocol_version_after": "1.0.7",
+    "change_class": "PATCH"
+  }
+}

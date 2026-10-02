@@ -1,0 +1,453 @@
+# ============================================================
+# Point-in-time（时点正确）横截面 universe 定义
+# ============================================================
+# 本文件由 scripts/resolve_universe_pit.py 生成。**不覆盖**原
+# configs/universe.yaml（后者作为 look-ahead 偏差的历史证据保留）。
+#
+# 与 configs/universe.yaml 的**唯一差别**：判定『TRADING 状态』与
+# 『成交额排名』只用 T0 = 评估窗口起点当时可获得的信息（历史 K 线），
+# 不使用任何晚于 T0 的数据。规则本身完全相同。
+#
+# 成交量窗口 = 向前回看 N 天（严格 <= T0），再折算为 24h 日均。
+# 选 N=30 而非单日 24h：2024-01-01 是元旦，当日成交量被假期系统性压低
+# （连 BTC 当日都只有次日 43%），单日窗口排名噪声大；向前回看既无未来信息
+# 又更稳健。与 P15 审计的『Jan-2024 月均』直觉一致，但审计法用的是 1/2–1/31
+# 的**向后**平均（含 30 天 T0 后数据），本脚本是**向前**回看（不含）。
+#
+# ⚠️ 偏差声明（2026-10-01，第二轮更正 —— 不得省略）：
+#   【排名】零未来信息 —— 成交额与 TRADING 判定均由 [T0-30d, T0) 的历史
+#          K 线派生，不含任何 T0 之后的交易所状态或成交额。
+#   【候选池】仅含**当前** exchangeInfo 中的合约 —— 其中含 59 个正在下架
+#          （SETTLING）的合约（**仍在池内、可参与排名，不算缺失**）。
+#          **已完全从 exchangeInfo 消失（彻底下架）的合约不可见，数量未知、
+#          未量化、不存在下界。** 该残余幸存者偏差的**大小与方向均未知**，
+#          **不得**描述为「高估」「可忽略」或「不构成问题」。
+#   【入选集】40 个中有 3 个当前为 SETTLING：BAKEUSDT / FTMUSDT / STORJUSDT（7.5%）
+#          ⇒ **排名靠前的合约事后被下架并不罕见**；已完全下架而不可见的合约中，
+#          **很可能也有曾进入 top-40 者**。
+#
+# ⚠️ 用语纪律：**不得**把「入选 40 中有 3 个 SETTLING」与「缺失合约数」混为一谈；
+#   SETTLING 合约在候选池内、参与过排名，**不是**缺失。缺失的是**彻底下架**者，
+#   其数量**未知且不可估算**（无 API），**不存在下界**。
+#
+# 复现：python scripts/resolve_universe_pit.py --write --lookback-days 30
+
+universe_id: "universe-top40-quotevol-coins-perp-pit"
+universe_version: "UV-1.0.0-pit"
+
+source:
+  exchange: "binance"
+  market_type: "futures"
+  api_base: "https://fapi.binance.com"
+  endpoints:
+    - "/fapi/v1/exchangeInfo"        # 仅用于候选池上界（SYMBOL 集合）
+    - "/fapi/v1/klines"              # 时点事实来源（openTime + quoteVol）
+pit_as_of_utc: "2024-01-01T00:00:00Z"
+pit_as_of_ms: 1704067200000
+quote_volume_lookback_days: 30
+quote_volume_window_utc: "[2023-12-02T00:00:00Z, 2024-01-01T00:00:00Z)"
+
+rule:
+  quoteAsset: "USDT"
+  contractType: "PERPETUAL"
+  status: "TRADING"            # PIT：以 T0 时刻窗口内有 kline 判定，非当前快照
+  underlyingType: "COIN"
+  onboardDate_max: "2024-01-01"   # <= 该日（含）；见 true_onboard_date（真实）/ onboard_date_approx（窗口起点，左删失）
+  ranking_metric: "quoteVolume24h"  # PIT：窗口内 k[7] 求和折算 24h 日均
+  ranking_order: "desc"
+  top_n: 40
+
+data:
+  timeframe: "1h"
+  download_start: "2024-01-01"
+  download_end: null
+
+resolution_stats:
+  candidate_superset_at_now: 655
+  invalid_symbol_names_skipped: 6
+  trading_at_pit_as_of: 222
+  onboarded_before_cutoff: 222
+  selected: 40
+  # 候选池内当前处于 SETTLING（正在下架）的合约数（含在池内、可参与排名）
+  settling_onboarded_before_t0_in_pool: 59
+  # 入选 40 标的中，当前状态为 SETTLING 的个数与名称
+  selected_currently_settling_count: 3
+  selected_currently_settling: ["BAKEUSDT", "FTMUSDT", "STORJUSDT"]
+  # 入选标的中上市不足 30 天（窗口被左截断）者：0 个（最短 1000BONK 40 天）
+  selected_with_onboard_lt_lookback: 0
+
+method_notes:
+  - "TRADING 在 T0：该合约在 [T0-30d, T0) 有 >= 90% 的 1h kline。"
+  - "quoteVolume：该窗口内 k[7]（计价成交额）求和 / bar 数 * 24（折算 24h 日均）。"
+  - "onboardDate：该合约首根已知 kline 的 openTime（近似）。⚠️ 注意：本脚本只探 [T0-30d, T0) 窗口，故 onboard_date_approx 对所有『窗口起点之前已上市』的合约均被左删失为窗口起点 2023-12-02，**不是真实上市日**。真实上市日由 2026-10-01 单独探测补齐，见 true_onboard_date 字段。"
+  - "排名零未来信息；候选池仅含当前 exchangeInfo 中的合约。"
+
+limitations:
+  - "候选池仅含**当前** exchangeInfo 中的合约，其中含 **59 个正在下架（SETTLING）的合约**（这些仍在池内、可参与 top-40 排名，**不算缺失**）。**已完全从 exchangeInfo 消失（彻底下架）的合约不可见，数量未知、未量化、不存在下界。** 该残余幸存者偏差的**大小与方向均未知**，**不得**描述为「高估」「可忽略」或「不构成问题」。"
+  - "入选 40 个标的中，有 **3 个当前为 SETTLING**（7.5%）：BAKEUSDT / FTMUSDT / STORJUSDT。这**说明排名靠前的合约事后被下架并不罕见** ⇒ 在已完全下架而不可见的合约中，**很可能也有曾进入 top-40 者**。"
+  - "onboardDate 用首根 kline openTime 近似；Binance 合约标的没有独立历史 onboard 端点。⚠️ 本脚本窗口起点为 T0-30d，故 onboard_date_approx 被左删失（见 method_notes）；真实上市日另探。"
+  - "quoteVolume 用 k[7]（计价成交额）在 [T0-Nd, T0) 求和再折算日均；与 ticker/24hr 的滚动窗口口径在边界上可能有 ±几分钟差异（可忽略，不引入未来信息）。"
+  - "underlyingType==COIN 的过滤使用当前 exchangeInfo 元数据（该属性不随时点变化，TradFi 合约要么一直是 TradFi，要么不存在；不构成时点风险）。"
+  - "窗口中途上线（窗口内 kline < 648 根）的合约被直接排除出候选，而非用偏低的成交额参与排名；即新上市合约被系统性排除（另一类选择偏差，非 look-ahead）。经查，入选 40 标的中无一受此影响（最短 onboard 距 T0 = 40 天 > 30 天）。"
+
+symbols:
+  - rank: 1
+    quantlab_symbol: "BTC/USDT:USDT"
+    api_symbol: "BTCUSDT"
+    base_asset: "BTC"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2019-09-08"
+    days_listed_before_T0: 1576
+    quote_volume_24h_pit: 12619901901.39
+  - rank: 2
+    quantlab_symbol: "ETH/USDT:USDT"
+    api_symbol: "ETHUSDT"
+    base_asset: "ETH"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2019-11-27"
+    days_listed_before_T0: 1496
+    quote_volume_24h_pit: 6532151396.25
+  - rank: 3
+    quantlab_symbol: "SOL/USDT:USDT"
+    api_symbol: "SOLUSDT"
+    base_asset: "SOL"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-09-14"
+    days_listed_before_T0: 1204
+    quote_volume_24h_pit: 3048192283.70
+  - rank: 4
+    quantlab_symbol: "ORDI/USDT:USDT"
+    api_symbol: "ORDIUSDT"
+    base_asset: "ORDI"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-11-07"
+    days_listed_before_T0: 55
+    quote_volume_24h_pit: 1619036145.30
+  - rank: 5
+    quantlab_symbol: "AVAX/USDT:USDT"
+    api_symbol: "AVAXUSDT"
+    base_asset: "AVAX"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-09-23"
+    days_listed_before_T0: 1195
+    quote_volume_24h_pit: 1075942141.01
+  - rank: 6
+    quantlab_symbol: "TRB/USDT:USDT"
+    api_symbol: "TRBUSDT"
+    base_asset: "TRB"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-09-03"
+    days_listed_before_T0: 1215
+    quote_volume_24h_pit: 709526503.35
+  - rank: 7
+    quantlab_symbol: "DOGE/USDT:USDT"
+    api_symbol: "DOGEUSDT"
+    base_asset: "DOGE"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-07-10"
+    days_listed_before_T0: 1270
+    quote_volume_24h_pit: 656508902.72
+  - rank: 8
+    quantlab_symbol: "1000BONK/USDT:USDT"
+    api_symbol: "1000BONKUSDT"
+    base_asset: "1000BONK"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-11-22"
+    days_listed_before_T0: 40
+    quote_volume_24h_pit: 653582198.71
+  - rank: 9
+    quantlab_symbol: "ADA/USDT:USDT"
+    api_symbol: "ADAUSDT"
+    base_asset: "ADA"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-01-31"
+    days_listed_before_T0: 1431
+    quote_volume_24h_pit: 638431453.53
+  - rank: 10
+    quantlab_symbol: "XRP/USDT:USDT"
+    api_symbol: "XRPUSDT"
+    base_asset: "XRP"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-01-06"
+    days_listed_before_T0: 1456
+    quote_volume_24h_pit: 633503711.07
+  - rank: 11
+    quantlab_symbol: "OP/USDT:USDT"
+    api_symbol: "OPUSDT"
+    base_asset: "OP"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2022-06-01"
+    days_listed_before_T0: 579
+    quote_volume_24h_pit: 568213262.57
+  - rank: 12
+    quantlab_symbol: "TIA/USDT:USDT"
+    api_symbol: "TIAUSDT"
+    base_asset: "TIA"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-10-31"
+    days_listed_before_T0: 62
+    quote_volume_24h_pit: 546032112.61
+  - rank: 13
+    quantlab_symbol: "BNB/USDT:USDT"
+    api_symbol: "BNBUSDT"
+    base_asset: "BNB"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-02-10"
+    days_listed_before_T0: 1421
+    quote_volume_24h_pit: 532647951.36
+  - rank: 14
+    quantlab_symbol: "LINK/USDT:USDT"
+    api_symbol: "LINKUSDT"
+    base_asset: "LINK"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-01-17"
+    days_listed_before_T0: 1445
+    quote_volume_24h_pit: 484066216.97
+  - rank: 15
+    quantlab_symbol: "BIGTIME/USDT:USDT"
+    api_symbol: "BIGTIMEUSDT"
+    base_asset: "BIGTIME"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-10-12"
+    days_listed_before_T0: 81
+    quote_volume_24h_pit: 478726426.13
+  - rank: 16
+    quantlab_symbol: "INJ/USDT:USDT"
+    api_symbol: "INJUSDT"
+    base_asset: "INJ"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2022-08-17"
+    days_listed_before_T0: 502
+    quote_volume_24h_pit: 463857356.49
+  - rank: 17
+    quantlab_symbol: "ARB/USDT:USDT"
+    api_symbol: "ARBUSDT"
+    base_asset: "ARB"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-03-23"
+    days_listed_before_T0: 284
+    quote_volume_24h_pit: 416481012.67
+  - rank: 18
+    quantlab_symbol: "BAKE/USDT:USDT"
+    api_symbol: "BAKEUSDT"
+    base_asset: "BAKE"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2021-05-19"
+    days_listed_before_T0: 957
+    quote_volume_24h_pit: 404119249.69
+  - rank: 19
+    quantlab_symbol: "1000LUNC/USDT:USDT"
+    api_symbol: "1000LUNCUSDT"
+    base_asset: "1000LUNC"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2022-09-09"
+    days_listed_before_T0: 479
+    quote_volume_24h_pit: 395794517.40
+  - rank: 20
+    quantlab_symbol: "DOT/USDT:USDT"
+    api_symbol: "DOTUSDT"
+    base_asset: "DOT"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-08-22"
+    days_listed_before_T0: 1227
+    quote_volume_24h_pit: 377484997.96
+  - rank: 21
+    quantlab_symbol: "SEI/USDT:USDT"
+    api_symbol: "SEIUSDT"
+    base_asset: "SEI"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-08-17"
+    days_listed_before_T0: 137
+    quote_volume_24h_pit: 354692245.38
+  - rank: 22
+    quantlab_symbol: "FIL/USDT:USDT"
+    api_symbol: "FILUSDT"
+    base_asset: "FIL"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-10-16"
+    days_listed_before_T0: 1172
+    quote_volume_24h_pit: 342917481.29
+  - rank: 23
+    quantlab_symbol: "NEAR/USDT:USDT"
+    api_symbol: "NEARUSDT"
+    base_asset: "NEAR"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-10-15"
+    days_listed_before_T0: 1173
+    quote_volume_24h_pit: 335520754.00
+  - rank: 24
+    quantlab_symbol: "WLD/USDT:USDT"
+    api_symbol: "WLDUSDT"
+    base_asset: "WLD"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-07-24"
+    days_listed_before_T0: 161
+    quote_volume_24h_pit: 298212383.63
+  - rank: 25
+    quantlab_symbol: "MEME/USDT:USDT"
+    api_symbol: "MEMEUSDT"
+    base_asset: "MEME"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-11-03"
+    days_listed_before_T0: 59
+    quote_volume_24h_pit: 286891673.72
+  - rank: 26
+    quantlab_symbol: "ICP/USDT:USDT"
+    api_symbol: "ICPUSDT"
+    base_asset: "ICP"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2022-09-27"
+    days_listed_before_T0: 461
+    quote_volume_24h_pit: 285020117.83
+  - rank: 27
+    quantlab_symbol: "ATOM/USDT:USDT"
+    api_symbol: "ATOMUSDT"
+    base_asset: "ATOM"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-02-07"
+    days_listed_before_T0: 1424
+    quote_volume_24h_pit: 276883581.64
+  - rank: 28
+    quantlab_symbol: "STX/USDT:USDT"
+    api_symbol: "STXUSDT"
+    base_asset: "STX"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-02-21"
+    days_listed_before_T0: 314
+    quote_volume_24h_pit: 261115369.49
+  - rank: 29
+    quantlab_symbol: "DYDX/USDT:USDT"
+    api_symbol: "DYDXUSDT"
+    base_asset: "DYDX"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2021-09-10"
+    days_listed_before_T0: 843
+    quote_volume_24h_pit: 254839174.30
+  - rank: 30
+    quantlab_symbol: "1000PEPE/USDT:USDT"
+    api_symbol: "1000PEPEUSDT"
+    base_asset: "1000PEPE"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-05-05"
+    days_listed_before_T0: 241
+    quote_volume_24h_pit: 252576255.94
+  - rank: 31
+    quantlab_symbol: "LTC/USDT:USDT"
+    api_symbol: "LTCUSDT"
+    base_asset: "LTC"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-01-09"
+    days_listed_before_T0: 1453
+    quote_volume_24h_pit: 250746300.80
+  - rank: 32
+    quantlab_symbol: "1000SHIB/USDT:USDT"
+    api_symbol: "1000SHIBUSDT"
+    base_asset: "1000SHIB"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2021-05-10"
+    days_listed_before_T0: 966
+    quote_volume_24h_pit: 234666267.20
+  - rank: 33
+    quantlab_symbol: "BCH/USDT:USDT"
+    api_symbol: "BCHUSDT"
+    base_asset: "BCH"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2019-12-19"
+    days_listed_before_T0: 1474
+    quote_volume_24h_pit: 223811052.79
+  - rank: 34
+    quantlab_symbol: "ETC/USDT:USDT"
+    api_symbol: "ETCUSDT"
+    base_asset: "ETC"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-01-16"
+    days_listed_before_T0: 1446
+    quote_volume_24h_pit: 220811864.82
+  - rank: 35
+    quantlab_symbol: "FTM/USDT:USDT"
+    api_symbol: "FTMUSDT"
+    base_asset: "FTM"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-09-24"
+    days_listed_before_T0: 1194
+    quote_volume_24h_pit: 217221209.02
+  - rank: 36
+    quantlab_symbol: "APT/USDT:USDT"
+    api_symbol: "APTUSDT"
+    base_asset: "APT"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2022-10-19"
+    days_listed_before_T0: 439
+    quote_volume_24h_pit: 217029525.85
+  - rank: 37
+    quantlab_symbol: "SUI/USDT:USDT"
+    api_symbol: "SUIUSDT"
+    base_asset: "SUI"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-05-03"
+    days_listed_before_T0: 243
+    quote_volume_24h_pit: 213214407.58
+  - rank: 38
+    quantlab_symbol: "BLUR/USDT:USDT"
+    api_symbol: "BLURUSDT"
+    base_asset: "BLUR"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2023-04-28"
+    days_listed_before_T0: 248
+    quote_volume_24h_pit: 185849695.37
+  - rank: 39
+    quantlab_symbol: "STORJ/USDT:USDT"
+    api_symbol: "STORJUSDT"
+    base_asset: "STORJ"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2020-09-16"
+    days_listed_before_T0: 1202
+    quote_volume_24h_pit: 154017097.02
+  - rank: 40
+    quantlab_symbol: "GALA/USDT:USDT"
+    api_symbol: "GALAUSDT"
+    base_asset: "GALA"
+    quote_asset: "USDT"
+    onboard_date_approx: "2023-12-02"
+    true_onboard_date: "2021-09-18"
+    days_listed_before_T0: 835
+    quote_volume_24h_pit: 153870224.57
