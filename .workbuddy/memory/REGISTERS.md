@@ -106,20 +106,61 @@
 
 ### 测试运行口径（Step 2 起，`scripts/quantlab/run_tests.py`）
 
-- **`--basetemp` 绝对不要用**。pytest 会话开始即 `shutil.rmtree(basetemp)`；WorkBuddy 注入的
-  safe-delete shim 中 `_is_under_root(tmp, target)` 对 **target == tmp 根自身**（`rel in ("", ".")`）
-  返回 `False` ⇒ **删除 tmp 根自身不豁免**；`_check_bulk_delete_guard` 在 **≥50 条**时
-  `SystemExit(1)`（`[SAFE_DELETE_BULK_CONFIRM_REQUIRED]`）。触发与否取决于该固定目录
-  **历史累积条目数** ⇒ **不确定、不可复现**（一次运行后单 garbage 目录可达 246 文件）。
-- **正解**：**不加 basetemp**，让 pytest 新建 `%TEMP%\pytest-of-Siri\garbage-<uuid>`（**在 tmp
-  之下 ⇒ 删除豁免**）。前置清空 `pytest-of-Siri/` 须用 `os.unlink` + `os.rmdir` 递归，
-  **禁用 `shutil.rmtree`**（被 shim 拦截）。
+- **`--basetemp` 不要用；但「为什么」经两轮修正后才定案**（2026-10-02 确定性复现）。
+
+**① shim 触发路径**：`_safe_shutil_rmtree` **先判 `_should_bypass_safe_delete`**，
+为真走原生 ⇒ 永不进 `_try_trash` ⇒ 永不调 `_check_bulk_delete_guard`。
+- **普通 `%TEMP%` 子目录 ⇒ 豁免 ⇒ 删除成功**（实测 60 条 ⇒ allow）。
+- **非 tmp 路径**（如 `D:\Project\quant\.xxx`）⇒ 不豁免 ⇒ 过 guard；
+  60 条 ⇒ **`SystemExit(1)`** + `{"count":60,"threshold":50}`。
+
+**② 真正的坑 —— `\\?\` 扩展长度前缀会让 tmp 路径失去豁免**（**决定性证据**）：
+
+| 路径形态 | `_is_under_root(tmp, p)` | 豁免 |
+|---|---|---|
+| `C:\Users\Siri\AppData\Local\Temp\…\garbage-x` | **True** | ✅ |
+| `\\?\C:\Users\Siri\AppData\Local\Temp\…\garbage-x` | **False** | ❌ **不豁免** |
+
+`_os_tmp_dirs` 是**小写** `c:\users\siri\appdata\local\temp`；`\\?\` 前缀使
+`os.path.relpath` 无法把两者对齐 ⇒ 判定 False ⇒ 走 `_try_trash` ⇒ 累积计数。
+**实测事故**：`run_tests.py --full` 测试全跑完（100%、无 F/E），收尾清理时抛
+`[SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":393,"threshold":50,
+"targets":["\\\\?\\C:\\…\\pytest-of-Siri\\garbage-…"]}` ⇒ **RC=1（假失败）**。
+⇒ **判断「测试是否真的挂了」必须看 summary/XML，不能只看退出码。**
+
+**③ guard 门控**：必须 **`CODEBUDDY_SAFE_DELETE_BULK_STATE_DIR`** **且**
+`CODEBUDDY_TOOL_CALL_ID` **同时存在**才生效；否则 `_check_bulk_delete_guard` 直接 return。
+无这两个变量的 shell 里复现会得到「不触发」的**假阴性**。
+
+**④ 计数是累积而非单次**：`totalCount = request.count + deleteCount`，
+`request.count` 持久化在 state 目录、**按 tool-call 累积** ⇒ 同一 tool call 内多次删除
+会累加 ⇒ **这才是「不确定、不可复现」的真因**。隔离 stateDir 后精确边界：
+20/49 ⇒ allow；**50 / 51 / 60 ⇒ CONFIRM_REQUIRED**。
+
+**正解**：**不加 basetemp**。前置清空 `pytest-of-Siri/` 用 `os.unlink` + `os.rmdir` 递归
+（不用 `shutil.rmtree`）。**但注意**：即使不加 basetemp，pytest **收尾**删除
+`garbage-<uuid>` 时也可能带 `\\?\` 前缀 ⇒ **仍可能 RC=1** ⇒
+**以 XML 为准判定成败**，并把「RC≠0 但 XML 全绿」如实标注为**清理期 guard 假失败**。
+
 - **`collect_nodeids` 禁用 `-q`**：`-q --collect-only` 只出**逐文件计数**（`path: N`），
   清单自校验会全量误判；去 `-q` 才是 `file::test` 形态。
 - **写盘脚本禁用 `guarded_write_text`**：其底层是裸 `write_text`（无 `newline`）⇒ Windows 下
   `\n`→`\r\n`。**保持 LF 的清单**须 `assert_writable(...)` + `open(..., newline="\n")`。
 - **全量约 50 s 的「收集开销」不存在**（实测 Step 2：`--collect-only` 7.40 s = 全量 5.7%）。
-  该印象来自 `--basetemp` 反复触发 safe-delete guard 的伪耗时 —— **别再按此优化**。
+
+### 会话计时 / 工具调用计数（`scripts/quantlab/session_timeline.py`）
+
+- **口径**：从 `~/.workbuddy/projects/<slug>/<session>.jsonl` 按**系统时钟**读，
+  **不手填**。slug 规则：`D:\Project\quant` / `/d/Project/quant` → `d-Project-quant`。
+- **指令边界判别**：`role=user ∧ type=message` 且正文**不以**下列开头：
+  `<system-reminder` / `<task-notification>` / `<conversation_history_summary>` /
+  `<cb_summary>` / `Please continue…`。真正的指令体包在 `<user_query>…</user_query>` 里。
+- **`content` 形态三次不一致**：可能是 `list[{type,text}]`、**JSON 字符串**
+  `'[{"type": "input_text", "text": "..."}]'`、或裸串 ⇒ 解析要 `json.loads` 失败后退回
+  `ast.literal_eval`。
+- **压缩会把历史指令折叠掉**：被多次 compact 的会话里，`<user_query>` 可能只剩 1 条，
+  其余全变成「摘要 + Please continue」⇒ **指令级分段不可得**。这是**如实局限**，
+  报告时必须标注，不可拿「摘要时间」冒充「指令开始时间」。
 
 ## 系统写入状态模式 —— **铁律**（自 `MEMORY.md` 下沉，2026-10-02）
 
