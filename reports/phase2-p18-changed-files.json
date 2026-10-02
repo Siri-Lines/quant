@@ -48,10 +48,10 @@
     },
     "experiments/oos_evaluation_ledger.json": {
       "sha256_before": "f541c46d5042fc1691ad266d77935e4d3deed3cbd460e6e5000aaaef3b3f9e2b",
-      "sha256_after": "8c8a5090e589fca6a4ff36779b6a64d59815df848f6e5c0499656009b491f276",
+      "sha256_after": "80636a421fecb90b30c289414f6b1f5c312d0987dbb2081ab1b6951d96701a14",
       "changed": true,
       "reason": "**本轮已写**。TRUE_OOS 一次性终局评估（EXP-20261001-02-cs-final-pit），与 P15 原记录（EXP-20260926-02-cs-final）**并存**；P15 记录保持 UNTRUSTED_REFERENCE 不变。随后对 P18 记录追加 `evidence_status = TRUSTED`（附限制说明，写入前锁定）—— 属 additive 元数据，不改任何既有字段。",
-      "change": "追加 1 条 TRUE_OOS 评估记录（sharpe=0.5349 total_return=0.1246 max_drawdown=-0.1689），并标注 evidence_status=TRUSTED；收尾补充：补写第④项【时点纪律】+ 修订第②项统计功效措辞（ann Sharpe SE≈1、OOS≈1.2年）并加 amended_at/revisions（原 annotated_at 保留）—— 仍为 additive 元数据"
+      "change": "追加 1 条 TRUE_OOS 评估记录（sharpe=0.5349 total_return=0.1246 max_drawdown=-0.1689），并标注 evidence_status=TRUSTED；收尾补充：补写第④项【时点纪律】+ 修订第②项统计功效措辞（ann Sharpe SE≈1、OOS≈1.2年）并加 amended_at/revisions（原 annotated_at 保留）—— 仍为 additive 元数据；收尾补充2：经新接口 amend_evidence_status（取系统时钟）追加第 2 条修订，披露 07:22:00 为手填、并声明此后由接口取时钟（原 annotated_at 与既有修订保留）"
     },
     "reports/phase2-ud17-step2-execution-order.md": {
       "sha256_before": "NOT_TRACKED_PRE_P18",
@@ -71,7 +71,7 @@
       "sha256_after": null,
       "changed": true,
       "self_referential": true,
-      "reason": "P18 守卫链接续：新增 `_phase2_p18_changed_files()`；`_authorized_change` 优先级头部改为 P18 > P17；`_prev_endpoint_hash` 头部插入 P18；`_PHASE_ORDER_NEWEST_LAST` 追加 P18（⇒ `_latest_declared_record` / `_latest_protocol_version_after` 自动覆盖 P18）；`test_untouched_files_match_frozen_baseline` 新增 `PHASE_2_P18` 特化分支。",
+      "reason": "P18 守卫链接续：新增 `_phase2_p18_changed_files()`；`_authorized_change` 优先级头部改为 P18 > P17；`_prev_endpoint_hash` 头部插入 P18；`_PHASE_ORDER_NEWEST_LAST` 追加 P18（⇒ `_latest_declared_record` / `_latest_protocol_version_after` 自动覆盖 P18）；`test_untouched_files_match_frozen_baseline` 新增 `PHASE_2_P18` 特化分支。 收尾补充：新增 7 个 amend_evidence_status 测试（追加修订/保留 annotated_at、时间戳来自系统时钟、fail-closed、additive 保字段、多次修订累积、LF 落盘、生产记录修订留痕）。",
       "baseline_note": "**自指文件**：守卫测试文件自身无法在自身清单里登记其哈希（不动点问题），故 sha 留空。按既有 P9–P17 模式处理。新增 P18 支持的动机：让「最近声明端点」能解析到 P18，从而关闭 6 个由协议 1.0.14 孤儿引发的回归测试失败。"
     },
     "tests/unit/test_dsr_n_multiple_testing.py": {
@@ -80,6 +80,12 @@
       "changed": true,
       "reason": "生产事实断言随 dsr_n 前进：`test_live_ledger_now_has_two_counting_trials` 的期望值 272 → 542（P15 的 270 格 + P18 PIT 的 270 格），并补记 P18 沿革。该测试的设计意图即为「dsr_n 变化时必须有人显式确认」——本轮即为该显式确认。",
       "change": "期望 dsr_n 272 → 542；docstring 补 P18 沿革；策略集合断言不变（仍 3 个）"
+    },
+    "scripts/quantlab/evaluation/governance.py": {
+      "sha256_before": "6e63f960d1667c597642b402cfce8efb95bac3c331c5080018fe7b3110501483",
+      "sha256_after": "7cdb0fcecda83a63681b8b8d6a260876acc357c119a6488678ef891ca4aabfb5",
+      "changed": true,
+      "reason": "P18 收尾补充：新增治理接口 OOSLedger.amend_evidence_status()（evidence_status 的**可追溯修订**）。三条件（IR-7/IR-10 同一「系统写入」模式）：① amended_at 无对应形参、硬编码取 utils.utc_now_iso()（调用方不得自报时间）；② 不可逆（只追加 revisions[]，撤销=再追加一条改回去，不删历史、不改 annotated_at）；③ fail-closed（空 field/空 rationale/from 与现值不符/to==from/字段不存在/无标注/目标不存在 均拒）。新增只读 revisions_of()。additive，不改任何既有评估事实。"
     }
   },
   "added": {
@@ -164,6 +170,26 @@
       "sha256": "abcde67523e3a9dca362c1a9ef9c0be9db211dcb3b0c65f336349d60f788d01c",
       "covered_by_hash_guard": false,
       "baseline_note": "首次纳入守卫：P18；本轮**停机报告**（新旧 universe 差异、K 线连续性、dsr_n 三项、选参对比、零副作用证明）"
+    },
+    "reports/phase2-p18-pre-step2-preparation.md": {
+      "sha256": "d547f24c86e613e8949583ecace54df7ecfd124218124a094c79f18b2d96d1e7",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18（Step 2 开工前准备）。版本快照（git+字节稳定 .gitattributes）、amend_evidence_status 接口与手填时间戳如实披露、MEMORY.md B 节下沉（7498→7309 B）。"
+    },
+    "reports/phase2-ud17-step2-psr-dsr-input-audit.md": {
+      "sha256": "0acd452feef0c5e857c66ca42fa34771fa743017513fd1685753946d2dd3b59f",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18。收尾核对：PSR/DSR 输入溯源与独立重算、测试 diff 分类、披露性敏感性、OOS 用尽记录。"
+    },
+    "reports/phase2-p18-closing-supplement.md": {
+      "sha256": "b27cac8df032d05ad1fb8a903bebf25ad98a944dec67a1a27fdb36cb37bea9e6",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18。收尾补充：evidence_status 修订、OOS PSR(0)、守卫 5 处 diff、MEMORY 下沉候选、TODO-LLM-OOS、+18.29% 标注。"
+    },
+    "reports/phase2-p18-efficiency-measure.md": {
+      "sha256": "0c65613fd367c8a2936b23f5f94ff5fe14d968018f573b3e954a50cf4584fa33",
+      "covered_by_hash_guard": false,
+      "baseline_note": "首次纳入守卫：P18。提效测量（只读）：耗时构成、最慢 20 条测试。"
     }
   },
   "finalize_note": "本清单自身的 sha256 无法自登记（不动点问题）。REPLACED_AT_FINALIZE / NOT_TRACKED_PRE_P18 / 占位 sha 由**下一阶段**在另起清单中点名闭环 —— 与 P4–P17 的既定做法一致。",

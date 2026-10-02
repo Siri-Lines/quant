@@ -104,7 +104,7 @@
           "reports/phase2-p15-lookahead-audit.md"
         ],
         "annotated_at": "2026-10-02T04:25:23+00:00",
-        "annotation_nature": "metadatum_only: 不撤销、不重跑、不改既有字段；记录本身仍是真实发生过的一次性评估（协议 §21quinquies）",
+        "annotation_nature": "metadatum_only: 不撤销、不重跑、不改既有字段；记录本身仍是真实发生过的一次性评估（协议 §21quinquies）。【时间戳溯源更正】本记录 2026-10-02T07:22:00+00:00 的 amended_at 系**手工填入（取整到分/秒）**，非系统时钟产出：实测台账 mtime 为 2026-10-02T07:21:33+00:00，而记录值晚 27 秒且秒位恰为 00，与 utils.utc_now_iso() 的「保留真实秒位」特征不符。自本修订起，amended_at 一律由 amend_evidence_status 取系统时钟生成；既有手填时间戳**保留不改**（不得让修订抹掉历史），其来源已在此显式披露。",
         "amended_at": "2026-10-02T07:22:00+00:00",
         "revisions": [
           {
@@ -113,6 +113,13 @@
             "from": "②调仓频率720h ⇒ IS_Train 仅15次调仓、TRUE_OOS 仅14次 ⇒ 统计功效很低：过了是弱证据、没过也是弱证据。",
             "to": "②统计功效：OOS 仅约 1.2 年，年化 Sharpe 标准误约 1，无法区分于 0（IS_Train 年内、TRUE_OOS 年内调仓次数分别为 15/14）。",
             "rationale": "原表述「有效样本约 15 次独立下注」把调仓次数当作有效下注数，口径不严谨。改为按年化 Sharpe 标准误陈述：OOS≈1.2 年、SE≈1，故与 0 无法区分。数值依据 true_oos_evaluation.json（ann Sharpe 0.5349、SE≈0.925、duration 1.17 年）。"
+          },
+          {
+            "amended_at": "2026-10-02T08:15:38+00:00",
+            "field": "annotation_nature",
+            "from": "metadatum_only: 不撤销、不重跑、不改既有字段；记录本身仍是真实发生过的一次性评估（协议 §21quinquies）",
+            "to": "metadatum_only: 不撤销、不重跑、不改既有字段；记录本身仍是真实发生过的一次性评估（协议 §21quinquies）。【时间戳溯源更正】本记录 2026-10-02T07:22:00+00:00 的 amended_at 系**手工填入（取整到分/秒）**，非系统时钟产出：实测台账 mtime 为 2026-10-02T07:21:33+00:00，而记录值晚 27 秒且秒位恰为 00，与 utils.utc_now_iso() 的「保留真实秒位」特征不符。自本修订起，amended_at 一律由 amend_evidence_status 取系统时钟生成；既有手填时间戳**保留不改**（不得让修订抹掉历史），其来源已在此显式披露。",
+            "rationale": "如实披露 07:22:00 非系统时钟产出（手填），并声明此后由接口取时钟；不改写已有条目，改为追加新修订以留痕"
           }
         ]
       }

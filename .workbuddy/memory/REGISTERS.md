@@ -6,10 +6,17 @@
 > 本文件 = 登记册（架构常量 / 环境口径 / D1–D15 / 缺口 / 裁定 / 数值 / 细节）；
 > `<date>.md` = 当天流水。维护工具：`scripts/quantlab/trim_memory.py`。
 
-## 从 `MEMORY.md` 下沉的规则（2026-10-01）
+## 从 `MEMORY.md` 下沉的规则（2026-10-01；2026-10-02 续沉 B 节）
 
 > 这些是**规则性内容**（不是流水），因 `MEMORY.md` 需守 75% 余量而下沉到本文件。
 > **改动决策前仍需遵守**；`MEMORY.md` 保留一行指针指向本节。
+>
+> **下沉记录**：
+> - 2026-10-01：架构铁律 / 环境与口径 / 契约与约定 / 哈希守卫链（规则）。
+> - 2026-10-02：**「系统写入状态模式」全文**（原 `MEMORY.md` B 节，991 B）→
+>   本文件「系统写入状态模式 —— **铁律**」节；`MEMORY.md` 保留 1 条核心规则 + 指针。
+>   零丢失对照：下沉前 51 条规则原子全部在 `MEMORY.md`∪`REGISTERS.md` 中可找到
+>   （唯一差异是节标题被重新标注）；`MEMORY.md` **7498 B → 7309 B**（未提高 7500 B 上限）。
 
 ### 架构铁律
 - **RAW 唯一事实来源**：只 `download_data.py` 可写且**只增量**（链路见上「架构常量」）。
@@ -81,11 +88,38 @@
 - `pf.max_drawdown()` 带符号（负）；年化 1h=8760/4h=2190/1D=365。**词元**：`15m`→VBT `15min`，`1d`→`1D`。
 - **`np.nan*` 家族=静默忽略非有限值** → 已全换 `_finite_values()`。正式 JSON 走 `write_json_strict`（`allow_nan=False`）。
 
-## 系统写入状态模式 —— 判定语义与 `IS_VALIDATE_PASSED` 定义
+## 系统写入状态模式 —— **铁律**（自 `MEMORY.md` 下沉，2026-10-02）
+
+> **「可声明的状态不是状态」**：凡「是否完成/冻结/计入」这类**前置**判定，必须由
+> **系统写入的 append-only 记录**确定，**不得**读调用方自报的布尔字段。
+> （`MEMORY.md` 保留一句核心规则 + 指针；**规则全文**在本节。）
+
+- **三条件**：① 只有系统能产生（`written_by == SYSTEM` **硬编码**、**无对应形参**）；
+  ② **不可逆**（撤销 = **追加事实**，不删历史，**不重开**窗口）；
+  ③ 校验**记录来源**（`written_by`）**而非字段值**。
+- **三实例**（同一病的三例）：`IS_Validate` / `PARAMETER_FROZEN` / P10 `Trial`。
+- **`IS_VALIDATE_PASSED` = 纯流程完整性**，**无任何性能/指标阈值**（加门槛需新裁定）。
+- **判定语义陷阱**：`INSUFFICIENT_DATA`/`NOT_APPLICABLE`（如 `NO_TRADES`、零波动）
+  **不是流程失败** —— 那是**数据/策略属性**。算作失败 = **偷偷把质量门槛塞进判定**（禁止）。
+- **§21quinquies 之 `evidence_status` 修订（同一模式的第 4 例）**：
+  `OOSLedger.amend_evidence_status`（`governance.py`）。三条件落地为：
+  ① **无 `amended_at` 形参**、时间戳硬编码取 `utils.utc_now_iso()`（调用方不得自报时间）；
+  ② **不可逆** —— 只**追加** `revisions[]`（撤销 = 再追加一条改回去），
+     **不**改 `annotated_at`、**不**删既有修订；
+  ③ 判据是**是否存在 `revisions` 记录**，而非某布尔字段值。
+  fail-closed：空 field / 空 rationale / `from` 与台账现值不符 / `to==from` /
+  字段不存在 / 无标注 / 目标不存在 ⇒ 一律拒。
+  **教训**：修订**不得让原时间戳掩盖**（`annotated_at` 必须保留）；
+  手填时间戳要么如实披露、要么由接口取时钟 —— 本次实测发现 P18 记录曾**手填**
+  `07:22:00`（台账 mtime 实为 `07:21:33`、秒位恰为 `00`，与 `utc_now_iso` 特征不符），
+  已由接口追加修订**如实披露**（既有手填值保留不改）。
+
+### `IS_VALIDATE_PASSED` 定义与判定细节
 - **`IS_VALIDATE_PASSED` = 纯流程完整性**（`is_validate._judge_is_validate_passed`）：① P1 未中途报错（`evaluation_status ∉ {FAILED, INVALIDATED}` ∧ `failure_reason` 空）；② P2 未跳过应覆盖段（观测首 bar ≤ 声明起点 ∧ 末 bar < 声明终点）；③ P3 未跳数据（`n_observations` == 声明段应有 bar 数）。**无任何性能/指标阈值**（sanity check **非** selection filter）。定义/局限常量 `IS_VALIDATE_PASSED_DEFINITION`/`_LIMITATIONS`。
 - **`IR-7` `PARAMETER_FROZEN`**：`evaluation/param_freeze.py`（`PFZ-0.1.0`）；`freeze_parameters` 唯一入口，记录绑 `parameters_hash=sha256(canonical_json(params))`；`PARAMETERS_ALREADY_FROZEN`；`assert_parameters_match` 是「冻结后改参数」的可判定落点。`FreezeDeclaration.parameters_frozen` 字段保留但**不再是判据**。
 - **`IR-10` `IS_Validate`**：`evaluation/is_validate.py`（`ISV-0.2.0`）；`require_is_validate_completed` 三步 fail-closed；`IS_VALIDATE_ALREADY_CLOSED`。段**不加磁盘锁**（§14.3 允许 RESEARCH 相可读）。
 - **P3 入口两个注入点** `is_validate_ledger`/`param_freeze_ledger`，产出回显两组记录。
+
 
 ## ⛔ 资产损失登记（**最高优先级，非普通缺口**）
 
@@ -152,8 +186,8 @@
    - **dsr_n：272 → 542**（+270 格 PIT 网格；P15 与 P18 两组网格**都计入**，dry-run 也是已发生的尝试）。
    - **TRUE_OOS 结果**：sharpe **+0.5349**、ret **+12.46%**、MDD **−16.89%**、cagr +10.56%；
      DSR(N=542)=**0.0917**、PSR(N=1)=0.9596。
-   - **⚠️ 统计功效很低**：调仓频率 720h ⇒ IS_Train 仅 **15** 次调仓、TRUE_OOS 仅 **14** 次
-     ⇒ **过了是弱证据，没过也是弱证据**；本轮**适合验证流程，不适合判断 alpha**（用户明示）。
+   - **⚠️ 统计功效很低**：OOS 仅约 **1.2 年**，年化 Sharpe 标准误 ≈ **1** ⇒ **无法区分于 0**
+     （IS_Train 年内、TRUE_OOS 年内调仓次数分别为 15/14）；本轮**适合验证流程，不适合判断 alpha**（用户明示）。
    - 残留：候选池残余幸存者偏差**未量化、不存在下界**（已彻底下架者不在池内）。
    - **⛔ OOS 窗口用尽（2026-10-02 收尾裁定）**：`[2025-07-01, 2026-09-01)`
      对 **`cross_sectional` 族已用尽**，**不得再用于此族的新评估**（二次查看 =

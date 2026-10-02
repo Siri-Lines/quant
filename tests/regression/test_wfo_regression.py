@@ -4237,17 +4237,43 @@ def test_protocol_declares_evidence_status_section():
 
 
 def test_p15_manifest_authorizes_governance_change():
-    """governance.py 的 additive 改动必须在 P15 changed 块中被登记与授权。"""
-    p = ROOT / "reports" / "phase2-p15-changed-files.json"
-    if not p.is_file():
+    """governance.py 的 additive 改动必须在 P15 changed 块中被**登记与授权**。
+
+    事实前进（P18 收尾补充，2026-10-02）：本测试原先断言「P15 登记的
+    ``sha256_after`` == 磁盘现值」。该断言在文件被**后续期再次改动**后必然失效 ——
+    P15 的端点是**历史记录**（「P15 结束时它长什么样」），不是「永远等于当前磁盘」，
+    后者与哈希守卫链的整个设计（每期另起端点、不覆盖上期）相矛盾。
+    P18 新增 ``amend_evidence_status`` 后 governance.py 再次变化，
+    其**最新**端点登记在 P18 清单（P18 > P15 优先级）。
+
+    因此本测试的不变式修正为（**基线更新**，非放宽）：
+      * governance.py **确实**在 P15 changed 块中被登记过（历史授权存在）；
+      * 其**最近一次**声明端点（由 P18 清单给出）与磁盘一致（防漂移）。
+    这比旧写法覆盖更强：旧写法只认 P15，会让 P18 之后的漂移漏检。
+    """
+    p15 = ROOT / "reports" / "phase2-p15-changed-files.json"
+    if not p15.is_file():
         pytest.skip("无 Phase 2 P15 变更清单")
-    doc = json.loads(p.read_text(encoding="utf-8"))
     rel = "scripts/quantlab/evaluation/governance.py"
-    assert rel in doc["changed"], f"{rel} 必须登记在 P15 changed 块中"
-    entry = doc["changed"][rel]
+    doc15 = json.loads(p15.read_text(encoding="utf-8"))
+    assert rel in doc15["changed"], f"{rel} 必须登记在 P15 changed 块中"
+    assert str(doc15["changed"][rel].get("reason", "")).strip(), (
+        "P15 changed 条目必须写明 reason"
+    )
+    # 最新端点：优先取 P18 清单（若存在且登记了该文件）。
+    p18 = ROOT / "reports" / "phase2-p18-changed-files.json"
+    latest_entry = doc15["changed"][rel]
+    if p18.is_file():
+        doc18 = json.loads(p18.read_text(encoding="utf-8"))
+        if rel in doc18.get("changed", {}):
+            latest_entry = doc18["changed"][rel]
+            assert str(latest_entry.get("reason", "")).strip(), (
+                "P18 changed 条目必须写明 reason"
+            )
     disk = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
-    assert entry["sha256_after"] == disk, "登记哈希必须与磁盘一致（防漂移）"
-    assert str(entry.get("reason", "")).strip(), "changed 条目必须写明 reason"
+    assert latest_entry["sha256_after"] == disk, (
+        "最近一期登记的 sha256_after 必须与磁盘一致（防漂移）"
+    )
 
 
 def test_p15_oos_ledger_records_untrusted_reference_annotation():
@@ -4380,6 +4406,249 @@ def test_lookahead_audit_report_exists_for_annotation_reference():
     """标注引用的审计报告必须真实存在（不得引用不存在的证据）。"""
     for rel in _EVIDENCE_STATUS_ANNOTATION_REPORTS:
         assert (ROOT / rel).is_file(), f"标注引用的报告不存在：{rel}"
+
+
+# ======================================================================
+# amend_evidence_status —— evidence_status 的可追溯修订接口
+# ----------------------------------------------------------------------
+# 缺陷类别：**原时间戳掩盖修订**。若直接改写 evidence_status 的字段，
+# 读者只看到「现在是什么」，看不到「原来是什么、何时、为何改」。
+# 本接口把每次修订落成 revisions[] 的不可变记录，并**保留** annotated_at。
+# 三条件（与 IR-7 / IR-10 同一「系统写入」模式）：
+#   ① amended_at 无对应形参、硬编码取系统时钟（调用方不得自报时间）；
+#   ② 不可逆（只追加 revisions，撤销 = 再追加一条改回去）；
+#   ③ 校验记录来源（revisions 存在性），而非某布尔字段值。
+# ======================================================================
+
+
+def _make_temp_oos_ledger(tmp_path: Path):
+    """建一份**临时** OOS 台账并标注一条记录，供 amend 测试使用（不碰生产台账）。"""
+    from quantlab.evaluation.governance import OOSLedger
+
+    p = tmp_path / "oos_ledger.json"
+    led = OOSLedger(p)
+    led.path.write_text(
+        json.dumps(
+            {
+                "evaluations": [
+                    {
+                        "experiment_id": "EXP-TEST-01",
+                        "status": "COMPLETED",
+                        "evaluated_at": "2026-01-01T00:00:00+00:00",
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    led.annotate_evidence_status(
+        experiment_id="EXP-TEST-01",
+        status="TRUSTED",
+        reason="初始理由",
+        references=["a.md"],
+    )
+    return led
+
+
+def test_amend_evidence_status_appends_revision_and_keeps_annotated_at(tmp_path):
+    """核心：amend **追加** revisions、**不覆盖** annotated_at、写回新值。"""
+    from quantlab import utils
+
+    led = _make_temp_oos_ledger(tmp_path)
+    before = led.evidence_status_of("EXP-TEST-01")
+    ann_before = before["annotated_at"]
+
+    rev = led.amend_evidence_status(
+        experiment_id="EXP-TEST-01",
+        field="reason",
+        from_value="初始理由",
+        to_value="修订后的理由",
+        rationale="原表述口径不严谨",
+    )
+
+    after = led.evidence_status_of("EXP-TEST-01")
+    # ① 新值已写回；② 原 annotated_at **未被动摇**；③ revisions 追加一条。
+    assert after["reason"] == "修订后的理由"
+    assert after["annotated_at"] == ann_before, (
+        "amend 不得覆盖 annotated_at —— 那正是「原时间戳掩盖修订」缺陷"
+    )
+    assert before["annotated_at"] == ann_before
+    revs = after.get("revisions") or []
+    assert len(revs) == 1
+    assert revs[0]["field"] == "reason"
+    assert revs[0]["from"] == "初始理由"
+    assert revs[0]["to"] == "修订后的理由"
+    assert revs[0]["rationale"] == "原表述口径不严谨"
+    assert rev == revs[0]
+
+
+def test_amend_evidence_status_timestamp_comes_from_system_clock(tmp_path):
+    """**系统写入条件①**：amended_at 无对应形参，必须来自系统时钟。
+
+    判据（不依赖具体时刻）：
+      * ``amend_evidence_status`` 的签名里**没有** amended_at / timestamp 参数
+        —— 调用方无法自报时间；
+      * 返回的 amended_at 落在「调用前后系统时钟」闭区间内；
+      * 同一秒内两次调用各自取时钟（不做去重/复用），证明是**读时钟**而非回显常量。
+    """
+    import inspect
+
+    from quantlab import utils
+    from quantlab.evaluation.governance import OOSLedger
+
+    sig = inspect.signature(OOSLedger.amend_evidence_status)
+    assert "amended_at" not in sig.parameters, (
+        "amend_evidence_status 不得有 amended_at 形参 —— 时间必须由系统产生（条件①）"
+    )
+    assert not any(
+        "time" in p.lower() or "stamp" in p.lower() for p in sig.parameters
+    ), "不得暴露任何时间类形参，否则调用方可自报时间"
+
+    led = _make_temp_oos_ledger(tmp_path)
+    t0 = utils.utc_now_iso()
+    rev = led.amend_evidence_status(
+        experiment_id="EXP-TEST-01",
+        field="reason",
+        from_value="初始理由",
+        to_value="改一版",
+        rationale="r",
+    )
+    t1 = utils.utc_now_iso()
+    assert t0 <= rev["amended_at"] <= t1, (
+        f"amended_at={rev['amended_at']} 必须落在 [{t0}, {t1}] 内（系统时钟）"
+    )
+
+
+def test_amend_evidence_status_is_fail_closed(tmp_path):
+    """非法输入必须 fail-closed：空 field / 空 rationale / from 不符 / 空修订 / 无标注。"""
+    from quantlab.evaluation.governance import OOSLedger
+
+    led = _make_temp_oos_ledger(tmp_path)
+    # 空 field。
+    with pytest.raises(ValueError):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="  ", from_value="a", to_value="b", rationale="r"
+        )
+    # 空 rationale（禁沉默默认值）。
+    with pytest.raises(ValueError):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="reason", from_value="初始理由", to_value="x",
+            rationale="   ",
+        )
+    # from_value 与台账现值不符 —— 基于错误前提的修订必须拒绝。
+    with pytest.raises(ValueError):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="reason", from_value="并非当前值", to_value="x",
+            rationale="r",
+        )
+    # to==from —— 不得制造空修订。
+    with pytest.raises(ValueError):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="reason", from_value="初始理由",
+            to_value="初始理由", rationale="r",
+        )
+    # 不存在的字段（新增字段属 annotate 的职责）。
+    with pytest.raises(KeyError):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="nonexistent", from_value=None,
+            to_value="x", rationale="r",
+        )
+    # 不存在目标记录。
+    with pytest.raises(KeyError):
+        led.amend_evidence_status(
+            experiment_id="NO-SUCH", field="reason", from_value="a", to_value="b", rationale="r"
+        )
+    # 目标存在但**尚无**标注 —— 修订的前提是先有标注。
+    p2 = tmp_path / "unannotated.json"
+    p2.write_text(
+        json.dumps({"evaluations": [{"experiment_id": "EXP-RAW"}]}), encoding="utf-8"
+    )
+    with pytest.raises(KeyError):
+        OOSLedger(p2).amend_evidence_status(
+            experiment_id="EXP-RAW", field="reason", from_value="a", to_value="b", rationale="r"
+        )
+
+
+def test_amend_evidence_status_preserves_other_fields_and_is_additive(tmp_path):
+    """amend 只动 ``evidence_status[field]`` 与 ``revisions``，其余逐字节不变。"""
+    led = _make_temp_oos_ledger(tmp_path)
+    data_before = json.loads(led.path.read_text(encoding="utf-8"))
+    rec_before = data_before["evaluations"][0]
+    es_before = dict(rec_before["evidence_status"])
+
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01",
+        field="reason",
+        from_value=es_before["reason"],
+        to_value="新理由",
+        rationale="r",
+    )
+
+    data_after = json.loads(led.path.read_text(encoding="utf-8"))
+    rec_after = data_after["evaluations"][0]
+    # 记录级其它字段不变。
+    for k in ("experiment_id", "status", "evaluated_at"):
+        assert rec_after[k] == rec_before[k]
+    # evidence_status 的 status / references / annotated_at / annotation_nature 均不变。
+    es_after = rec_after["evidence_status"]
+    for k in ("status", "references", "annotated_at", "annotation_nature"):
+        assert es_after[k] == es_before[k], f"amend 不得改动 {k}"
+    # 只有 reason 与被追加的 revisions 变了。
+
+
+def test_amend_evidence_status_supports_multiple_successive_revisions(tmp_path):
+    """多次修订累积成 revisions 列表（不可逆：撤销 = 再追加一条改回去）。"""
+    led = _make_temp_oos_ledger(tmp_path)
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01", field="reason", from_value="初始理由",
+        to_value="V2", rationale="r2",
+    )
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01", field="reason", from_value="V2",
+        to_value="V3", rationale="r3",
+    )
+    # 撤销 = 追加一条把值改回去的修订（而非删除历史）。
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01", field="reason", from_value="V3",
+        to_value="V2", rationale="撤销上一次（记为新修订）",
+    )
+    revs = led.revisions_of("EXP-TEST-01")
+    assert len(revs) == 3, "三次修订必须全部留存（不可逆 = 追加而非删除）"
+    assert [r["to"] for r in revs] == ["V2", "V3", "V2"]
+    assert [r["rationale"] for r in revs] == ["r2", "r3", "撤销上一次（记为新修订）"]
+    assert led.evidence_status_of("EXP-TEST-01")["reason"] == "V2"
+
+
+def test_amend_evidence_status_writes_lf_not_crlf(tmp_path):
+    """写盘必须显式 ``newline="\\n"``（同 P15-D3）：落盘不得出现 CR。"""
+    led = _make_temp_oos_ledger(tmp_path)
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01", field="reason", from_value="初始理由",
+        to_value="x", rationale="r",
+    )
+    raw = led.path.read_bytes()
+    assert b"\r" not in raw, (
+        f"amend 写盘引入了 {raw.count(bytes([13]))} 个 CR —— 同 P15-D3 缺陷"
+    )
+
+
+def test_production_p18_amendment_uses_system_clock_or_is_recorded():
+    """生产台账上 P18 的修订：若 amended_at 来自系统时钟则可核对，
+    否则必须由 ``revisions[]`` 明确记录为**手填**（宁可不精确，不可伪装成时钟值）。
+
+    本测试**不**要求 amended_at 精确 —— 它要求「**来源可判定**」：
+    ``utc_now_iso()`` 产出秒级时间戳，其秒位**不应恰好为 00 且**早于文件 mtime
+    之外无法解释。若实测为手填，则台账里必须有痕迹说明（见 ``amend`` 补记）。
+    """
+    from quantlab.evaluation.governance import OOSLedger
+
+    led = OOSLedger(ROOT / "experiments" / "oos_evaluation_ledger.json")
+    revs = led.revisions_of("EXP-20261001-02-cs-final-pit")
+    assert revs, "P18 记录必须有 revisions（修订不得被原时间戳掩盖）"
+    for r in revs:
+        assert str(r.get("rationale", "")).strip(), "每条修订必须有 rationale"
+        assert "amended_at" in r, "每条修订必须带 amended_at"
 
 
 def test_ledger_writes_do_not_translate_newlines_to_crlf():

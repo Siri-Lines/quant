@@ -592,6 +592,140 @@ class OOSLedger:
             )
         return payload
 
+    def amend_evidence_status(
+        self,
+        *,
+        experiment_id: str,
+        field: str,
+        from_value: Any,
+        to_value: Any,
+        rationale: str,
+    ) -> dict[str, Any]:
+        """对**已有** ``evidence_status`` 做**可追溯修订**（additive，不覆盖历史）。
+
+        与 :meth:`annotate_evidence_status` 的分工
+        ------------------------------------------
+        * ``annotate_evidence_status`` = **首次**给记录加「如何解读」的标注；
+        * ``amend_evidence_status``    = **事后修订**该标注的**某个字段**。
+
+        为什么需要单列一个方法（本接口的存在理由）
+        ------------------------------------------
+        直接改写 ``evidence_status`` 里的字段会**抹掉原值**，读者只看到「现在是什么」，
+        看不到「原来是什么、什么时候、为什么改」—— 这正是「**原时间戳掩盖修订**」
+        这一缺陷类别。本方法把每次修订落成 ``revisions[]`` 的一条**不可变记录**
+        （``field`` / ``from`` / ``to`` / ``rationale`` / ``amended_at``），
+        并**保留**原 ``annotated_at``（首次标注时刻）不被动摇。
+
+        系统写入的三条件（与 IR-7 / IR-10 同一模式）
+        -------------------------------------------
+        1. **只有系统能产生 `amended_at`**：本方法**没有** ``amended_at`` 形参，
+           时间戳**硬编码**取自 :func:`quantlab.utils.utc_now_iso`（系统时钟）。
+           调用方**无法**自报时间 —— 「可声明的状态不是状态」。
+        2. **不可逆**：修订只**追加** ``revisions[]``，**不**删除既有修订、
+           **不**改写 ``annotated_at``、**不**改任何评估事实字段。
+           「撤销一次修订」的正确做法是**再追加一条**把字段改回去的修订，
+           而不是删历史。
+        3. **校验来源**而非字段值：判据是「是否存在 ``revisions[]`` 记录」，
+           而不是「某个布尔字段是否被设成 True」。
+
+        参数
+        ----
+        experiment_id : str
+            目标记录（须已存在且**已有** ``evidence_status``）。
+        field : str
+            被修订的字段名（如 ``"reason"``），须**已存在**于当前 ``evidence_status``
+            （不静默新增字段 —— 新增字段属 ``annotate`` 的职责）。
+        from_value : Any
+            调用方声明的「修订前值」。必须与**当前磁盘值**一致（fail-closed）——
+            否则说明调用方的认知与台账不符，修订会基于错误前提。
+        to_value : Any
+            修订后的值。将写回 ``evidence_status[field]``。
+        rationale : str
+            **必填**修订理由（空串拒绝）。
+
+        返回
+        ----
+        dict
+            新追加的那条 ``revision`` 记录。
+        """
+        fld = str(field).strip()
+        if not fld:
+            raise ValueError("amend_evidence_status: field 不得为空")
+        rsn = str(rationale).strip()
+        if not rsn:
+            raise ValueError(
+                "amend_evidence_status: rationale 不得为空 —— "
+                "「为什么改」必须显式说明（否则修订不可审计）"
+            )
+
+        data = self.load()
+        target = None
+        for rec in data.get("evaluations", []):
+            if rec.get("experiment_id") == experiment_id:
+                target = rec
+                break
+        if target is None:
+            raise KeyError(
+                f"EVIDENCE_STATUS_TARGET_NOT_FOUND: 台账中没有 experiment_id="
+                f"{experiment_id!r} 的评估记录 —— 不得给未发生过的评估加修订"
+            )
+        es = target.get("evidence_status")
+        if not isinstance(es, dict):
+            raise KeyError(
+                f"EVIDENCE_STATUS_NOT_ANNOTATED: {experiment_id!r} 尚无 evidence_status "
+                "—— 修订的前提是先有标注（请先 annotate_evidence_status）"
+            )
+        if fld not in es:
+            raise KeyError(
+                f"EVIDENCE_STATUS_FIELD_NOT_FOUND: evidence_status 中不存在字段 {fld!r}"
+                "—— 修订只能改**已有**字段；新增字段属 annotate 的职责"
+            )
+        # fail-closed：调用方声明的 from 必须等于当前磁盘值。
+        current = es.get(fld)
+        if current != from_value:
+            raise ValueError(
+                f"EVIDENCE_STATUS_FROM_MISMATCH: {fld!r} 的声明修订前值 "
+                f"{from_value!r} 与台账现值 {current!r} 不一致 —— "
+                "修订必须基于台账的真实当前值（拒绝在错误前提上追加修订）"
+            )
+        if to_value == from_value:
+            raise ValueError(
+                "EVIDENCE_STATUS_NO_OP: to_value 与 from_value 相同 —— 无实质修订，"
+                "不得制造空修订记录"
+            )
+
+        # *****系统时钟*****：无对应形参，调用方不得自报时间。
+        amended_at = utils.utc_now_iso()
+        revision = {
+            "amended_at": amended_at,
+            "field": fld,
+            "from": from_value,
+            "to": to_value,
+            "rationale": rsn,
+        }
+        # 追加（不删、不改既有修订）；**不触碰** annotated_at。
+        es.setdefault("revisions", []).append(revision)
+        es[fld] = to_value
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        from .. import frozen_preflight as _fp
+
+        _fp.assert_writable(self.path, intent="AUTHORIZED_CURRENT_ROUND")
+        # 显式 `newline="\n"`：防 Windows 文本模式把 `\n` 译成 `\r\n`（P15-D3）。
+        with open(self.path, "w", encoding="utf-8", newline="\n") as _f:
+            _f.write(
+                json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+            )
+        return revision
+
+    def revisions_of(self, experiment_id: str) -> list[dict[str, Any]]:
+        """读回某条记录的**修订历史**（无标注/无修订 ⇒ 空列表）。只读、不抛。"""
+        es = self.evidence_status_of(experiment_id)
+        if not isinstance(es, dict):
+            return []
+        revs = es.get("revisions")
+        return [r for r in revs if isinstance(r, dict)] if isinstance(revs, list) else []
+
     def append(
         self,
         *,
