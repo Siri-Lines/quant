@@ -4570,6 +4570,85 @@ def test_amend_evidence_status_is_fail_closed(tmp_path):
         )
 
 
+def test_amend_evidence_status_allows_status_downgrade_only(tmp_path):
+    """**方向性护栏**：``status`` 只允许降级（TRUSTED→UNTRUSTED_REFERENCE），
+    **任何升级一律拒绝**（``EVIDENCE_STATUS_UPGRADE_FORBIDDEN``）。
+
+    理由：允许事后升级 = 看过结果后把「不可信」翻成「可信」，与 one-shot /
+    「不因结果好坏调整判定」冲突。降级是保守方向，永远安全。
+    """
+    led = _make_temp_oos_ledger(tmp_path)  # 初始 status=TRUSTED
+    assert led.evidence_status_of("EXP-TEST-01")["status"] == "TRUSTED"
+
+    # ① 降级允许：TRUSTED → UNTRUSTED_REFERENCE。
+    rev = led.amend_evidence_status(
+        experiment_id="EXP-TEST-01",
+        field="status",
+        from_value="TRUSTED",
+        to_value="UNTRUSTED_REFERENCE",
+        rationale="发现上游 look-ahead，追加保留",
+    )
+    assert rev["field"] == "status"
+    assert led.evidence_status_of("EXP-TEST-01")["status"] == "UNTRUSTED_REFERENCE"
+
+    # ② 升级拒绝：UNTRUSTED_REFERENCE → TRUSTED（同一记录内不可逆）。
+    with pytest.raises(ValueError, match="UPGRADE_FORBIDDEN"):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01",
+            field="status",
+            from_value="UNTRUSTED_REFERENCE",
+            to_value="TRUSTED",
+            rationale="试图翻回可信",
+        )
+    # 拒绝后状态**纹丝不动**（未写入、未追加 revision）。
+    es = led.evidence_status_of("EXP-TEST-01")
+    assert es["status"] == "UNTRUSTED_REFERENCE"
+    assert len(led.revisions_of("EXP-TEST-01")) == 1
+
+
+def test_amend_evidence_status_rejects_upgrade_from_trusted_directly(tmp_path):
+    """直连升级 TRUSTED → TRUSTED 之外的**任何更可信值**都无路可走；
+    且对 ``status`` 的未知取值也 fail-closed。"""
+    from quantlab.evaluation.governance import EVIDENCE_STATUS_TRUST_ORDER
+
+    # 偏序自检：TRUSTED 最可信（0），UNTRUSTED_REFERENCE 次之（1）。
+    assert EVIDENCE_STATUS_TRUST_ORDER["TRUSTED"] < (
+        EVIDENCE_STATUS_TRUST_ORDER["UNTRUSTED_REFERENCE"]
+    )
+
+    led = _make_temp_oos_ledger(tmp_path)  # TRUSTED
+    # 目标值非法（不在受控取值域）。
+    with pytest.raises(ValueError, match="UNKNOWN_TO_STATUS"):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="status", from_value="TRUSTED",
+            to_value="SUPER_TRUSTED", rationale="r",
+        )
+    # 源值非法。
+    with pytest.raises(ValueError, match="UNKNOWN_FROM_STATUS"):
+        led.amend_evidence_status(
+            experiment_id="EXP-TEST-01", field="status", from_value="BANANA",
+            to_value="UNTRUSTED_REFERENCE", rationale="r",
+        )
+
+
+def test_amend_evidence_status_non_status_fields_are_not_direction_limited(tmp_path):
+    """方向性护栏**只**作用于 ``status``；``reason`` 等字段可任意双向修订。"""
+    led = _make_temp_oos_ledger(tmp_path)
+    # reason 可以「往更可信方向」改（这里只是文本，无方向语义）。
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01", field="reason", from_value="初始理由",
+        to_value="改一版", rationale="r1",
+    )
+    led.amend_evidence_status(
+        experiment_id="EXP-TEST-01", field="reason", from_value="改一版",
+        to_value="再改回初版措辞", rationale="r2",
+    )
+    assert led.evidence_status_of("EXP-TEST-01")["reason"] == "再改回初版措辞"
+    assert len(led.revisions_of("EXP-TEST-01")) == 2
+    # status 未被触碰。
+    assert led.evidence_status_of("EXP-TEST-01")["status"] == "TRUSTED"
+
+
 def test_amend_evidence_status_preserves_other_fields_and_is_additive(tmp_path):
     """amend 只动 ``evidence_status[field]`` 与 ``revisions``，其余逐字节不变。"""
     led = _make_temp_oos_ledger(tmp_path)

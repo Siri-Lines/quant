@@ -83,9 +83,10 @@
     },
     "scripts/quantlab/evaluation/governance.py": {
       "sha256_before": "6e63f960d1667c597642b402cfce8efb95bac3c331c5080018fe7b3110501483",
-      "sha256_after": "7cdb0fcecda83a63681b8b8d6a260876acc357c119a6488678ef891ca4aabfb5",
+      "sha256_after": "3984624107df9763a393bbd4b21f3ff2b6a1e9687c2583d557c9cd01c7028d57",
       "changed": true,
-      "reason": "P18 收尾补充：新增治理接口 OOSLedger.amend_evidence_status()（evidence_status 的**可追溯修订**）。三条件（IR-7/IR-10 同一「系统写入」模式）：① amended_at 无对应形参、硬编码取 utils.utc_now_iso()（调用方不得自报时间）；② 不可逆（只追加 revisions[]，撤销=再追加一条改回去，不删历史、不改 annotated_at）；③ fail-closed（空 field/空 rationale/from 与现值不符/to==from/字段不存在/无标注/目标不存在 均拒）。新增只读 revisions_of()。additive，不改任何既有评估事实。"
+      "reason": "P18 收尾补充：新增治理接口 OOSLedger.amend_evidence_status()（evidence_status 的**可追溯修订**）。三条件（IR-7/IR-10 同一「系统写入」模式）：① amended_at 无对应形参、硬编码取 utils.utc_now_iso()（调用方不得自报时间）；② 不可逆（只追加 revisions[]，撤销=再追加一条改回去，不删历史、不改 annotated_at）；③ fail-closed（空 field/空 rationale/from 与现值不符/to==from/字段不存在/无标注/目标不存在 均拒）。新增只读 revisions_of()。additive，不改任何既有评估事实。Step2 开工前补充：新增 EVIDENCE_STATUS_TRUST_ORDER 信任偏序（TRUSTED=0 < UNTRUSTED_REFERENCE=1）与 status 方向护栏 —— 改 status 时**只允许降级**，任何升级抛 EVIDENCE_STATUS_UPGRADE_FORBIDDEN（同时校验 UNKNOWN_FROM/TO_STATUS、EVIDENCE_STATUS_FROM_MISMATCH、NO_OP）；仅约束 status 字段，其他字段（reason 等）仍可双向修订。",
+      "sha256_before_step2_note": "本条 sha256_after 于 Step2 开工前因 direction-guard 追加而由 7cdb0fcecda8… 前进至 3984624107df…（新增提交，非 amend）。"
     }
   },
   "added": {

@@ -443,6 +443,22 @@ EVIDENCE_STATUS_VALUES: tuple[str, ...] = (
     EVIDENCE_STATUS_UNTRUSTED_REFERENCE,
 )
 
+#: ``evidence_status`` 的**可信度偏序**（数值**越小越可信**）。
+#:
+#: 用途：``amend_evidence_status`` 只允许 **降级**（改到更不可信），
+#: **禁止升级**。理由（本轮的裁定）：
+#:   * 标注是「如何解读已发生记录」的**保守**元数据。允许事后**升级**等于
+#:     允许在看过结果后把「不可信」翻成「可信」—— 那正是 look-ahead 想防的事，
+#:     且与 one-shot / 「不因结果好坏调整判定」纪律直接冲突。
+#:   * 降级（TRUSTED → UNTRUSTED_REFERENCE）是**保守方向**：发现新缺陷时
+#:     追加保留，永远安全。
+#: 「撤销一次降级」的正确做法**不是**升级，而是**新开一条评估记录**（新 experiment_id）
+#: 或走明确的新裁定 —— 降级在**同一条记录**内不可逆。
+EVIDENCE_STATUS_TRUST_ORDER: dict[str, int] = {
+    EVIDENCE_STATUS_TRUSTED: 0,
+    EVIDENCE_STATUS_UNTRUSTED_REFERENCE: 1,
+}
+
 
 class EvidenceStatus:
     """``evidence_status`` 取值的常量容器（与 :data:`EVIDENCE_STATUS_VALUES` 同源）。"""
@@ -627,6 +643,10 @@ class OOSLedger:
            而不是删历史。
         3. **校验来源**而非字段值：判据是「是否存在 ``revisions[]`` 记录」，
            而不是「某个布尔字段是否被设成 True」。
+        4. **``status`` 字段只允许降级**：修订 ``status`` 时仅接受
+           ``TRUSTED → UNTRUSTED_REFERENCE``（保守方向），**任何升级一律拒绝**
+           （``EVIDENCE_STATUS_UPGRADE_FORBIDDEN``）。理由见
+           :data:`EVIDENCE_STATUS_TRUST_ORDER`。其余字段（如 ``reason``）不受方向限制。
 
         参数
         ----
@@ -635,6 +655,7 @@ class OOSLedger:
         field : str
             被修订的字段名（如 ``"reason"``），须**已存在**于当前 ``evidence_status``
             （不静默新增字段 —— 新增字段属 ``annotate`` 的职责）。
+            若 ``field == "status"``，则 ``to_value`` 必须比 ``from_value`` **更不可信**。
         from_value : Any
             调用方声明的「修订前值」。必须与**当前磁盘值**一致（fail-closed）——
             否则说明调用方的认知与台账不符，修订会基于错误前提。
@@ -680,6 +701,33 @@ class OOSLedger:
                 f"EVIDENCE_STATUS_FIELD_NOT_FOUND: evidence_status 中不存在字段 {fld!r}"
                 "—— 修订只能改**已有**字段；新增字段属 annotate 的职责"
             )
+        # ----------------------------------------------------------------
+        # `status` 字段的方向性护栏（本轮裁定）：**只允许降级，禁止升级**。
+        # 见 :data:`EVIDENCE_STATUS_TRUST_ORDER` 的说明。这一条**先于** from 校验，
+        # 以便「升级企图」总是以方向性错误被拒（而非可能先撞 from 不符）。
+        # ----------------------------------------------------------------
+        if fld == "status":
+            from_st = str(from_value).strip()
+            to_st = str(to_value).strip()
+            if from_st not in EVIDENCE_STATUS_TRUST_ORDER:
+                raise ValueError(
+                    f"EVIDENCE_STATUS_UNKNOWN_FROM_STATUS: {from_value!r} 不是合法 "
+                    f"evidence_status（仅 {EVIDENCE_STATUS_VALUES}）"
+                )
+            if to_st not in EVIDENCE_STATUS_TRUST_ORDER:
+                raise ValueError(
+                    f"EVIDENCE_STATUS_UNKNOWN_TO_STATUS: {to_value!r} 不是合法 "
+                    f"evidence_status（仅 {EVIDENCE_STATUS_VALUES}）"
+                )
+            if EVIDENCE_STATUS_TRUST_ORDER[to_st] < EVIDENCE_STATUS_TRUST_ORDER[from_st]:
+                raise ValueError(
+                    f"EVIDENCE_STATUS_UPGRADE_FORBIDDEN: 禁止升级 "
+                    f"{from_st!r} → {to_st!r}。evidence_status 只允许**降级**"
+                    "（TRUSTED → UNTRUSTED_REFERENCE）；事后升级 = 看过结果后"
+                    "把「不可信」翻成「可信」，与 one-shot / 「不因结果好坏调整判定」"
+                    "冲突。若确需恢复可信，必须**新开一条评估记录**（新 experiment_id）"
+                    "或走明确的新裁定。"
+                )
         # fail-closed：调用方声明的 from 必须等于当前磁盘值。
         current = es.get(fld)
         if current != from_value:
