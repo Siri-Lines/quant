@@ -11,9 +11,10 @@
   "changed": {
     "scripts/quantlab/frozen_preflight.py": {
       "sha256_before": "05e2e45dadb18be8eaa977c17a0465467a9e4c5b37a5603944ad3295f9fb77d1",
-      "sha256_after": "05910a8eb3a408c2cfa71f8e54f4dd5469b67cd2a58da3f4961e0920737e8139",
+      "sha256_after": "41261a101d25ae3dad88dd852657a7f45650f2fec3e2136ca37f01c25e4b4c0e",
       "changed": true,
-      "reason": "把默认「当前轮」清单由 P14 推进到 P15（`_DEFAULT_CURRENT_ROUND_MANIFEST`）；生产脚本据此把写入授权对到本轮清单，而非已过期的 P14 清单。"
+      "reason": "把默认「当前轮」清单由 P14 推进到 P15（`_DEFAULT_CURRENT_ROUND_MANIFEST`）；生产脚本据此把写入授权对到本轮清单，而非已过期的 P14 清单。",
+      "step2_refresh_note": "Step 2（2026-10-02）：该文件在本轮被合法修改（补齐 _PHASE_MANIFEST_FILES 至 P14–P18、自动发现「当前轮」清单、read 侧写前防护登记、not_modified_evidence 目录条目不再误冻结 RAW）。P15 是本文件**最近一次**被声明「变更后」的期次，故端点刷新为当前磁盘值；其余 P15 条目（governance.py / 四台账 / 协议文档 / dsr 测试）最近声明期均为 P18，保持 P15 原字节快照不动。"
     },
     "scripts/quantlab/trials.py": {
       "sha256_before": "b15770007506eabb83e6375918a5739b5fe4e08988c34d67c46fd5e0bcf14b0c",

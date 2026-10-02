@@ -103,7 +103,19 @@ def _rel(root: Path, path: str | os.PathLike[str]) -> str:
 # ----------------------------------------------------------------------
 
 #: phase 清单文件名（相对 ``reports/``）。
+#:
+#: **必须覆盖到最新一期**。此前本列表停在 ``P13``，导致 P14 起引入的
+#: ``write_before_protection``（§21ter 覆盖登记）**从未被读入** ⇒
+#: （a）那些脚本既不在 frozen 集合里，写前门认不出它们；
+#: （b）P14 清单里 ``wired_scripts``/``reviewed_exclusions`` 的登记形同虚设。
+#: Step 2 修复：补齐 P14–P18。（这是「登记写了但没人读」类静默失效，
+#: 与 IR-3「读不存在的列」同源。）
 _PHASE_MANIFEST_FILES: tuple[str, ...] = (
+    "phase2-p18-changed-files.json",
+    "phase2-p17-changed-files.json",
+    "phase2-p16-changed-files.json",
+    "phase2-p15-changed-files.json",
+    "phase2-p14-changed-files.json",
     "phase2-p13-changed-files.json",
     "phase2-p12-changed-files.json",
     "phase2-p11-changed-files.json",
@@ -123,6 +135,28 @@ def _load_json(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return None
+
+
+def _looks_like_file_entry(s: str) -> bool:
+    """``regenerated_evidence`` / ``not_modified_evidence`` 中，条目是否为**文件**。
+
+    见 :func:`phase_manifest_paths` 的说明：这两块是证据叙述，其中的**目录**
+    条目（``data/raw/binance/futures``）表达「该范围内的资产未被改动」，
+    **不是**冻结名录；把目录登记进冻结集会让合法写入方（如
+    ``download_data.py``）fail-closed。故只收「看起来是文件」的条目。
+
+    判据刻意**保守**（宁可少收，不可错收）：
+      * 含空格或中文标点 ⇒ 是叙述句，跳过；
+      * 末段带 ``.`` 且后缀非空 ⇒ 视为文件（``.json`` / ``.parquet`` / ``.py``…）；
+      * 其余（无后缀、以 ``/`` 结尾）⇒ 视为目录，跳过。
+    """
+    s = s.strip()
+    if not s or " " in s:
+        return False
+    tail = s.rsplit("/", 1)[-1]
+    if "." not in tail or tail.startswith("."):
+        return False
+    return bool(tail.rsplit(".", 1)[-1])
 
 
 def phase_manifest_paths(root: Path | None = None) -> dict[str, set[str]]:
@@ -158,19 +192,55 @@ def phase_manifest_paths(root: Path | None = None) -> dict[str, set[str]]:
             if isinstance(sub, dict):
                 for k in sub:
                     _add(fname, k)
+        # §21ter 覆盖登记：``wired_scripts`` 是**已接线的写盘脚本**，
+        # ``reviewed_exclusions`` 是**经审查的例外**（键为路径）；两者都是
+        # 冻结清单的组成部分，必须计入 frozen 集合 —— 否则这些脚本会
+        # 「自己绕过自己」（写前门认不出它们 = 保护形同虚设）。
+        # **缺块视为空集**（历史清单在 §21ter 引入前不存在该块）：
+        # 这是「不存在 ⇒ 未登记」，不是「登记了空」——语义等价，都表示
+        # 「没有脚本经此清单接线」，故一律按空集处理，不因缺块而报错。
+        wbp = doc.get("write_before_protection")
+        if isinstance(wbp, dict):
+            for entry in (wbp.get("wired_scripts") or []):
+                if isinstance(entry, str):
+                    _add(fname, entry)
+            excl = wbp.get("reviewed_exclusions")
+            if isinstance(excl, dict):
+                for k in excl:
+                    _add(fname, k)
+            elif isinstance(excl, list):
+                for entry in excl:
+                    if isinstance(entry, str):
+                        _add(fname, entry)
+                    elif isinstance(entry, dict) and isinstance(entry.get("path"), str):
+                        _add(fname, entry["path"])
         # regenerated / not_modified 证据（可能是扁平 str 列表或 dict 键）
+        #
+        # **只登记「文件」形态的条目**。这两块是**证据叙述**，不是冻结名录；
+        # 其中出现的**目录**条目表达的是「该目录下的资产未被改动」的**范围
+        # 陈述**（如 P15 的 ``data/raw/binance/futures``），**不是**「把该目录
+        # 冻结为只读」。若照单全收，会得到反向效果：把 RAW 目录冻住 ⇒
+        # ``download_data.py``（RAW 的**唯一**合法写入方）反而写不了自己的
+        # 领域 —— 与「RAW 是唯一事实来源、只由 download_data.py 独写」的铁律
+        # 直接冲突（P16 起 ``data/raw/binance/futures`` 会让该脚本 fail-closed）。
+        # 判据：带扩展名（``.json``/``.parquet``/…）视为文件；无扩展名视为
+        # 目录/叙述 ⇒ 跳过。``changed``/``added`` 才是**权威**冻结名录，
+        # 那两块不做此过滤（登记即冻结）。
         for block in ("regenerated_evidence", "not_modified_evidence"):
             sub = doc.get(block)
             if isinstance(sub, dict):
                 for k in sub:
-                    _add(fname, k)
+                    if _looks_like_file_entry(k):
+                        _add(fname, k)
             elif isinstance(sub, list):
                 for item in sub:
                     if isinstance(item, str):
-                        _add(fname, item)
+                        if _looks_like_file_entry(item):
+                            _add(fname, item)
                     elif isinstance(item, dict):
                         for key in ("path", "rel", "file"):
-                            if isinstance(item.get(key), str):
+                            if isinstance(item.get(key), str) \
+                                    and _looks_like_file_entry(item[key]):
                                 _add(fname, item[key])
 
     # 2) phase1 基线（非 missing 的键）
@@ -259,15 +329,62 @@ def is_frozen(path: str | os.PathLike[str], *, root: Path | None = None) -> bool
 #: ``AUTHORIZED_CURRENT_ROUND`` 的授权来源 —— 历史轮次的登记**不构成**
 #: 对「本轮可以覆盖」的授权（否则任何曾被改过的路径都会永久失去保护）。
 #: 需要改变当前轮时，用 :func:`set_current_round_manifest` 显式设置，
-#: 或通过 ``CURRENT_ROUND_MANIFEST`` 环境变量指定。
+#: 或通过 ``QUANT_CURRENT_ROUND_MANIFEST`` 环境变量指定。
+#:
+#: **本常量已废弃**（Step 2，2026-10-02）：它此前被硬编码为
+#: ``phase2-p15-changed-files.json`` 且**从未随期次推进**（P16/P17/P18 都已
+#: 不是「当前轮」）。后果有二：
+#:   1. 任何新一期（如 P18）登记的授权，在默认环境下**永远不被承认**；
+#:   2. 更隐蔽的是，一旦 P15 清单本身被后续机制读取/校验，其端点会出现
+#:      「陈旧」错觉。
+#: 现改为**自动发现最新一期清单**（见 :func:`_discover_latest_round_manifest`）。
+#: 保留本常量仅为向后兼容（外部若显式引用它，仍得到严格的安全姿态：
+#: 只认那一期）。新代码请用 :func:`current_round_manifest`。
 _DEFAULT_CURRENT_ROUND_MANIFEST = "phase2-p15-changed-files.json"
 
 
+def _discover_latest_round_manifest(root: Path) -> str | None:
+    """按**期次编号**找出最新一期的 phase 清单文件名（如 ``p18`` → P18）。
+
+    只认形如 ``phase2-p<NN>-changed-files.json`` 的文件，取编号最大者。
+    这样「当前轮」就随仓库里实际存在的最新清单自动推进，不再需要每次手工
+    改常量（手工改正是上一版失守的原因）。
+    """
+    import re as _re
+    pattern = _re.compile(r"^phase2-p(\d+)-changed-files\.json$")
+    best: tuple[int, str] | None = None
+    reports = root / "reports"
+    if not reports.is_dir():
+        return None
+    for p in reports.glob("phase2-p*-changed-files.json"):
+        m = pattern.match(p.name)
+        if not m:
+            continue
+        num = int(m.group(1))
+        if best is None or num > best[0]:
+            best = (num, p.name)
+    return best[1] if best else None
+
+
 def current_round_manifest() -> str:
-    """返回「当前轮」清单文件名（可被环境变量覆盖，供测试注入）。"""
-    return os.environ.get(
-        "QUANT_CURRENT_ROUND_MANIFEST", _DEFAULT_CURRENT_ROUND_MANIFEST
-    )
+    """返回「当前轮」清单文件名。
+
+    优先级：
+      1. 环境变量 ``QUANT_CURRENT_ROUND_MANIFEST``（测试/CI 显式注入）；
+      2. 仓库中**最新一期**的 ``phase2-p<NN>-changed-files.json``（自动发现）；
+      3. 兑底：:data:`_DEFAULT_CURRENT_ROUND_MANIFEST`（严格的安全姿态）。
+
+    自动发现是必需的：此前该值被硬编码为 P15 且从不推进，导致 P16/P17/P18
+    的授权登记在默认环境下**永不生效**（授权「写了没人认」）。
+    """
+    env = os.environ.get("QUANT_CURRENT_ROUND_MANIFEST")
+    if env:
+        return env
+    try:
+        latest = _discover_latest_round_manifest(repo_root())
+    except Exception:
+        latest = None
+    return latest or _DEFAULT_CURRENT_ROUND_MANIFEST
 
 
 def _authorized_by_current_round(path: str | os.PathLike[str], *, root: Path) -> bool:

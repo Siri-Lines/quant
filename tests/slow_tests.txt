@@ -1,0 +1,28 @@
+# Step 2 改造① —— 慢测试显式登记表（受哈希守卫保护）
+#
+# 判据：单用例 (setup + call + teardown) 耗时 >= 2.0 s。
+# 数据来源：`reports/` 全量 JUnitXML（基线 pre-step2=9056f4a，1132 用例 / 合计 123.8 s）。
+# 本清单是**显式登记表**，非目录扫描产物（§0.5 同精神）。
+#
+# 用法（见 scripts/quantlab/run_tests.py）：
+#   --fast   : 全量 --deselect 本清单（默认；不含慢测试）
+#   --full   : 全量（含慢测试；**收尾验证必须用此模式**，§0.2）
+#   --only-slow : 只跑本清单
+#
+# 规则：
+#   * 每个条目必须能被 pytest 实际收集到（入口脚本会自校验，收集不到即退出 2）；
+#   * 新增慢测试须**显式追加**，不得自动扩表（§0.4 同精神）；
+#   * 本文件改动须同步当期哈希清单（它被守卫覆盖）。
+#
+# 单行格式：<相对路径>::<nodeid>   （# 后为注释）
+#
+tests/acceptance/test_phase15_behavioral_acceptance.py::test_A30_wfo_run_records_trials_without_touching_production_ledger  # 27.84s
+tests/integration/test_p4_real_parquet_wfa.py::test_no_repo_pollution  # 20.64s（且**禁止并行**，§0.3）
+tests/unit/test_dsr_n_multiple_testing.py::test_monte_carlo_is_not_a_trial  # 11.31s
+tests/unit/test_no_silent_nan_contract.py::test_G_smoke_formal_json_has_zero_nan_tokens[expanding]  # 9.93s
+tests/unit/test_no_silent_nan_contract.py::test_G_smoke_formal_json_has_zero_nan_tokens[rolling]  # 9.62s
+tests/acceptance/test_acceptance_criteria.py::test_A22_existing_boundary_checks_unchanged  # 8.98s
+tests/regression/test_wfo_regression.py::test_verify_isolation_still_all_pass  # 8.64s
+tests/acceptance/test_phase15_behavioral_acceptance.py::test_A31_canonical_engine_is_the_metric_authority_for_wfo  # 3.54s
+tests/unit/test_p15_cross_sectional_iteration.py::test_all_registered_versions_count_toward_dsr_n  # 3.08s
+tests/regression/test_wfo_regression.py::test_wfo_self_tests_still_pass  # 2.78s

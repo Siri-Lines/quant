@@ -412,6 +412,66 @@ def test_ab_regression_added_keys_are_exactly_declared():
 # ======================================================================
 
 
+# ----------------------------------------------------------------------
+# 期次登记表 —— **单一来源**（Step 2 改造③）
+# ----------------------------------------------------------------------
+# 背景：此前「期次」信息散落三处 —— ① 每期一个 ``_phase2_pXX_changed_files()``
+# 函数（各写死一个文件名）；② ``_authorized_change()`` 手写 15 段 if 链；
+# ③ ``_prev_endpoint_hash()`` 手写 16 元组列表。加一期要改**三处**，漏改一处
+# 就会让「最近声明端点」悄悄落后于事实（P18 的协议孤儿即此类）。
+#
+# 改造：``_PHASE_REGISTRY`` 是**唯一定义处**（从旧到新）。
+#   * ``_PHASE_ORDER_NEWEST_LAST`` 由它派生；
+#   * 各期 ``_phase2_pXX_changed_files()`` 变为按名转发的薄封装（**保留函数名**，
+#     因为大量既有测试直接调用它们）；
+#   * ``_authorized_change()`` / ``_prev_endpoint_hash()`` 改为遍历登记表。
+#
+# ⚠️ 加一期时**只改这里**（加一行），其余全部自动派生。
+#: ``(期名, 清单文件名, 是否 Phase 2)``，**从旧到新**排列。
+#:
+#: 注意：**不含 PHASE_1_5** —— 它与 P4–P18 不是同一条链（在 P4 之前，
+#: 且其清单无 ``added`` 区块、条目结构也不同）。Phase 1.5 在
+#: ``_authorized_change`` / ``_prev_endpoint_hash`` 里作为**独立的链尾兜底**处理，
+#: 与旧实现逐项一致（改造③实测：把它并进来会让 ``_SCAN_PHASES`` 多扫一期
+#: ⇒ 扫到 Phase 1.5 ``added`` 的字符串条目而崩溃 ⇒ 证明二者**必须分开**）。
+_PHASE_REGISTRY: list[tuple[str, str, bool]] = [
+    ("PHASE_2_P4", "phase2-p4-changed-files.json", True),
+    ("PHASE_2_P5", "phase2-p5-changed-files.json", True),
+    ("PHASE_2_P6", "phase2-p6-changed-files.json", True),
+    ("PHASE_2_P7", "phase2-p7-changed-files.json", True),
+    ("PHASE_2_P8", "phase2-p8-changed-files.json", True),
+    ("PHASE_2_P9", "phase2-p9-changed-files.json", True),
+    ("PHASE_2_P10", "phase2-p10-changed-files.json", True),
+    ("PHASE_2_P11", "phase2-p11-changed-files.json", True),
+    ("PHASE_2_P12", "phase2-p12-changed-files.json", True),
+    ("PHASE_2_P13", "phase2-p13-changed-files.json", True),
+    ("PHASE_2_P14", "phase2-p14-changed-files.json", True),
+    ("PHASE_2_P15", "phase2-p15-changed-files.json", True),
+    ("PHASE_2_P16", "phase2-p16-changed-files.json", True),
+    ("PHASE_2_P17", "phase2-p17-changed-files.json", True),
+    ("PHASE_2_P18", "phase2-p18-changed-files.json", True),
+]
+
+#: Phase 1.5 —— 独立链尾（P4 之前；**不在** ``_PHASE_REGISTRY`` 内）。
+_PHASE_1_5_NAME = "PHASE_1_5"
+_PHASE_1_5_FILE = "evaluation/phase15_changed_files.json"
+
+#: 期名 → 清单文件名。含 Phase 1.5（它**不在** ``_PHASE_REGISTRY`` 内 ——
+#: 那是「P4–P18 主链」—— 但 ``_phase15_changed_files()`` 仍需按名查它）。
+_PHASE_FILENAME: dict[str, str] = {
+    name: fn for name, fn, _p2 in _PHASE_REGISTRY
+}
+_PHASE_FILENAME[_PHASE_1_5_NAME] = _PHASE_1_5_FILE
+
+
+def _phase_changed_files(phase: str) -> dict:
+    """按**期名**读该期清单的 ``changed`` 区块（登记的**唯一**读取通道）。"""
+    fn = _PHASE_FILENAME.get(phase)
+    if fn is None:
+        return {}
+    return _phase_block(fn).get("changed", {})
+
+
 def _phase15_changed_files() -> dict:
     """Phase 1.5 **声明过**的改动清单（``{rel: {sha256_before, sha256_after, reason}}``）。
 
@@ -423,10 +483,7 @@ def _phase15_changed_files() -> dict:
       (b) 当前文件哈希必须等于 ``sha256_after``（**声明之外的漂移会被抓住**）；
       (c) 每条改动必须带非空理由。
     """
-    p = ROOT / "reports" / "evaluation" / "phase15_changed_files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_1_5")
 
 
 def _phase2_p4_changed_files() -> dict:
@@ -446,10 +503,7 @@ def _phase2_p4_changed_files() -> dict:
     （``reports/phase2-p4-baseline.json``，**可追溯**）；
     (b) 当前哈希必须等于 ``sha256_after``；(c) 每条改动必须带非空理由。
     """
-    p = ROOT / "reports" / "phase2-p4-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P4")
 
 
 def _phase2_p4_added_files() -> dict:
@@ -472,10 +526,7 @@ def _phase2_p5_changed_files() -> dict:
     与 P4 同理另起一份：若覆盖 ``phase2-p4-changed-files.json`` 的
     ``sha256_after``，就等于抹掉「P4 结束时这些文件长什么样」的证据。
     """
-    p = ROOT / "reports" / "phase2-p5-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P5")
 
 
 def _phase2_p6_changed_files() -> dict:
@@ -485,10 +536,7 @@ def _phase2_p6_changed_files() -> dict:
     ``tests/unit/test_p3_true_oos.py`` 在 P6 又被改动，因此
     ``test_all_phase2_p5_declared_changes_are_verified`` 需要看 P6 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p6-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P6")
 
 
 def _phase2_p7_changed_files() -> dict:
@@ -499,10 +547,7 @@ def _phase2_p7_changed_files() -> dict:
     ``tests/regression/test_wfo_regression.py`` 在 P7 又被改动，因此
     ``test_all_phase2_p6_declared_changes_are_verified`` 需要看 P7 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p7-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P7")
 
 
 def _phase2_p8_changed_files() -> dict:
@@ -514,10 +559,7 @@ def _phase2_p8_changed_files() -> dict:
     在 P8 又被改动，因此 ``test_all_phase2_p7_declared_changes_are_verified``
     需要看 P8 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p8-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P8")
 
 
 def _phase2_p9_changed_files() -> dict:
@@ -528,10 +570,7 @@ def _phase2_p9_changed_files() -> dict:
     ``tests/regression/test_wfo_regression.py`` 在 P9 又被改动，因此
     ``test_all_phase2_p8_declared_changes_are_verified`` 需要看 P9 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p9-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P9")
 
 
 def _phase2_p10_changed_files() -> dict:
@@ -542,10 +581,7 @@ def _phase2_p10_changed_files() -> dict:
     需要看 P10 继任端点。本轮改动集中在刚纳入守卫的 ``scripts/quantlab/trials.py``
     （IR-6 / D2 / D3）与 DSR 接线。
     """
-    p = ROOT / "reports" / "phase2-p10-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P10")
 
 
 def _phase2_p11_changed_files() -> dict:
@@ -557,10 +593,7 @@ def _phase2_p11_changed_files() -> dict:
     ``scripts/quantlab/strategies/mean_reversion.py`` 等文件，并把
     ``scripts/quantlab/strategies/__init__.py``（P9 新增）首次改动。
     """
-    p = ROOT / "reports" / "phase2-p11-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P11")
 
 
 def _phase2_p12_changed_files() -> dict:
@@ -575,10 +608,7 @@ def _phase2_p12_changed_files() -> dict:
     因此 `test_all_phase2_p4..p11_declared_changes_are_verified` 需要看
     P12 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p12-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P12")
 
 
 def _phase2_p13_changed_files() -> dict:
@@ -592,10 +622,7 @@ def _phase2_p13_changed_files() -> dict:
     在 P13 被改动，因此 `test_all_phase2_p4..p12_declared_changes_are_verified`
     需要看 P13 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p13-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P13")
 
 
 def _phase2_p14_changed_files() -> dict:
@@ -610,10 +637,7 @@ def _phase2_p14_changed_files() -> dict:
     在 P14 又被改动，因此 `test_all_phase2_p4..p13_declared_changes_are_verified`
     需要看 P14 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p14-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P14")
 
 
 def _phase2_p15_changed_files() -> dict:
@@ -627,10 +651,7 @@ def _phase2_p15_changed_files() -> dict:
     P14 清单里的 ``scripts/quantlab/strategies/__init__.py`` 等文件在 P15 又被
     改动，因此更早期的 declared-changes 测试需要看 P15 继任端点。
     """
-    p = ROOT / "reports" / "phase2-p15-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P15")
 
 
 def _phase2_p16_changed_files() -> dict:
@@ -648,10 +669,7 @@ def _phase2_p16_changed_files() -> dict:
     **唯一**会走到 ``test_untouched_files_match_frozen_baseline`` 各期特有分支的
     普通文件。
     """
-    p = ROOT / "reports" / "phase2-p16-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P16")
 
 
 def _phase2_p17_changed_files() -> dict:
@@ -668,10 +686,7 @@ def _phase2_p17_changed_files() -> dict:
     ``MEMORY.md`` / ``REGISTERS.md`` 位于 ``.workbuddy/memory/``（会话工作目录），
     **不在**哈希守卫登记范围，故本轮 ``changed`` 里只有协议文档一条。
     """
-    p = ROOT / "reports" / "phase2-p17-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P17")
 
 
 def _phase2_p18_changed_files() -> dict:
@@ -702,62 +717,23 @@ def _phase2_p18_changed_files() -> dict:
     ``f7487234…``，``sha256_after`` 取当前 ``97208631…``；``reason`` 如实写明
     「当时未开清单，现补登记」。
     """
-    p = ROOT / "reports" / "phase2-p18-changed-files.json"
-    if not p.is_file():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("changed", {})
+    return _phase_changed_files("PHASE_2_P18")
 
 
 def _authorized_change(rel: str) -> tuple[str, dict] | None:
-    """返回该文件被哪一期清单授权改动（**最近一期**优先：P18 > P17 > P16 > … > P4）。"""
-    p18 = _phase2_p18_changed_files().get(rel)
-    if p18 is not None:
-        return "PHASE_2_P18", p18
-    p17 = _phase2_p17_changed_files().get(rel)
-    if p17 is not None:
-        return "PHASE_2_P17", p17
-    p16 = _phase2_p16_changed_files().get(rel)
-    if p16 is not None:
-        return "PHASE_2_P16", p16
-    p15 = _phase2_p15_changed_files().get(rel)
-    if p15 is not None:
-        return "PHASE_2_P15", p15
-    p14 = _phase2_p14_changed_files().get(rel)
-    if p14 is not None:
-        return "PHASE_2_P14", p14
-    p13 = _phase2_p13_changed_files().get(rel)
-    if p13 is not None:
-        return "PHASE_2_P13", p13
-    p12 = _phase2_p12_changed_files().get(rel)
-    if p12 is not None:
-        return "PHASE_2_P12", p12
-    p11 = _phase2_p11_changed_files().get(rel)
-    if p11 is not None:
-        return "PHASE_2_P11", p11
-    p10 = _phase2_p10_changed_files().get(rel)
-    if p10 is not None:
-        return "PHASE_2_P10", p10
-    p9 = _phase2_p9_changed_files().get(rel)
-    if p9 is not None:
-        return "PHASE_2_P9", p9
-    p8 = _phase2_p8_changed_files().get(rel)
-    if p8 is not None:
-        return "PHASE_2_P8", p8
-    p7 = _phase2_p7_changed_files().get(rel)
-    if p7 is not None:
-        return "PHASE_2_P7", p7
-    p6 = _phase2_p6_changed_files().get(rel)
-    if p6 is not None:
-        return "PHASE_2_P6", p6
-    p5 = _phase2_p5_changed_files().get(rel)
-    if p5 is not None:
-        return "PHASE_2_P5", p5
-    p4 = _phase2_p4_changed_files().get(rel)
-    if p4 is not None:
-        return "PHASE_2_P4", p4
+    """返回该文件被哪一期清单授权改动（**最近一期**优先：P18 > P17 > … > P4 > 1.5）。
+
+    Step 2 改造③：由 ``_PHASE_REGISTRY`` **逆序**遍历派生（此前是手写 15 段 if 链，
+    加一期要改多处）。语义与旧实现**逐项一致**。
+    """
+    for phase, _fn, _p2 in reversed(_PHASE_REGISTRY):
+        rec = _phase_changed_files(phase).get(rel)
+        if rec is not None:
+            return phase, rec
+    # 独立链尾：Phase 1.5（P4 之前，不在 registry 内）。
     p15 = _phase15_changed_files().get(rel)
     if p15 is not None:
-        return "PHASE_1_5", p15
+        return _PHASE_1_5_NAME, p15
     return None
 
 
@@ -794,25 +770,21 @@ def _prev_endpoint_hash(rel: str, *, skip: str) -> str | None:
     使链条在「新增当期」断掉 —— 例如 ``evaluation/oos.py`` 是 P5 **新增**
     （无 P4 端点），P6 改它时起点只能取 P5 ``added`` 里的哈希。
     因此本期实现改为同时扫描 ``changed`` 与 ``added``。
+
+    Step 2 改造③：``order`` 由 ``_PHASE_REGISTRY`` 逆序派生（此前是手写 16 元组列表）。
+    ``changed`` 走统一的 ``_phase_changed_files(phase)``；``added`` 走 ``_phase_block``
+    （Phase 1.5 清单无 ``added`` 区块 ⇒ 该项为 ``None``）。
     """
     order = [
-        ("PHASE_2_P18", _phase2_p18_changed_files, lambda: _phase_block("phase2-p18-changed-files.json")),
-        ("PHASE_2_P17", _phase2_p17_changed_files, lambda: _phase_block("phase2-p17-changed-files.json")),
-        ("PHASE_2_P16", _phase2_p16_changed_files, lambda: _phase_block("phase2-p16-changed-files.json")),
-        ("PHASE_2_P15", _phase2_p15_changed_files, lambda: _phase_block("phase2-p15-changed-files.json")),
-        ("PHASE_2_P14", _phase2_p14_changed_files, lambda: _phase_block("phase2-p14-changed-files.json")),
-        ("PHASE_2_P13", _phase2_p13_changed_files, lambda: _phase_block("phase2-p13-changed-files.json")),
-        ("PHASE_2_P12", _phase2_p12_changed_files, lambda: _phase_block("phase2-p12-changed-files.json")),
-        ("PHASE_2_P11", _phase2_p11_changed_files, lambda: _phase_block("phase2-p11-changed-files.json")),
-        ("PHASE_2_P10", _phase2_p10_changed_files, lambda: _phase_block("phase2-p10-changed-files.json")),
-        ("PHASE_2_P9", _phase2_p9_changed_files, lambda: _phase_block("phase2-p9-changed-files.json")),
-        ("PHASE_2_P8", _phase2_p8_changed_files, lambda: _phase_block("phase2-p8-changed-files.json")),
-        ("PHASE_2_P7", _phase2_p7_changed_files, lambda: _phase_block("phase2-p7-changed-files.json")),
-        ("PHASE_2_P6", _phase2_p6_changed_files, lambda: _phase_block("phase2-p6-changed-files.json")),
-        ("PHASE_2_P5", _phase2_p5_changed_files, lambda: _phase_block("phase2-p5-changed-files.json")),
-        ("PHASE_2_P4", _phase2_p4_changed_files, lambda: _phase_block("phase2-p4-changed-files.json")),
-        ("PHASE_1_5", _phase15_changed_files, None),
+        (
+            phase,
+            (lambda ph=phase: _phase_changed_files(ph)),
+            (lambda fn=fn: _phase_block(fn)),
+        )
+        for phase, fn, _p2 in reversed(_PHASE_REGISTRY)
     ]
+    # 独立链尾：Phase 1.5（P4 之前；清单无 ``added`` 区块 ⇒ ``doc_fn=None``）。
+    order.append((_PHASE_1_5_NAME, _phase15_changed_files, None))
     # **只取比 `skip` 更早的期**（`order` 是按时间**从新到旧**排列的，故先截断）。
     #
     # 这是一个真实的设计缺陷（P14 实测暴露）：原实现只 `continue` 掉 `skip` 本身，
@@ -902,21 +874,7 @@ def _phase_block(filename: str) -> dict:
 #: 任何历史事实，原文件保持可读；归档只是把「验证机制必须持续对它保持警觉」
 #: 改成了「一次性验证后封存」。查询历史真相时可直接打开归档文件。
 _PHASE_ORDER_NEWEST_LAST: list[tuple[str, str]] = [
-    ("PHASE_2_P4", "phase2-p4-changed-files.json"),
-    ("PHASE_2_P5", "phase2-p5-changed-files.json"),
-    ("PHASE_2_P6", "phase2-p6-changed-files.json"),
-    ("PHASE_2_P7", "phase2-p7-changed-files.json"),
-    ("PHASE_2_P8", "phase2-p8-changed-files.json"),
-    ("PHASE_2_P9", "phase2-p9-changed-files.json"),
-    ("PHASE_2_P10", "phase2-p10-changed-files.json"),
-    ("PHASE_2_P11", "phase2-p11-changed-files.json"),
-    ("PHASE_2_P12", "phase2-p12-changed-files.json"),
-    ("PHASE_2_P13", "phase2-p13-changed-files.json"),
-    ("PHASE_2_P14", "phase2-p14-changed-files.json"),
-    ("PHASE_2_P15", "phase2-p15-changed-files.json"),
-    ("PHASE_2_P16", "phase2-p16-changed-files.json"),
-    ("PHASE_2_P17", "phase2-p17-changed-files.json"),
-    ("PHASE_2_P18", "phase2-p18-changed-files.json"),
+    (name, fn) for name, fn, _p2 in _PHASE_REGISTRY
 ]
 
 #: ``added`` 区块里「变更后」哈希的候选键名（历史上不统一）。
@@ -3785,9 +3743,14 @@ def test_phase2_p14_write_script_coverage_is_complete():
     # （P15 的两个 run_cross_sectional_*.py 就登记在 P15 清单），因此判定
     # 「是否已接线/已排除」必须取**所有** phase 清单的并集，否则每加一轮
     # 老脚本就会被误判为「未接线」。
+    #
+    # Step 2 改造③修正：此前这里**硬编码 P14/P15 两份**，导致 P16 起新登记的
+    # 写盘脚本永远扫不到（登记写了也白写）。现由 ``_PHASE_REGISTRY`` 派生 ——
+    # 与守卫其余部分同一来源。
     manifests = [
-        ROOT / "reports" / "phase2-p14-changed-files.json",
-        ROOT / "reports" / "phase2-p15-changed-files.json",
+        ROOT / "reports" / fn
+        for _name, fn, is_p2 in _PHASE_REGISTRY
+        if is_p2
     ]
     docs = []
     for mp in manifests:
@@ -3795,12 +3758,29 @@ def test_phase2_p14_write_script_coverage_is_complete():
             docs.append(json.loads(mp.read_text(encoding="utf-8")))
     if not docs:
         pytest.skip("无 Phase 2 P14/P15 变更清单")
+    # 「已接线」/「已审查例外」的条目按字面取（``posix`` 形态）——它们是
+    # **历史既有**数据，不能靠归一化去救。但**本轮新增**的登记曾出现 Windows
+    # 反斜杠写法（``scripts\\run_cross_sectional_iteration.py``）与 ``scripts/``
+    # 相对根写法，会被 ``rel``（恒为 ``scripts/...`` 正斜杠）静默漏配 ⇒ 登记
+    # 看似写了、实际没生效。故这里**同时**保留字面值与归一化值：
+    #   * 归一化键用于**新增**登记（消除转义歧义）；
+    #   * 字面值保留，保证任何历史写法仍然命中（不因归一化引入回归）。
+    def _norm(p: str) -> str:
+        s = str(p).replace("\\", "/").strip()
+        if s.startswith("./"):
+            s = s[2:]
+        if not s.startswith("scripts/"):
+            s = "scripts/" + s.lstrip("/")
+        return s
+
     wired: set[str] = set()
     exclusions: set[str] = set()
     for doc in docs:
         wbp = doc.get("write_before_protection", {}) or {}
-        wired |= set(wbp.get("wired_scripts", []) or [])
-        exclusions |= set((wbp.get("reviewed_exclusions") or {}).keys())
+        for entry in (wbp.get("wired_scripts", []) or []):
+            wired |= {str(entry), _norm(entry)}
+        for entry in ((wbp.get("reviewed_exclusions") or {}) or {}):
+            exclusions |= {str(entry), _norm(entry)}
 
     # 已接线的写盘原语调用（调用方自动获得保护）
     GUARDED_PRIMITIVES = {

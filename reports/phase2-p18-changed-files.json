@@ -211,5 +211,12 @@
       "tests/regression/test_wfo_regression.py::test_phase2_p15_records_protocol_patch_bump"
     ],
     "memory_md_after_fix": "trim_memory --check VERDICT: OK（7500 B 目标，含 2 B 余量）"
+  },
+  "write_before_protection": {
+    "_note": "§21ter 覆盖登记（Step 2 新增）。此处登记的是**直接写盘**但**不能**改用写前防护原语的脚本 —— 用原语反而会破坏其正确性，故经审查登记为例外（附理由）。",
+    "reviewed_exclusions": {
+      "scripts/quantlab/refresh_manifest_hashes.py": "**直接写盘是必须的**：它维护的是变更清单的 sha256，写盘必须逐字节稳定。已接线的 guarded_write_text 底层是裸 write_text（无 newline 参数），Windows 下会把 \\n 写成 \\r\\n ⇒ **改变被登记的哈希本身**（本轮首版实测 CRLF=14，正是此坑）。现改为：先 assert_writable(intent=\"AUTHORIZED_CURRENT_ROUND\") 过写前防护门，再 open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") 自写 ⇒ 既受门保护，又保证 LF。",
+      "scripts/quantlab/append_log.py": "**直接写盘是必须的**：它是 append-only 语义（open(path, \"ab\") 追加），已接线原语只有整文件覆盖写、**没有 append 模式**，用覆盖写会摧毁工作日志的历史（违反「只追加、不覆盖」）。安全性由自身保证：追加前备份原文件到 memory/.backup-log/，追加后逐字节断言 actual == raw + seg_bytes，不符即从备份回滚并抛错（RC=4）。"
+    }
   }
 }

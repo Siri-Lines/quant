@@ -73,6 +73,17 @@ def test_frozen_path_authorized_and_registered_is_allowed(tmp_path, monkeypatch)
 
     用临时 repo 根 + 临时「当前轮清单」注入，完全不碰真实 reports/。
     """
+    # **必须显式钉死当前轮清单**：本测试构造的是**模拟仓库**（root=tmp_path），
+    # 其「当前轮」清单只能是该模拟仓库自己的 ``phase2-p14-changed-files.json``。
+    # 生产环境里 ``current_round_manifest()`` 会**自动发现真实仓库中最新一期**
+    # （Step 2 起：P18），那会指向 tmp_path 里**不存在**的清单 ⇒ 谓词退化为
+    # 「永不授权」而误判。此前本测试依赖 ``_DEFAULT_CURRENT_ROUND_MANIFEST``
+    # 被硬编码为 P15（在 tmp_path 里同样不存在 ⇒ 恰好走到 fail-closed 分支而
+    # 「通过」）—— 那是**依赖一个陈旧常量**的假通过。Step 2 把该常量改成自动
+    # 发现后暴露出来，故这里改为**显式注入**，让测试意图（「本临时仓库的当前轮
+    # 登记了就放行」）不依赖任何全局默认值。
+    monkeypatch.setenv("QUANT_CURRENT_ROUND_MANIFEST", "phase2-p14-changed-files.json")
+
     fake_root = tmp_path / "fake_repo"
     (fake_root / "reports").mkdir(parents=True)
     rel = "data/manifests/some_frozen.json"
