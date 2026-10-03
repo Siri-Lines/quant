@@ -330,3 +330,112 @@ P18 登记，P15 条目**自动让位**。P15 内 8 条 STALE 属**设计如此*
 2. **`UD-8` / `UD-9` 沿用**（P7 遗留）：`append_completion.passed` 默认值、IR-7 台账只存指纹。
 3. **`\\?\` 的根因仍属平台**：本脚本只做**表达分离**（0 vs 10），
    **未**修改/绕过 shim，也未把 temproot 强制改写（避免引入仓库内 temproot 的新问题）。
+
+---
+
+## 9. 第三轮（末轮）补充 —— 2026-10-03（提交 `f601215` / `55f74c6`）
+
+> 范围：**不新增功能**。仅做①`trim_memory --check` ②`run_tests.py` 默认注入 temproot
+> ③连续 4×`--full` ④原始 diff 留档 + `assert` 重数 ⑤日志/REGISTERS 补充。
+> **禁止改写历史**：全部为新增提交。
+
+### 9.1 `trim_memory.py --check`（口径：`trim_memory` 自身，非宿主注入上限）
+
+初测（上轮新增「期次表单源」规则后）：
+
+```
+MEMORY.md = 7726 B
+  硬上限 = 10000 B
+  目标   = 7500 B（75% 余量）
+  超出目标 = 226 B
+VERDICT: OVER_TARGET        # RC=3
+```
+
+⇒ **超过 7500 B，按指令回退本轮新增的那条规则，把它放进 REGISTERS**（不自行压缩）。
+现 MEMORY.md 该处仅一行指针：`- **期次表单源（Step 2）** → 细则见 REGISTERS.md「哈希守卫链」。`
+
+回退后：
+
+```
+MEMORY.md = 7396 B
+  硬上限 = 10000 B
+  目标   = 7500 B（75% 余量）
+  余量   = 104 B
+VERDICT: OK（占上限 74.0%） # RC=0
+```
+
+### 9.2 `run_tests.py` 默认设置 `PYTEST_DEBUG_TEMPROOT`？—— 原**未**设置，现已默认注入
+
+**确认**：上轮 `run_tests.py` **未**默认设置该变量（docstring 仅提「可临时试」）。
+本轮实现默认注入 `%TEMP%/quant-pytest-tmproot`（普通路径、仓库外、无 `\\?\`）。
+
+#### ⚠️ 实现过程中发现并修复的真实缺陷（必须记录）
+
+首版实现「只设环境变量、**不预建目录**」，首跑即 **`129 errors`**：
+
+```
+FileNotFoundError: [WinError 3] 系统找不到指定的路径。:
+  'C:/Users/Siri/AppData/Local/Temp/quant-pytest-tmproot/pytest-of-Siri'
+```
+
+**根因**：`PYTEST_DEBUG_TEMPROOT` **不是**「pytest 会自动 `mkdir` 的选项」，而是
+**直接替换** `tempfile.gettempdir()` 返回的根；pytest 随后只在该根**之下**
+`mkdir(<root>/pytest-of-<user>)`（`parents=False`）——**不会创建根本身**。
+根不存在 ⇒ 每个 `tmp_path` 夹具在 **setup 期**即报错。这是「配置看似生效、
+实为把整个临时目录层打穿」的典型静默失效。
+
+**修复**：`default_temproot()` 内 `Path(root).mkdir(parents=True, exist_ok=True)`。
+（单一职责：注入与建目录由同一函数负责，收集子进程与主运行子进程共用同一路径。）
+
+### 9.3 连续 4×`--full`（修复后）
+
+命令：`PYTHONPATH=scripts ./vbt/.venv/Scripts/python.exe scripts/quantlab/run_tests.py --full`
+
+| 运行 | EXIT | `[safe-delete]` 告警行数 | 汇总 | XML 判定 |
+|---|---|---|---|---|
+| RUN 1 | **0** | **0** | 1142 passed, 3 skipped（138.0 s） | tests=1145 failures=0 errors=0 skipped=3 |
+| RUN 2 | **0** | **0** | 1142 passed, 3 skipped（133.5 s） | 同上 |
+| RUN 3 | **0** | **0** | 1142 passed, 3 skipped（136.2 s） | 同上 |
+| RUN 4 | **0** | **0** | 1142 passed, 3 skipped（151.8 s） | 同上 |
+
+每次 stderr 均打印 `[run_tests] PYTEST_DEBUG_TEMPROOT=C:/Users/Siri/AppData/Local/Temp/quant-pytest-tmproot`；
+**四次均无 `[safe-delete]` 告警**，退出码全 0。temproot 预建后**未再出现** errors。
+
+### 9.4 `git diff pre-step2 HEAD` 关键处（原始输出留档）
+
+* `_authorized_change` / `_PHASE_REGISTRY`：`tests/regression/test_wfo_regression.py`
+  hunk `@@ -412,6 +423,109 @@`（手写 15 段 if 链 → `reversed(_PHASE_REGISTRY)` 遍历 + Phase 1.5 独立链尾）。
+* `_prev_endpoint_hash`：hunk `@@ -794,25 +824,21 @@`（手写 16 元组 → `reversed(_PHASE_REGISTRY)` 派生）。
+* 当前轮清单定义：`scripts/quantlab/frozen_preflight.py`（`_PHASE_REGISTRY` 元组 +
+  `latest_phase_manifest()` 取末项 + `current_round_manifest()` 三态 fail-closed）。
+* （完整 diff 另存 `scratch/step2-closure/`。）
+
+### 9.5 `assert` 数量重数
+
+命令：
+
+```
+git show pre-step2:tests/regression/test_wfo_regression.py | grep -c "assert "
+git show HEAD:tests/regression/test_wfo_regression.py      | grep -c "assert "
+```
+
+| rev | `assert ` 计数 |
+|---|---|
+| `pre-step2` | **512** |
+| `HEAD` | **520** |
+
+（净 +8：新增 `test_phase_registry_is_single_source` 的多条断言等。上轮曾记 HEAD=512，
+本轮以**重新实测**为准，更正为 520。）
+
+### 9.6 日志 / REGISTERS 补充
+
+* `2026-10-03.md`：补记「手工清理 `append_log.py` 自我追加缺陷产生的重复行」，
+  锚点提交 **`c63d67c`**（清理本身不改写历史）。
+* `REGISTERS.md` 待办新增 **`TODO-ENV-BYPASS`**：env `QUANT_CURRENT_ROUND_MANIFEST`
+  覆盖「当前轮清单」是**已知旁路**；**LLM 策略生成 Agent 上线前，授权与阶段开关
+  必须由外层 harness 独占控制**（与 `TODO-LLM-OOS` 同一根因：被评估对象不得自报相位/授权）。
+
+### 9.7 第三轮提交链（**未改写历史**）
+
+`55f74c6`（日志结束行）← `f601215`（run_tests temproot + 日志/REGISTERS + P18 哈希刷新）
+← `77468ff` ← `96995bf` ← `c63d67c`（第 2 轮）← … ← `pre-step2`。
