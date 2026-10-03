@@ -142,25 +142,47 @@
 `garbage-<uuid>` 时也可能带 `\\?\` 前缀 ⇒ **仍可能 RC=1** ⇒
 **以 XML 为准判定成败**，并把「RC≠0 但 XML 全绿」如实标注为**清理期 guard 假失败**。
 
+**⑤ 决定性结论：`\\?\` 可以消除（2026-10-03 探针实测）**。把
+**`PYTEST_DEBUG_TEMPROOT`** 指向**仓库之外**的普通路径（如
+`%TEMP%/quant-tmproot`）后，探针（hook `shutil.rmtree`/`os.rmdir`/`os.unlink`/`Path.unlink`）
+显示：
+- 默认根下：`rmtree → \\?\C:\…\Temp\pytest-of-Siri\garbage-<uuid>`（**带前缀**）；
+- 改根后：**整条 garbage 清理消失**，所有清理目标为普通 `D:\…`/`C:\…`（**无前缀**）。
+- ⚠️ temproot **必须在仓库之外**：`test_p4_real_parquet_wfa` 断言 pytest 临时目录
+  在仓库之外；放进仓库内 ⇒ **19 errors**（实测）。
+
+**⑥ 三态退出码（`run_tests.py`，2026-10-03 实施）**。判定以 **JUnit XML 为准**
+（每个运行自动加临时 `--junitxml`）：
+- XML 全绿 ∧ 收尾清理无守卫告警 ⇒ **0**；
+- XML 全绿 ∧ stderr 含 `[safe-delete]` ⇒ **10**（打印醒目告警）；
+- XML 缺失/损坏/有 failure/error ⇒ **非零**（透传 pytest RC，缺失用 1 兜底）；
+- 清单自校验失败 ⇒ **2**。
+**不加静默忽略开关**；**不修改、不绕过宿主 shim**（只检测其 stderr 标记）。
+先**限时试**能否直接消除（见⑤）；能消除则 10 属兜底。
+
 - **`collect_nodeids` 禁用 `-q`**：`-q --collect-only` 只出**逐文件计数**（`path: N`），
   清单自校验会全量误判；去 `-q` 才是 `file::test` 形态。
 - **写盘脚本禁用 `guarded_write_text`**：其底层是裸 `write_text`（无 `newline`）⇒ Windows 下
   `\n`→`\r\n`。**保持 LF 的清单**须 `assert_writable(...)` + `open(..., newline="\n")`。
 - **全量约 50 s 的「收集开销」不存在**（实测 Step 2：`--collect-only` 7.40 s = 全量 5.7%）。
 
-### 会话计时 / 工具调用计数（`scripts/quantlab/session_timeline.py`）
+### 会话计时 / 工具调用计数（**`append_log.py`**；`session_timeline.py` 已删）
 
-- **口径**：从 `~/.workbuddy/projects/<slug>/<session>.jsonl` 按**系统时钟**读，
-  **不手填**。slug 规则：`D:\Project\quant` / `/d/Project/quant` → `d-Project-quant`。
-- **指令边界判别**：`role=user ∧ type=message` 且正文**不以**下列开头：
-  `<system-reminder` / `<task-notification>` / `<conversation_history_summary>` /
-  `<cb_summary>` / `Please continue…`。真正的指令体包在 `<user_query>…</user_query>` 里。
-- **`content` 形态三次不一致**：可能是 `list[{type,text}]`、**JSON 字符串**
-  `'[{"type": "input_text", "text": "..."}]'`、或裸串 ⇒ 解析要 `json.loads` 失败后退回
-  `ast.literal_eval`。
-- **压缩会把历史指令折叠掉**：被多次 compact 的会话里，`<user_query>` 可能只剩 1 条，
-  其余全变成「摘要 + Please continue」⇒ **指令级分段不可得**。这是**如实局限**，
-  报告时必须标注，不可拿「摘要时间」冒充「指令开始时间」。
+- **`session_timeline.py` 已删除**（2026-10-03，P18 收口）。原因：它从 transcript 反推
+  「指令级时间」**不可得** —— 被多次 compact 的会话里 `<user_query>` 只剩 1 条，
+  其余退化为「摘要 + Please continue」。**不再造计时工具。**
+- **正解**：用 **`append_log.py`** 在每条指令**开始/结束**各写一行**系统时钟**。
+  正确用法（**目标 ≠ 来源**）：
+  `append_log.py --target .workbuddy/memory/<date>.md "<文本>"`
+- ⚠️ **`append_log.py` 的自我追加陷阱（实测缺陷，已修）**：首版 CLI **没有**指定目标的旗标，
+  唯一 `--file` 语义是**「读内容」**。用 `--file <目标日志>` 表达「写这个日志」⇒
+  脚本把该日志**自身内容**当输入反复写回 ⇒ 同一行重复 N 遍（实测 4 遍），且**报成功**
+  （不变式成立：追加段确实 == 原内容）。修复：新增 `--target`（目标）+ `--source`
+  （`--file` 保留为别名）；越界 target 抛 `PermissionError`。
+  回归锁 `tests/unit/test_step2_closure_scripts.py`（负向对照：旧实现必红）。
+- **`content` 形态三次不一致**（若仍需读 transcript）：可能是 `list[{type,text}]`、
+  **JSON 字符串** `'[{"type": "input_text", "text": "..."}]'`、或裸串 ⇒
+  `json.loads` 失败后退回 `ast.literal_eval`。
 
 ## 系统写入状态模式 —— **铁律**（自 `MEMORY.md` 下沉，2026-10-02）
 

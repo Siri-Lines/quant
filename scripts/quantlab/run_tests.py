@@ -28,10 +28,33 @@
 
 退出码
 ------
-``0``   pytest 全部通过
+``0``   pytest 全部通过（XML 全绿，且收尾清理无守卫告警）
 ``1``   pytest 有失败（透传 pytest 退出码）
 ``2``   清单自校验失败（nodeid 收集不到）—— **须先修清单**
 ``3``   环境错误（找不到解释器 / pytest 配置缺失）
+``10``  **XML 全绿，但收尾清理触发了平台 bulk-delete 守卫**
+
+关于 ``10``（Step 2 收口，2026-10-03）
+-----------------------------------
+平台注入的 safe-delete shim 会在收尾 ``rmtree`` 一个带**扩展长度前缀**
+（``r"\\\\?\\"`` 形式的 Windows verbatim 路径）的
+``pytest-of-<user>/garbage-<uuid>`` 时误判「批量删除」并 ``SystemExit(1)``，
+把**测试全绿**的一次运行伪装成失败（实测 count=393）。这是平台行为，
+**本脚本不修改、不绕过宿主 shim**，只在**自己这一层**把两件事分开表达：
+
+  * 判定以 **JUnit XML 为准**（进程退出码可能被 shim 污染）；
+  * XML 全绿 **但** stderr 出现 ``[safe-delete]`` 守卫告警 ⇒ 退出码 **10**
+    （=「逻辑通过，但收尾被平台守卫打断」），并打印醒目告警。
+
+**不提供静默忽略开关** —— 守卫告警必须始终可见，否则又会变成「可声明的
+状态不是状态」。
+
+``PYTEST_DEBUG_TEMPROOT``：把临时根指向**仓库之外**的普通路径（如
+``%TEMP%/quant-tmproot``）可**直接消除**该扩展长度前缀与该 garbage 清理
+（实测：默认根下清理目标带该前缀；改根后**整条
+garbage 清理消失**，所有清理目标都是普通 ``C:\\...`` / ``D:\\...``）。
+但本项目 ``test_p4_real_parquet_wfa`` 要求 pytest 临时目录**在仓库之外**，
+故 temproot **不得**放在仓库内。
 
 用法::
 
@@ -48,6 +71,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 # ----------------------------------------------------------------------
@@ -56,6 +80,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SLOW_LIST = ROOT / "tests" / "slow_tests.txt"
+
+#: 平台 safe-delete 守卫在 stderr 上留下的标记（**只读**，不修改 shim）。
+#:
+#: 收尾清理误触发时 shim 会打印形如
+#: ``[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":393,...}``
+#: 然后 ``SystemExit(1)``。我们只**检测**它，不尝试消除或绕过。
+_GUARD_MARKER = "[safe-delete]"
+
+#: 退出码：XML 全绿但收尾清理被平台守卫打断（见模块 docstring）。
+EXIT_CLEANUP_GUARD = 10
 
 #: 全量口径固定的 pytest 附加参数（见执行指令 §0.11）。
 #:
@@ -132,10 +166,13 @@ def verify_slow_list(slow: list[str], collected: set[str]) -> list[str]:
 
 
 def build_cmd(py: str, mode: str, extra: list[str],
-              basetemp: str | None = None) -> list[str]:
+              basetemp: str | None = None,
+              junitxml: str | None = None) -> list[str]:
     cmd = [py, "-m", "pytest", *FIXED_ARGS]
     if basetemp:
         cmd.append("--basetemp=" + basetemp)
+    if junitxml:
+        cmd.append("--junitxml=" + junitxml)
     if mode == "only-slow":
         cmd += load_slow_list()
     else:
@@ -145,6 +182,43 @@ def build_cmd(py: str, mode: str, extra: list[str],
                 cmd += ["--deselect", nid]
     cmd += extra
     return cmd
+
+
+def parse_junitxml(path: str | os.PathLike[str]) -> tuple[bool, str]:
+    """解析 JUnit XML，返回 ``(全绿?, 摘要)``。
+
+    判定以 **XML 为准**（进程退出码可能被平台 safe-delete shim 污染）：
+      * 文件不存在 / 解析失败 ⇒ ``(False, "missing"|"corrupt")``；
+      * 有 ``<failure>`` / ``<error>`` ⇒ ``(False, "N failed, M errors")``；
+      * 否则 ⇒ ``(True, "tests=T ...")``。
+
+    注意：``<skipped>`` **不算**失败（项目基线本就含 skipped）。
+    """
+    p = Path(path)
+    if not p.is_file() or p.stat().st_size == 0:
+        return False, "missing"
+    try:
+        root = ET.parse(p).getroot()
+    except Exception as e:  # noqa: BLE001
+        return False, f"corrupt ({e.__class__.__name__})"
+    suites = root if root.tag == "testsuites" else [root]
+    tests = failures = errors = skipped = 0
+    for s in suites:
+        tests += int(s.get("tests", 0) or 0)
+        failures += int(s.get("failures", 0) or 0)
+        errors += int(s.get("errors", 0) or 0)
+        skipped += int(s.get("skipped", 0) or 0)
+    if failures == 0 and errors == 0:
+        return True, f"tests={tests} failures=0 errors=0 skipped={skipped}"
+    return False, f"tests={tests} failures={failures} errors={errors} skipped={skipped}"
+
+
+def detect_cleanup_guard(stderr_text: str) -> str | None:
+    """从子进程 stderr 中检出平台 safe-delete 守卫告警；命中则返回该行。"""
+    for line in stderr_text.splitlines():
+        if _GUARD_MARKER in line:
+            return line.strip()
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -189,9 +263,53 @@ def main(argv: list[str] | None = None) -> int:
                 "请先修 tests/slow_tests.txt。退出码 2。\n")
             return 2
 
-    cmd = build_cmd(py, mode, extra, basetemp=basetemp)
+    # ---- 用临时 JUnit XML 作为**权威判定来源**（不依赖被 shim 污染的 RC）----
+    # 若调用方已自行传 --junitxml，则尊重之（并以其为判据）。
+    user_xml = None
+    for a in extra:
+        if a.startswith("--junitxml="):
+            user_xml = a.split("=", 1)[1]
+    tmp_xml = user_xml
+    if tmp_xml is None:
+        fd, tmp_xml = tempfile.mkstemp(prefix="quant-run-", suffix=".xml")
+        os.close(fd)
+
+    cmd = build_cmd(py, mode, extra, basetemp=basetemp, junitxml=tmp_xml)
     sys.stderr.write(f"[run_tests] mode={mode}  cmd={' '.join(cmd)}\n")
-    return subprocess.run(cmd, cwd=str(ROOT)).returncode
+
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    # 回显子进程输出（保持与旧版一致的可见性）。
+    sys.stdout.write(proc.stdout)
+    sys.stderr.write(proc.stderr)
+
+    green, summary = parse_junitxml(tmp_xml)
+    guard_line = detect_cleanup_guard(proc.stderr)
+
+    if not green:
+        # XML 缺失 / 损坏 / 有失败 ⇒ **非零**（透传 pytest RC，缺失用 RC 兜底）。
+        rc = proc.returncode if proc.returncode != 0 else 1
+        sys.stderr.write(
+            f"[run_tests] 判定：XML={summary} ⇒ 失败（退出码 {rc}）\n")
+        return rc
+
+    if guard_line is not None:
+        sys.stderr.write(
+            "\n" + "!" * 72 + "\n"
+            "[run_tests] ⚠️  测试逻辑全部通过，但**收尾清理触发了平台 "
+            "safe-delete 守卫**。\n"
+            f"[run_tests] 守卫输出：{guard_line}\n"
+            "[run_tests] 这**不是**测试失败 —— 进程退出码可能被 shim 污染，"
+            "本脚本以 XML 为准。\n"
+            "[run_tests] 可选缓解：把 PYTEST_DEBUG_TEMPROOT 指向**仓库之外**的"
+            "普通路径（如 %TEMP%/quant-tmproot），可消除扩展长度前缀与 "
+            "garbage 清理。\n"
+            f"[run_tests] 判定：XML={summary} ⇒ 退出码 {EXIT_CLEANUP_GUARD}"
+            "（清理告警）。\n"
+            + "!" * 72 + "\n")
+        return EXIT_CLEANUP_GUARD
+
+    sys.stderr.write(f"[run_tests] 判定：XML={summary} ⇒ 全部通过（退出码 0）\n")
+    return 0
 
 
 if __name__ == "__main__":

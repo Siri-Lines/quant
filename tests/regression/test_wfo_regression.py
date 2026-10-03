@@ -24,6 +24,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
 
 
+def _fp_registry() -> tuple[tuple[str, str, bool], ...]:
+    """从生产模块取期次登记表（见 :func:`frozen_preflight._PHASE_REGISTRY`）。
+
+    延迟导入：本文件在 ``scripts`` 已进 ``sys.path``（``conftest.py``）后运行，
+    但模块级 import 会让收集阶段多一次 I/O；且这些测试本就大量依赖该模块。
+    """
+    from quantlab import frozen_preflight
+
+    return frozen_preflight._PHASE_REGISTRY
+
+
 def _load_walk_forward():
     spec = importlib.util.spec_from_file_location("_wf_reg", SCRIPTS / "walk_forward.py")
     mod = importlib.util.module_from_spec(spec)
@@ -434,23 +445,14 @@ def test_ab_regression_added_keys_are_exactly_declared():
 #: ``_authorized_change`` / ``_prev_endpoint_hash`` 里作为**独立的链尾兜底**处理，
 #: 与旧实现逐项一致（改造③实测：把它并进来会让 ``_SCAN_PHASES`` 多扫一期
 #: ⇒ 扫到 Phase 1.5 ``added`` 的字符串条目而崩溃 ⇒ 证明二者**必须分开**）。
-_PHASE_REGISTRY: list[tuple[str, str, bool]] = [
-    ("PHASE_2_P4", "phase2-p4-changed-files.json", True),
-    ("PHASE_2_P5", "phase2-p5-changed-files.json", True),
-    ("PHASE_2_P6", "phase2-p6-changed-files.json", True),
-    ("PHASE_2_P7", "phase2-p7-changed-files.json", True),
-    ("PHASE_2_P8", "phase2-p8-changed-files.json", True),
-    ("PHASE_2_P9", "phase2-p9-changed-files.json", True),
-    ("PHASE_2_P10", "phase2-p10-changed-files.json", True),
-    ("PHASE_2_P11", "phase2-p11-changed-files.json", True),
-    ("PHASE_2_P12", "phase2-p12-changed-files.json", True),
-    ("PHASE_2_P13", "phase2-p13-changed-files.json", True),
-    ("PHASE_2_P14", "phase2-p14-changed-files.json", True),
-    ("PHASE_2_P15", "phase2-p15-changed-files.json", True),
-    ("PHASE_2_P16", "phase2-p16-changed-files.json", True),
-    ("PHASE_2_P17", "phase2-p17-changed-files.json", True),
-    ("PHASE_2_P18", "phase2-p18-changed-files.json", True),
-]
+#:
+#: **Step 2 收口（2026-10-02）：登记表改由生产模块导入，不在此重复定义。**
+#: 理由：「期次」是**生产代码**要用的信息（``current_round_manifest`` 必须
+#: 从中派生「当前轮」），若守卫测试再抄一份，就又是「同一事实两处维护」——
+#: 正是本改造要消灭的病。现在 ``frozen_preflight._PHASE_REGISTRY`` 是唯一
+#: 定义处，本文件只是**别名**（下方 ``test_phase_registry_is_single_source``
+#: 断言二者恒等）。
+_PHASE_REGISTRY: list[tuple[str, str, bool]] = list(_fp_registry())
 
 #: Phase 1.5 —— 独立链尾（P4 之前；**不在** ``_PHASE_REGISTRY`` 内）。
 _PHASE_1_5_NAME = "PHASE_1_5"
@@ -470,6 +472,58 @@ def _phase_changed_files(phase: str) -> dict:
     if fn is None:
         return {}
     return _phase_block(fn).get("changed", {})
+
+
+def test_phase_registry_is_single_source():
+    """期次登记表必须是**单一来源**：守卫与本文件的别名恒等（Step 2 收口）。
+
+    背景：此前「期次」信息散落三处（每期一个函数 / ``_authorized_change`` 的
+    if 链 / ``_prev_endpoint_hash`` 的 16 元组）。改造后 ``frozen_preflight``
+    的 ``_PHASE_REGISTRY`` 是**唯一定义处**，本文件只是别名。
+
+    断言二者**恒等**（不只是"长度相同"或"前缀相同"）：若将来有人在本文件
+    里重新写死一份副本（回到"两处维护"），本测试立刻变红。同时固定
+    ``current_round_manifest`` 必须等于登记表**末项**的文件名 —— 「当前轮」
+    不得来自目录通配（否则 ``reports/`` 里凭空出现的 ``phase2-p99-*.json``
+    会劫持授权，形成伪造攻击面）。
+    """
+    from quantlab import frozen_preflight as fp
+
+    assert _PHASE_REGISTRY == list(fp._PHASE_REGISTRY), (
+        "守卫文件的 _PHASE_REGISTRY 与 frozen_preflight._PHASE_REGISTRY 不一致 —— "
+        "期次表又出现了第二个维护点（正是改造③要消灭的病）"
+    )
+
+    # 末项即「当前轮」；且必须**显式登记**，不允许目录通配派生。
+    assert fp._PHASE_REGISTRY, "期次登记表不得为空"
+    last_name, last_file, last_is_p2 = fp._PHASE_REGISTRY[-1]
+    assert last_is_p2 is True
+    assert fp.latest_phase_manifest() == last_file
+    assert fp.current_round_manifest() == last_file, (
+        "current_round_manifest 必须由登记表末项派生（无 env 覆盖时）"
+    )
+
+    # 反向锁定：不存在任何「未登记于本表、却被 current_round_manifest 承认」的
+    # 文件名。即环境变量是**唯一**的旁路，且必须显式给出。
+    import os
+
+    saved = os.environ.pop("QUANT_CURRENT_ROUND_MANIFEST", None)
+    try:
+        assert fp.current_round_manifest() in {fn for _n, fn, _p in fp._PHASE_REGISTRY}
+    finally:
+        if saved is not None:
+            os.environ["QUANT_CURRENT_ROUND_MANIFEST"] = saved
+
+    # fail-closed：登记表被清空时必须**收缩**到更旧更窄的默认期，绝不扩张。
+    saved_registry = fp._PHASE_REGISTRY
+    try:
+        fp._PHASE_REGISTRY = ()
+        assert fp.latest_phase_manifest() is None
+        assert fp.current_round_manifest() == fp._DEFAULT_CURRENT_ROUND_MANIFEST, (
+            "登记表为空时必须 fail-closed 退回默认（更旧更窄）期"
+        )
+    finally:
+        fp._PHASE_REGISTRY = saved_registry
 
 
 def _phase15_changed_files() -> dict:

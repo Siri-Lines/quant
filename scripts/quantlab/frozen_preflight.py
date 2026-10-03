@@ -110,6 +110,9 @@ def _rel(root: Path, path: str | os.PathLike[str]) -> str:
 #: （b）P14 清单里 ``wired_scripts``/``reviewed_exclusions`` 的登记形同虚设。
 #: Step 2 修复：补齐 P14–P18。（这是「登记写了但没人读」类静默失效，
 #: 与 IR-3「读不存在的列」同源。）
+#:
+#: **本元组由 :data:`_PHASE_REGISTRY` 派生**（Step 2 收口，2026-10-02）——
+#: 见下方登记表。此处保留元组形态只是为了既有调用点少改。
 _PHASE_MANIFEST_FILES: tuple[str, ...] = (
     "phase2-p18-changed-files.json",
     "phase2-p17-changed-files.json",
@@ -128,6 +131,43 @@ _PHASE_MANIFEST_FILES: tuple[str, ...] = (
     "phase2-p4-changed-files.json",
     "phase15_changed_files.json",
 )
+
+
+# ---------------------------------------------------------------------------
+# 期次登记表 —— **全项目唯一来源**
+# ---------------------------------------------------------------------------
+#: ``(期名, 清单文件名, 是否 Phase 2)``，**从旧到新**排列（与
+#: ``tests/regression/test_wfo_regression.py::_PHASE_REGISTRY`` 同构）。
+#:
+#: ⚠️ **加一期只改这里**（加一行）。下列全部由它派生：
+#:   * :func:`latest_phase_manifest`（「当前轮」清单 = **本表最后一项**）；
+#:   * 守卫测试的 ``_PHASE_ORDER_NEWEST_LAST`` / ``_authorized_change`` /
+#:     ``_prev_endpoint_hash`` / 覆盖集扫描。
+#:
+#: **不含 Phase 1.5** —— 它与 P4–P18 不是同一条链（在 P4 之前，且其清单
+#: 无 ``added`` 区块、条目结构不同）。加入会让 ``_SCAN_PHASES`` 扫到字符串
+#: 条目而崩（实测）。
+_PHASE_REGISTRY: tuple[tuple[str, str, bool], ...] = (
+    ("PHASE_2_P4", "phase2-p4-changed-files.json", True),
+    ("PHASE_2_P5", "phase2-p5-changed-files.json", True),
+    ("PHASE_2_P6", "phase2-p6-changed-files.json", True),
+    ("PHASE_2_P7", "phase2-p7-changed-files.json", True),
+    ("PHASE_2_P8", "phase2-p8-changed-files.json", True),
+    ("PHASE_2_P9", "phase2-p9-changed-files.json", True),
+    ("PHASE_2_P10", "phase2-p10-changed-files.json", True),
+    ("PHASE_2_P11", "phase2-p11-changed-files.json", True),
+    ("PHASE_2_P12", "phase2-p12-changed-files.json", True),
+    ("PHASE_2_P13", "phase2-p13-changed-files.json", True),
+    ("PHASE_2_P14", "phase2-p14-changed-files.json", True),
+    ("PHASE_2_P15", "phase2-p15-changed-files.json", True),
+    ("PHASE_2_P16", "phase2-p16-changed-files.json", True),
+    ("PHASE_2_P17", "phase2-p17-changed-files.json", True),
+    ("PHASE_2_P18", "phase2-p18-changed-files.json", True),
+)
+
+#: Phase 1.5 的清单文件名（**不在** :data:`_PHASE_REGISTRY` 内）。
+_PHASE_1_5_MANIFEST = "phase15_changed_files.json"
+
 
 
 def _load_json(path: Path) -> Any:
@@ -337,54 +377,55 @@ def is_frozen(path: str | os.PathLike[str], *, root: Path | None = None) -> bool
 #:   1. 任何新一期（如 P18）登记的授权，在默认环境下**永远不被承认**；
 #:   2. 更隐蔽的是，一旦 P15 清单本身被后续机制读取/校验，其端点会出现
 #:      「陈旧」错觉。
-#: 现改为**自动发现最新一期清单**（见 :func:`_discover_latest_round_manifest`）。
-#: 保留本常量仅为向后兼容（外部若显式引用它，仍得到严格的安全姿态：
-#: 只认那一期）。新代码请用 :func:`current_round_manifest`。
+#: 现改为**从 :data:`_PHASE_REGISTRY` 的最后一项派生**（见
+#: :func:`latest_phase_manifest`）。保留本常量仅为向后兼容（外部若显式
+#: 引用它，仍得到严格的安全姿态：只认那一期）。新代码请用
+#: :func:`current_round_manifest`。
 _DEFAULT_CURRENT_ROUND_MANIFEST = "phase2-p15-changed-files.json"
 
 
-def _discover_latest_round_manifest(root: Path) -> str | None:
-    """按**期次编号**找出最新一期的 phase 清单文件名（如 ``p18`` → P18）。
+def latest_phase_manifest() -> str | None:
+    """最新一期的 phase 清单文件名 = :data:`_PHASE_REGISTRY` 的**最后一项**。
 
-    只认形如 ``phase2-p<NN>-changed-files.json`` 的文件，取编号最大者。
-    这样「当前轮」就随仓库里实际存在的最新清单自动推进，不再需要每次手工
-    改常量（手工改正是上一版失守的原因）。
+    **不扫描目录、不做通配匹配**：期次只能由显式登记表决定。
+    这样「当前轮」随登记表推进，且**无法被仓库里凭空出现的文件劫持** ——
+    若用 ``glob``，任何被意外放入 ``reports/`` 的 ``phase2-p99-*.json``
+    都会立刻成为「当前轮」，从而获得对受保护文件的写入授权（伪造攻击面）。
+
+    登记表按「从旧到新」维护，故取末项（若为空则返回 ``None``）。
     """
-    import re as _re
-    pattern = _re.compile(r"^phase2-p(\d+)-changed-files\.json$")
-    best: tuple[int, str] | None = None
-    reports = root / "reports"
-    if not reports.is_dir():
+    if not _PHASE_REGISTRY:
         return None
-    for p in reports.glob("phase2-p*-changed-files.json"):
-        m = pattern.match(p.name)
-        if not m:
-            continue
-        num = int(m.group(1))
-        if best is None or num > best[0]:
-            best = (num, p.name)
-    return best[1] if best else None
+    return _PHASE_REGISTRY[-1][1]
 
 
 def current_round_manifest() -> str:
     """返回「当前轮」清单文件名。
 
-    优先级：
-      1. 环境变量 ``QUANT_CURRENT_ROUND_MANIFEST``（测试/CI 显式注入）；
-      2. 仓库中**最新一期**的 ``phase2-p<NN>-changed-files.json``（自动发现）；
-      3. 兑底：:data:`_DEFAULT_CURRENT_ROUND_MANIFEST`（严格的安全姿态）。
+    优先级（**fail-closed**）：
+      1. 环境变量 ``QUANT_CURRENT_ROUND_MANIFEST`` —— 显式注入（测试/CI）；
+      2. :func:`latest_phase_manifest`：:data:`_PHASE_REGISTRY` 最后一项；
+      3. 兜底：:data:`_DEFAULT_CURRENT_ROUND_MANIFEST`（严格的安全姿态）。
 
-    自动发现是必需的：此前该值被硬编码为 P15 且从不推进，导致 P16/P17/P18
-    的授权登记在默认环境下**永不生效**（授权「写了没人认」）。
+    从登记表派生是必需的：此前该值被硬编码为 P15 且从不推进，导致
+    P16/P17/P18 的授权登记在默认环境下**永不生效**（授权「写了没人认」）。
+
+    **fail-closed 保证**：本函数**永不因仓库内容而放宽**——
+      * 登记表为空 ⇒ 退回 :data:`_DEFAULT_CURRENT_ROUND_MANIFEST`（P15，
+        **更旧**、授权面**更窄**）；
+      * 委托返回 ``None`` ⇒ 同上；
+      * 任何异常 ⇒ 同上。
+    即：读不到登记表时，授权**收缩**而非扩张。
     """
     env = os.environ.get("QUANT_CURRENT_ROUND_MANIFEST")
     if env:
         return env
     try:
-        latest = _discover_latest_round_manifest(repo_root())
+        latest = latest_phase_manifest()
     except Exception:
         latest = None
     return latest or _DEFAULT_CURRENT_ROUND_MANIFEST
+
 
 
 def _authorized_by_current_round(path: str | os.PathLike[str], *, root: Path) -> bool:

@@ -32,8 +32,15 @@
 用法::
 
     python scripts/quantlab/append_log.py "## 小节标题\\n- 内容…"
-    python scripts/quantlab/append_log.py --file - < 片段.md
-    python scripts/quantlab/append_log.py --date 2026-10-02 "内容"
+    python scripts/quantlab/append_log.py --target .workbuddy/memory/2026-10-03.md "内容"
+    python scripts/quantlab/append_log.py --source 片段.md "…"     # 从文件读**内容**
+    python scripts/quantlab/append_log.py --date 2026-10-02 "内容"  # 按日期选目标
+
+⚠️ 目标与来源是两个不同的东西，**不得混用**：
+``--target`` 选**写入哪个日志**；``--source`` 选**追加什么内容**。
+（首版只有 ``--file`` 且语义为「读内容」，而**没有任何**指定目标的旗标 ——
+ 用户/代理会用 ``--file <目标日志>`` 来表达「写这个日志」，结果脚本把该日志
+自身的首行当成追加内容反复写回 ⇒ **静默自我追加**。P18 收口实测暴露并修正。）
 """
 
 from __future__ import annotations
@@ -104,20 +111,49 @@ def _target(date: str) -> Path:
     return MEMORY_DIR / f"{date}.md"
 
 
-def append_segment(text: str, *, date: str | None = None, create: bool = False) -> Path:
-    """把 ``text`` **追加**到 ``<date>.md``，并校验「原内容 + 追加 = 新内容」。"""
-    date = date or _dt.date.today().isoformat()
-    MEMORY_DIR.mkdir(parents=True, exist_ok=True)
-    target = _target(date)
+def resolve_target(*, target: str | None = None,
+                   date: str | None = None) -> Path:
+    """决定**要写入哪个日志文件**。
 
-    if not target.is_file():
+    优先级：``--target``（显式路径）> ``--date``（``<memory>/<date>.md``）> 今天。
+    ``--target`` 允许指向 ``MEMORY_DIR`` 之外吗？**不允许** —— 本脚本的写范围
+    恒为 ``.workbuddy/memory``（见模块 docstring「安全」节）。写出界会拒绝。
+    """
+    if target:
+        p = Path(target)
+        if not p.is_absolute():
+            p = (Path.cwd() / p).resolve()
+        p = p.resolve()
+        mem = MEMORY_DIR.resolve()
+        if p != mem and mem not in p.parents:
+            raise PermissionError(
+                f"--target 必须位于 {MEMORY_DIR} 之下（本脚本写范围恒定）：{p}"
+            )
+        return p
+    return _target(date or _dt.date.today().isoformat())
+
+
+def append_segment(text: str, *, date: str | None = None, create: bool = False,
+                   target: str | Path | None = None) -> Path:
+    """把 ``text`` **追加**到目标日志，并校验「原内容 + 追加 = 新内容」。
+
+    ``target`` 显式给出**目标路径**（优先）；否则由 ``date`` 决定
+    ``<memory>/<date>.md``。
+    """
+    if target is not None:
+        target_path = resolve_target(target=str(target))
+    else:
+        target_path = _target(date or _dt.date.today().isoformat())
+    MEMORY_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not target_path.is_file():
         if not create:
             raise FileNotFoundError(
-                f"{target} 不存在；如确需新建请加 --create"
+                f"{target_path} 不存在；如确需新建请加 --create"
             )
         raw = b""
     else:
-        raw = target.read_bytes()
+        raw = target_path.read_bytes()
 
     eol = _detect_eol(raw)
 
@@ -130,8 +166,8 @@ def append_segment(text: str, *, date: str | None = None, create: bool = False) 
         bdir = MEMORY_DIR / BACKUP_DIRNAME
         bdir.mkdir(parents=True, exist_ok=True)
         ts = _dt.datetime.now().strftime("%Y%m%dT%H%M%S")
-        backup = bdir / f"{target.name}.{ts}.bak"
-        _native_copy(target, backup)
+        backup = bdir / f"{target_path.name}.{ts}.bak"
+        _native_copy(target_path, backup)
 
     # 规范化追加段：统一为 LF → 再按目标行尾输出；保证以换行结尾。
     seg = text.replace("\r\n", "\n").replace("\r", "\n")
@@ -140,26 +176,26 @@ def append_segment(text: str, *, date: str | None = None, create: bool = False) 
     seg_bytes = seg.replace("\n", eol).encode("utf-8")
 
     new_bytes = raw + seg_bytes
-    with open(target, "ab") as fh:
+    with open(target_path, "ab") as fh:
         fh.write(seg_bytes)
 
     # ---- 不变式校验：新内容必须 == 原内容 + 追加段 ----
-    actual = target.read_bytes()
+    actual = target_path.read_bytes()
     if actual != new_bytes:
         if backup is not None:
-            _native_copy(backup, target)
+            _native_copy(backup, target_path)
         else:
             # 原文件不存在（create 场景）：删掉刚写的（若为空则删文件）。
             import os as _os
             try:
-                _os.unlink(target)
+                _os.unlink(target_path)
             except OSError:
                 pass
         raise RuntimeError(
             "追加校验失败：新内容 != 原内容 + 追加段（已回滚）。"
             f" 备份={backup}"
         )
-    return target
+    return target_path
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -168,17 +204,21 @@ def main(argv: list[str] | None = None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("text", nargs="?", default=None,
-                    help="要追加的文本（未给则从 --file 读，或 stdin）")
-    ap.add_argument("--file", default=None,
-                    help="从文件读追加内容（'-' = stdin）")
+                    help="要追加的文本（未给则从 --source 读，或 stdin）")
+    ap.add_argument("--target", default=None,
+                    help="**目标日志**路径（默认今天 / --date）。必须在 "
+                         ".workbuddy/memory 之下。")
+    ap.add_argument("--source", "--file", dest="source", default=None,
+                    help="**追加内容来源**文件（'-' = stdin）。注意：这是"
+                         "「写什么」，不是「写到哪」；「写到哪」用 --target。")
     ap.add_argument("--date", default=None, help="目标日期（默认今天）")
     ap.add_argument("--create", action="store_true",
                     help="目标 <date>.md 不存在时新建")
     args = ap.parse_args(argv)
 
-    if args.file is not None:
-        text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(
-            encoding="utf-8")
+    if args.source is not None:
+        text = (sys.stdin.read() if args.source == "-"
+                else Path(args.source).read_text(encoding="utf-8"))
     elif args.text is not None:
         text = args.text
     else:
@@ -190,10 +230,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        p = append_segment(text, date=args.date, create=args.create)
+        p = append_segment(text, date=args.date, create=args.create,
+                           target=args.target)
     except FileNotFoundError as exc:
         sys.stderr.write(f"[append_log] {exc}\n")
         return 2
+    except PermissionError as exc:
+        sys.stderr.write(f"[append_log] {exc}\n")
+        return 1
     except RuntimeError as exc:
         sys.stderr.write(f"[append_log] {exc}\n")
         return 4

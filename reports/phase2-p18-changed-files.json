@@ -19,7 +19,7 @@
   "changed": {
     "scripts/quantlab/frozen_preflight.py": {
       "sha256_before": "05e2e45dadb18be8eaa977c17a0465467a9e4c5b37a5603944ad3295f9fb77d1",
-      "sha256_after": "41261a101d25ae3dad88dd852657a7f45650f2fec3e2136ca37f01c25e4b4c0e",
+      "sha256_after": "9b637a81c970cdfab44d4e9943710fb32c7d7e00b1d230492933475ec433fc6e",
       "changed": true,
       "reason": "Step 2（2026-10-02）：写入前防护内核改造 —— ① _PHASE_MANIFEST_FILES 补齐 P14–P18（此前停在 P13，导致 P14–P18 的 write_before_protection 登记从未被读入）；② current_round_manifest() 由硬编码 P15 改为自动发现最新期（此前 P16–P18 授权登记永不生效）；③ not_modified_evidence/regenerated_evidence 只收「文件形态」条目（目录条目曾误冻结 data/raw/binance/futures ⇒ download_data.py fail-closed）。以上均为守卫自身缺陷修复，不改任何研究配置与台账内容。"
     },
@@ -93,6 +93,18 @@
       "changed": true,
       "reason": "P18 收尾补充：新增治理接口 OOSLedger.amend_evidence_status()（evidence_status 的**可追溯修订**）。三条件（IR-7/IR-10 同一「系统写入」模式）：① amended_at 无对应形参、硬编码取 utils.utc_now_iso()（调用方不得自报时间）；② 不可逆（只追加 revisions[]，撤销=再追加一条改回去，不删历史、不改 annotated_at）；③ fail-closed（空 field/空 rationale/from 与现值不符/to==from/字段不存在/无标注/目标不存在 均拒）。新增只读 revisions_of()。additive，不改任何既有评估事实。Step2 开工前补充：新增 EVIDENCE_STATUS_TRUST_ORDER 信任偏序（TRUSTED=0 < UNTRUSTED_REFERENCE=1）与 status 方向护栏 —— 改 status 时**只允许降级**，任何升级抛 EVIDENCE_STATUS_UPGRADE_FORBIDDEN（同时校验 UNKNOWN_FROM/TO_STATUS、EVIDENCE_STATUS_FROM_MISMATCH、NO_OP）；仅约束 status 字段，其他字段（reason 等）仍可双向修订。",
       "sha256_before_step2_note": "本条 sha256_after 于 Step2 开工前因 direction-guard 追加而由 7cdb0fcecda8… 前进至 3984624107df…（新增提交，非 amend）。"
+    },
+    "scripts/quantlab/run_tests.py": {
+      "sha256_before": null,
+      "sha256_after": "25fed9d79c5e7362a3cd5a0912c35f1f7ed5af041e20087a45880e8651efd040",
+      "change": "MODIFIED",
+      "reason": "Step 2 收口：实施**三态退出码**。XML 全绿且收尾清理无异常 ⇒ 0；XML 全绿但 stderr 出现 [safe-delete] 守卫告警 ⇒ 10（打印醒目告警）；XML 缺失/损坏/有失败 ⇒ 非零。判定以 JUnit XML 为准（进程退出码可能被平台 safe-delete shim 污染）。**不加静默忽略开关**，**不修改/不绕过宿主 shim**。"
+    },
+    "scripts/quantlab/append_log.py": {
+      "sha256_before": null,
+      "sha256_after": "a38daee776f3bf66f6d0075cdebcd04521241400b7b34f8e863ad530f9a2e59b",
+      "change": "MODIFIED",
+      "reason": "Step 2 收口：修复**自我追加**缺陷（实测暴露）。首版 CLI **没有**指定目标的旗标，只有语义为「读内容」的 --file；用 --file <目标日志> 表达「写这个日志」时，脚本把该日志自身内容当输入反复写回（实测：一条开始行被写 4 遍）。现新增 --target（显式目标）+ --source（--file 保留为别名）；append_segment 支持 target 形参；越界 target 抛 PermissionError。"
     }
   },
   "added": {
@@ -155,6 +167,11 @@
       "sha256": "b27cac8df032d05ad1fb8a903bebf25ad98a944dec67a1a27fdb36cb37bea9e6",
       "covered_by_hash_guard": false,
       "baseline_note": "首次纳入守卫：P18 收尾补充。evidence_status 修订（amended_at/revisions）+ OOS PSR(0)=0.7185 + 守卫 diff（5 处全为新增功能）+ MEMORY 下沉候选 + LLM Agent OOS 开关待办 + +18.29% 事后子集标注。不新增实验。"
+    },
+    "tests/unit/test_step2_closure_scripts.py": {
+      "sha256": "e5f2dbbd58cca69d9cc4b4ff7d17944c3163b2dbe26018619d9598a298b44140",
+      "change": "ADDED",
+      "reason": "Step 2 收口新增：把「append_log 目标≠来源」与「run_tests 三态退出码以 XML 为准」钉死。二者均由实测缺陷驱动，非「已知问题加测试」。含负向对照：模拟旧实现必红。"
     }
   },
   "protocol_version_bump": {
@@ -223,6 +240,15 @@
     "reviewed_exclusions": {
       "scripts/quantlab/refresh_manifest_hashes.py": "**直接写盘是必须的**：它维护的是变更清单的 sha256，写盘必须逐字节稳定。已接线的 guarded_write_text 底层是裸 write_text（无 newline 参数），Windows 下会把 \\n 写成 \\r\\n ⇒ **改变被登记的哈希本身**（本轮首版实测 CRLF=14，正是此坑）。现改为：先 assert_writable(intent=\"AUTHORIZED_CURRENT_ROUND\") 过写前防护门，再 open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") 自写 ⇒ 既受门保护，又保证 LF。",
       "scripts/quantlab/append_log.py": "**直接写盘是必须的**：它是 append-only 语义（open(path, \"ab\") 追加），已接线原语只有整文件覆盖写、**没有 append 模式**，用覆盖写会摧毁工作日志的历史（违反「只追加、不覆盖」）。安全性由自身保证：追加前备份原文件到 memory/.backup-log/，追加后逐字节断言 actual == raw + seg_bytes，不符即从备份回滚并抛错（RC=4）。"
+    }
+  },
+  "step2_closure": {
+    "session_timeline_deleted": {
+      "path": "scripts/quantlab/session_timeline.py",
+      "action": "DELETED",
+      "prior_sha256": "d63a4f62975e9bb739fdcad3e5fce8d897567fae0e10c3c5bb0142b8aaa32647",
+      "reason": "按用户指令「删除或停用 session_timeline.py 的用途，不再造计时工具」。该脚本从会话 transcript 反推「指令级开始/结束时间与工具调用计数」，但实测**不可得**：被多次 compact 的会话里 <user_query> 仅剩 1 条，其余退化为「摘要 + Please continue」⇒ 无法做指令级分段。计时改由 append_log.py 在每条指令开始/结束时各写一行系统时钟。",
+      "replacement": "scripts/quantlab/append_log.py"
     }
   }
 }
