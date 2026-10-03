@@ -75,20 +75,32 @@
 - **归档**：已封存检查点**不再被逐文件回溯扫描**，端点从**只读归档文件**读取。
   **归档索引只扫 `changed`/`added`，绝不索引 P4-baseline 的 `production_code`**
   （那是「开工前快照」而非「被声明为变更后」）；**归档不改变/不删除任何历史事实**。
-- **Step 2 起：期次登记表 = 单一来源**（`test_wfo_regression.py::_PHASE_REGISTRY`，只含
-  **P4–P18**，从旧到新）。加一期**只在此加一行** ⇒ `_PHASE_ORDER_NEWEST_LAST` /
-  `_authorized_change` / `_prev_endpoint_hash` / 覆盖集扫描**全部自动派生**。
+- **Step 2 起：期次登记表 = 单一来源**（`frozen_preflight._PHASE_REGISTRY`，只含
+  **P4–P18**，从旧到新）。加一期**只在此加一行** ⇒ `latest_phase_manifest` /
+  `_PHASE_ORDER_NEWEST_LAST` / `_authorized_change` / `_prev_endpoint_hash` /
+  覆盖集扫描**全部自动派生**。**`test_wfo_regression.py::_PHASE_REGISTRY` 从生产模块
+  导入**（`list(_fp_registry())`），**禁再抄一份** —— 抄一份就是「同一事实两处维护」
+  （正是改造③要消灭的病）。测试 `test_phase_registry_is_single_source` 断言二者**恒等**。
   **Phase 1.5 是独立链尾**（**不并入** registry：其清单无 `added` 区块、条目结构不同，
   并入会让 `_SCAN_PHASES` 扫到字符串条目而崩 —— **实测证明必须分开**）。
+- **「当前轮清单」由登记表末项派生，禁止目录通配**：`current_round_manifest()` 优先级
+  = env `QUANT_CURRENT_ROUND_MANIFEST` → `latest_phase_manifest()`（= `_PHASE_REGISTRY`
+  **末项**，**不扫目录**）→ 兜底常量（P15，**更旧更窄**）。**fail-closed**：登记表空 /
+  委托返回 `None` / 任何异常 ⇒ **退回更旧更窄的默认期**（授权**收缩**而非扩张）。
+  ⚠️ **绝不可用 `reports/` glob 取「最大期号」** —— 那会使 `reports/` 里**凭空出现**的
+  `phase2-p99-changed-files.json` 立刻成为「当前轮」，从而**获得对受保护文件的写入授权**
+  （**伪造攻击面**）。**Step 2 收口实测**：伪造 P99 授权 `configs/wf_config.yaml`
+  （冻结、当期未授权）⇒ 写入**仍被拦截**（`current_round_manifest` 未 被劫持）。
+  ⚠️ 做此类**负向对照**时，受害者**必须选「冻结但当期未授权」**的文件；若误选**当期已
+  授权**的路径，会得到「放行」的**假结论**（那是合法授权，与伪造无关 —— 本轮首次即踩）。
+  **任何 fake-repo 测试必须显式 `monkeypatch.setenv` 钉死清单名**，否则会依赖
+  「清单不存在 ⇒ fail-closed」而**假通过**。
 - **冻结前缀（`not_modified_evidence`/`regenerated_evidence`）只收「文件形态」条目**：
   带扩展名才收（`" " in s` 或无后缀 ⇒ 丢弃）。**目录名一旦被当冻结前缀 ⇒ 该子树
   唯一合法写入方会被 fail-closed**（P15 实测：`data/raw/binance/futures` 目录条目
   曾使 `download_data.py` 无法写 RAW）。
-- **「当前轮清单」必须自动发现，禁止硬编码常量**：`current_round_manifest()` 优先级
-  = env `QUANT_CURRENT_ROUND_MANIFEST` → 扫 `reports/phase2-p(\d+)-changed-files.json`
-  取编号最大者 → 兜底常量。**硬编码会让新期授权登记永不生效**（缺陷 B）；
-  **任何 fake-repo 测试必须显式 `monkeypatch.setenv` 钉死清单名**，否则会依赖
-  「清单不存在 ⇒ fail-closed」而**假通过**。
+- **「当前轮清单」= 登记表末项（上一条已述）**，**禁止硬编码常量**、**禁止目录通配**。
+  历史教训：硬编码会让新期授权登记**永不生效**（缺陷 B）；目录通配会引入**伪造攻击面**。
 - **确定性守恒**：新登记条目**同时**写入「字面值」与「归一化值」（`\`→`/`、补
   `scripts/` 前缀）⇒ 历史写法仍命中、转义歧义被消除；**不得只用归一化替换字面集**。
 
@@ -299,6 +311,15 @@
   必须由外层 harness 设置，不得在其可执行代码中切换**。理由：把「何时可读 locked-OOS」
   交给被评估对象自己 = 违反系统写入状态模式 + §15.1/one-shot。落点：外层 harness 独占
   `ResearchPhase` 切换；Agent 代码只接收已打开的相位（或拒绝访问），不得 import 切换入口。
+- **TODO-ENV-BYPASS**（2026-10-03 记入，Step 2 收口）：**env `QUANT_CURRENT_ROUND_MANIFEST`
+  覆盖「当前轮清单」是已知旁路**。它绕过 `_PHASE_REGISTRY` 末项派生 —— 任何能设该环境变量的
+  进程都能把「当前轮」指向任意清单，从而对本来未授权的受保护文件取得写权限（虽仍受
+  「path 未冻结 ⇒ 恒可写 / 冻结且当期授权」两谓词约束，但**授权面随 env 可扩**）。
+  当前接受该旁路（测试需要注入、且与 `AUTHORIZED_CURRENT_ROUND` 的 `set_current_round_manifest`
+  同源于「调用方自报」）。**约束：LLM 策略生成 Agent 上线前，授权（current round）与阶段开关
+  （`ResearchPhase`）必须由外层 harness 独占控制** —— 即 env 只能由 harness 设置，Agent 可执行
+  代码既不得设置该 env，也不得绕过 harness 自行切换相位。与 **TODO-LLM-OOS** 同一根因
+  （被评估对象不得自报「现在处于哪一相位/哪一轮授权」）。
 
 
 ---

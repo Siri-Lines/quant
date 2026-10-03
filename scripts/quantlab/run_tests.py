@@ -49,18 +49,28 @@
 **不提供静默忽略开关** —— 守卫告警必须始终可见，否则又会变成「可声明的
 状态不是状态」。
 
-``PYTEST_DEBUG_TEMPROOT``：把临时根指向**仓库之外**的普通路径（如
-``%TEMP%/quant-tmproot``）可**直接消除**该扩展长度前缀与该 garbage 清理
-（实测：默认根下清理目标带该前缀；改根后**整条
-garbage 清理消失**，所有清理目标都是普通 ``C:\\...`` / ``D:\\...``）。
-但本项目 ``test_p4_real_parquet_wfa`` 要求 pytest 临时目录**在仓库之外**，
-故 temproot **不得**放在仓库内。
+``PYTEST_DEBUG_TEMPROOT``（**本入口默认注入**，2026-10-03）
+--------------------------------------------------------
+默认注入 ``%TEMP%/quant-pytest-tmproot``（**普通路径、在仓库外、不带**扩展长度前缀）。
+理由：pytest 默认临时根 ``%TEMP%/pytest-of-<user>`` 在收尾清理 ``garbage-<uuid>``
+时会被 Windows 变成**带扩展长度前缀**的 verbatim 路径，使平台 safe-delete shim
+**失去临时目录豁免** ⇒ 命中 bulk guard ⇒ ``SystemExit(1)`` ⇒ **测试全绿却报失败**。
+实测：默认根下清理目标**带前缀**；改根后**整条 garbage 清理消失、无前缀**。
+
+* 覆盖：``QUANT_PYTEST_TEMPROOT``（设**空串** ⇒ 不注入，供对照）；
+* 关闭：``--no-temproot``；
+* 约束：该路径**必须**在 ``%TEMP%`` 下（否则**更糟**）、**不在仓库内**
+  （``test_p4_real_parquet_wfa`` 断言临时目录在仓库外，放仓库内 ⇒ 19 errors，实测）。
+* **该目录由本入口预建**（``mkdir(parents=True, exist_ok=True)``）：pytest **不会**
+  自建该根，只在它之下建 ``pytest-of-<user>`` —— 根不存在 ⇒ 每个 ``tmp_path``
+  夹具 setup 期即 ``FileNotFoundError``（实测 129 errors）。
 
 用法::
 
     python scripts/quantlab/run_tests.py --fast          # 快验证（默认）
     python scripts/quantlab/run_tests.py --full          # 全量（收尾验证）
     python scripts/quantlab/run_tests.py --only-slow     # 只跑慢测试
+    python scripts/quantlab/run_tests.py --no-temproot   # 对照：退回 pytest 默认根
     python scripts/quantlab/run_tests.py --fast -k amend # 透传 pytest 参数
 """
 
@@ -120,6 +130,63 @@ def _default_basetemp() -> str:
     return str(Path(tempfile.gettempdir()) / "quant-pytest-basetemp")
 
 
+#: ``PYTEST_DEBUG_TEMPROOT`` 的默认值 —— **%TEMP% 下的普通路径**。
+#:
+#: 为什么**默认设置**它（Step 2 收口，2026-10-03）：
+#:   * pytest 默认用 ``tempfile.gettempdir()/pytest-of-<user>`` 作临时根；
+#:     收尾清理 ``garbage-<uuid>`` 时，Windows 上该路径会**带上扩展长度前缀**
+#:     （``\\?\`` verbatim 形式）⇒ 平台 safe-delete shim 的 ``_is_under_root``
+#:     **无法**把它与小写 OS 临时目录根对齐 ⇒ **失去临时目录豁免** ⇒ 命中
+#:     bulk guard（``SAFE_DELETE_BULK_CONFIRM_REQUIRED``）⇒ 进程 ``SystemExit(1)``
+#:     ⇒ **测试全绿却被报成失败**。
+#:   * 把临时根显式指向**同类但普通**的路径可**消除**该前缀与整条 garbage 清理
+#:     （探针实测：默认根下清理目标带 ``\\?\``；改根后**无该前缀**）。
+#:
+#: ⚠️ 该路径**必须**：
+#:   1. 位于 **``%TEMP%`` 之下**（离开临时目录会失去 shim 豁免，**更糟**）；
+#:   2. **不在仓库内** —— ``tests/integration/test_p4_real_parquet_wfa.py`` 断言
+#:      pytest 临时目录在**仓库之外**（放进仓库 ⇒ 19 errors，实测）；
+#:   3. 是**普通路径**（不用 ``\\?\`` / 不 resolve 成 verbatim）。
+#: 用 ``QUANT_PYTEST_TEMPROOT`` 可覆盖；设空串则**不注入**（回退 pytest 默认）。
+#:
+#: ⚠️ **该目录必须预先存在**（Step 2 收口实测）：``PYTEST_DEBUG_TEMPROOT`` 并非
+#: 「pytest 会自动 mkdir」的选项，而是**直接替换** ``tempfile.gettempdir()`` 返回
+#: 的根；pytest 随后在它下面 ``mkdir(<root>/pytest-of-<user>)``（``parents=False``）
+#: ⇒ **根不存在时每个 ``tmp_path`` 夹具都在 setup 期 ``FileNotFoundError``**
+#: （实测：不预建 ⇒ 129 errors，全绿基线被打成失败）。故由
+#: :func:`default_temproot` 负责 ``mkdir(parents=True, exist_ok=True)``。
+_DEFAULT_TEMPROOT_SUBDIR = "quant-pytest-tmproot"
+
+
+def default_temproot() -> str | None:
+    """返回要注入的 ``PYTEST_DEBUG_TEMPROOT`` 值，并**确保该目录存在**。
+
+    优先级：``QUANT_PYTEST_TEMPROOT``（显式覆盖）> ``%TEMP%/<subdir>``。
+    显式设为空串 ⇒ 不注入（退回 pytest 默认，供对照实验）。
+
+    返回 ``None`` 表示**不注入**（调用方不得设该环境变量）。
+    """
+    override = os.environ.get("QUANT_PYTEST_TEMPROOT")
+    if override is not None:
+        root = override or None
+    else:
+        # 注意：**不要** .resolve() —— 避免在已存在 verbatim 别名时把它固化。
+        root = str(Path(tempfile.gettempdir()) / _DEFAULT_TEMPROOT_SUBDIR)
+    if root:
+        # **必须**预建：pytest 只会在该根**之下**建 ``pytest-of-<user>``，
+        # 不会替我们创建根本身（不存在 ⇒ 全部 tmp_path 夹具报错）。
+        Path(root).mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _child_env(py: str, temproot: str | None) -> dict[str, str]:
+    """构造子进程环境；注入 temproot（若给定）。"""
+    env = dict(os.environ)
+    if temproot:
+        env["PYTEST_DEBUG_TEMPROOT"] = temproot
+    return env
+
+
 def _interpreter() -> str:
     """优先用 VBT venv 的解释器（项目的测试环境）；回落到当前解释器。"""
     for cand in (
@@ -143,7 +210,7 @@ def load_slow_list() -> list[str]:
     return out
 
 
-def collect_nodeids(py: str) -> set[str]:
+def collect_nodeids(py: str, temproot: str | None = None) -> set[str]:
     """用 pytest 收集全部 nodeid（**不含** basetemp，避免副作用）。"""
     # 注意：**不能**加 ``-q`` —— 加了之后 ``--collect-only`` 只打印
     # **逐文件计数**（``path: N``），不打印逐条 nodeid，自校验会全部误判为缺失。
@@ -151,7 +218,8 @@ def collect_nodeids(py: str) -> set[str]:
         py, "-m", "pytest", "tests/", "--collect-only",
         *FIXED_ARGS,
     ]
-    r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
+                       env=_child_env(py, temproot))
     ids: set[str] = set()
     for line in (r.stdout + r.stderr).splitlines():
         line = line.strip().rstrip("\r")
@@ -235,6 +303,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="只跑慢测试清单")
     ap.add_argument("--no-verify", action="store_true",
                     help="跳过清单自校验（不推荐）")
+    ap.add_argument("--no-temproot", action="store_true",
+                    help="**不注入** PYTEST_DEBUG_TEMPROOT（退回 pytest 默认临时根）。"
+                         "仅供对照实验；默认会注入 %%TEMP%% 下的普通路径。")
     ap.add_argument("--basetemp-dir", nargs="?", const="__default__", default=None,
                     metavar="DIR",
                     help="显式固定 basetemp 目录（默认不加；见 FIXED_ARGS 说明）。"
@@ -248,10 +319,16 @@ def main(argv: list[str] | None = None) -> int:
         basetemp = (_default_basetemp() if args.basetemp_dir == "__default__"
                     else args.basetemp_dir)
 
+    # ---- 注入 PYTEST_DEBUG_TEMPROOT（默认开启；见 default_temproot 说明）----
+    temproot = None if args.no_temproot else default_temproot()
+    if temproot:
+        # 目录已由 default_temproot() 预建（pytest 不会自建根，见其 docstring）。
+        sys.stderr.write(f"[run_tests] PYTEST_DEBUG_TEMPROOT={temproot}\n")
+
     # ---- 清单自校验（拦截「改名 = 静默删除」）----
     if mode in ("fast", "only-slow") and not args.no_verify:
         slow = load_slow_list()
-        collected = collect_nodeids(py)
+        collected = collect_nodeids(py, temproot=temproot)
         missing = verify_slow_list(slow, collected)
         if missing:
             sys.stderr.write(
@@ -277,7 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     cmd = build_cmd(py, mode, extra, basetemp=basetemp, junitxml=tmp_xml)
     sys.stderr.write(f"[run_tests] mode={mode}  cmd={' '.join(cmd)}\n")
 
-    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
+                          env=_child_env(py, temproot))
     # 回显子进程输出（保持与旧版一致的可见性）。
     sys.stdout.write(proc.stdout)
     sys.stderr.write(proc.stderr)
@@ -300,9 +378,8 @@ def main(argv: list[str] | None = None) -> int:
             f"[run_tests] 守卫输出：{guard_line}\n"
             "[run_tests] 这**不是**测试失败 —— 进程退出码可能被 shim 污染，"
             "本脚本以 XML 为准。\n"
-            "[run_tests] 可选缓解：把 PYTEST_DEBUG_TEMPROOT 指向**仓库之外**的"
-            "普通路径（如 %TEMP%/quant-tmproot），可消除扩展长度前缀与 "
-            "garbage 清理。\n"
+            "[run_tests] 本入口**已默认注入** PYTEST_DEBUG_TEMPROOT="
+            f"{temproot or '(未注入)'}；仍触发说明该路径未生效或被 --no-temproot 关闭。\n"
             f"[run_tests] 判定：XML={summary} ⇒ 退出码 {EXIT_CLEANUP_GUARD}"
             "（清理告警）。\n"
             + "!" * 72 + "\n")

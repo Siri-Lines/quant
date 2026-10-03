@@ -96,9 +96,9 @@
     },
     "scripts/quantlab/run_tests.py": {
       "sha256_before": null,
-      "sha256_after": "25fed9d79c5e7362a3cd5a0912c35f1f7ed5af041e20087a45880e8651efd040",
+      "sha256_after": "aa0d2c26a166df6c8234aa128173a9a7c33e1d13dfe2d816b61d3aed74a5b592",
       "change": "MODIFIED",
-      "reason": "Step 2 收口：实施**三态退出码**。XML 全绿且收尾清理无异常 ⇒ 0；XML 全绿但 stderr 出现 [safe-delete] 守卫告警 ⇒ 10（打印醒目告警）；XML 缺失/损坏/有失败 ⇒ 非零。判定以 JUnit XML 为准（进程退出码可能被平台 safe-delete shim 污染）。**不加静默忽略开关**，**不修改/不绕过宿主 shim**。"
+      "reason": "Step 2 收口：实施**三态退出码**（XML 全绿且无守卫 ⇒ 0；XML 全绿但 stderr 出现 [safe-delete] 守卫告警 ⇒ 10；XML 缺失/损坏/有失败 ⇒ 非零；判定以 JUnit XML 为准，进程 退出码可能被 shim 污染）**并默认注入 PYTEST_DEBUG_TEMPROOT=%TEMP%/quant-pytest-tmproot**（普通路径、仓库外、无 \\\\?\\ 扩展前缀 ⇒ 消除收尾 garbage 清理触发的平台 bulk guard）。**预建该目录**（pytest 不会自建 PYTEST_DEBUG_TEMPROOT 根，只在它之下建 pytest-of-<user>；不预建 ⇒ tmp_path 夹具 setup 期 FileNotFoundError，实测 129 errors）。提供 --no-temproot 与 QUANT_PYTEST_TEMPROOT 覆盖。**不加静默忽略开关**，**不修改/不绕过宿主 shim**。"
     },
     "scripts/quantlab/append_log.py": {
       "sha256_before": null,

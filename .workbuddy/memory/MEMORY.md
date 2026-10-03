@@ -62,10 +62,7 @@
   `changed`/`added` 是 **dict**；**三点**（「首次纳入」≠「留空」/ 最近一期优先 /
   **自指哈希是不动点**）；**统一查询语义**（取最后一次声明值）；
   **归档只扫 `changed`/`added`**。细节 → `REGISTERS.md`。
-- **期次表单源（Step 2）**：「当前轮」清单由 `frozen_preflight._PHASE_REGISTRY`
-  **末项**派生，**禁用目录通配**（通配 ⇒ `reports/` 里凭空出现的 `phase2-p99-*.json`
-  可劫持授权 = 伪造攻击面）；env 覆盖 fail-closed（登记表空/异常 ⇒ 退回**更旧更窄**的默认期）。
-  守卫测试的 `_PHASE_REGISTRY` **从生产模块导入**，禁再抄一份。
+- **期次表单源（Step 2）** → 细则见 `REGISTERS.md`「哈希守卫链」。
 
 <!-- trim-priority: 85 -->
 ## 架构 / 环境 / 契约 → **规则全文见 `REGISTERS.md`「从 `MEMORY.md` 下沉的规则」**
