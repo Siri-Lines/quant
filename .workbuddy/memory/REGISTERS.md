@@ -178,6 +178,52 @@
   `\n`→`\r\n`。**保持 LF 的清单**须 `assert_writable(...)` + `open(..., newline="\n")`。
 - **全量约 50 s 的「收集开销」不存在**（实测 Step 2：`--collect-only` 7.40 s = 全量 5.7%）。
 
+### 实现类护栏（P5 起 —— **实施新组件/新脚本前必读**）
+
+三条护栏会在**首次跑全量**时同时拦下新代码；**护栏失败 ≠ 缺陷**，须三分类处理
+（真缺陷 / 需授权登记 / 需接线）。P5 实测三例一一对应。
+
+**① §11 授权修订流程**（`tests/acceptance/test_acceptance_criteria.py::
+test_no_phase2_features_were_implemented`）：Phase 2 组件名（`monte_carlo` /
+`parameter_stability` / `regime` / `stress` / `concentration` / `risk_of_ruin`）
+被 `PKG.glob(f"*{f}*.py")` 禁止 —— **实现前必须有显式授权文书**（先例：
+2026-09-23《Phase 2 DSR Prerequisite Authorization》⇒ 移除 `dsr`；2026-10-04
+任务书 `phase2-p5-monte-carlo-order.md` ⇒ 移除 `monte_carlo`）。
+**修订 = 改禁止清单 + 在测试 docstring 写「修订登记」**（日期 + 授权来源 + 剩余仍禁止项），
+**不是**偷改测试；**不得靠改名绕开**（如把模块叫 `bootstrap_diag.py`）。
+
+**② §21ter 写盘接线**（`test_phase2_p14_write_script_coverage_is_complete`）：
+有写盘能力的 `scripts/*.py` 要么在**各期清单 `wired_scripts` 并集**、
+要么**只经已接线原语**（AST 白名单：`write_json` / `write_json_strict` /
+`write_evaluation_json` / `guarded_write_text` / `guarded_write_json`）。
+⇒ **新脚本的最省路径 = 只用这几个原语写盘**（如 `utils.write_json` +
+`_fp.guarded_write_text`），则**无需**任何清单登记。判定用 **AST**（不经原语的
+`open(...,"w")` / `write_text` / `to_parquet` 即触发）。
+⚠️ 与「清单须 LF」的边界：`guarded_write_text`/`write_json` 产物是 **CRLF**
+（底层裸 `write_text`）—— **既有报告 JSON 全部如此**，故**报告/产物用原语**合规；
+**只有「必须保持 LF 的清单」**才须 `assert_writable(...)` + `open(..., newline="\n")`。
+
+**③ Q5 NaN 字面量禁令**（`test_A_no_nan_literal_in_production_scripts`）：
+`scripts/` 下**不得出现 NaN 构造**（`np.nan` / `float("nan")` / `math.nan`）。
+**向量化替代**：需「段内继承段首值」时**不要**用 NaN 哨兵 + `ffill` →
+用**整数方案**：`head_pos = maximum.accumulate(where(mask, pos, -1))` 得到最近
+真值列号，再 `np.take_along_axis(values, head_pos, axis=1)` gather（P5 实测：
+等价结果、更快、无 NaN）。除零产生的非有限值属**自然产生**（非构造），
+但汇总层必须**如实计数**（`n_nan`）而非静默丢弃。
+
+**④ 新文件与守卫登记**：守卫 `test_untouched_files_match_frozen_baseline` 是
+**显式参数化列表** —— 新文件不在列表即**不受守卫、无需登记**（§17：`added` +
+`covered_by_hash_guard:false` 下一轮才正式纳入）。**但当期改动了已登记文件
+（如 §11 修订改 `test_acceptance_criteria.py`）⇒ 必须当期权登**。
+⚠️ **`refresh_manifest_hashes.py` 只刷已列条目、不能新增条目**（这是它刻意的
+安全设计）⇒ 授权修订带来的**新条目**只能**程序化创建**：`sha256` 由磁盘实时
+计算（**不手抄**）、`sha256_before` 取**紧邻上期端点**、写前过
+`assert_writable(intent="AUTHORIZED_CURRENT_ROUND")`。已列条目的哈希刷新**一律走
+refresh 脚本**（`--check` 须报「一致」）。**动态产物（每次运行都会变的 JSON）不登记**
+（登记即刻陈旧）。
+
+
+
 ### 会话计时 / 工具调用计数（**`append_log.py`**；`session_timeline.py` 已删）
 
 - **`session_timeline.py` 已删除**（2026-10-03，P18 收口）。原因：它从 transcript 反推
@@ -334,11 +380,36 @@
 - **P16** = 哈希守卫机制重构 + 历史检查点归档（P4–P10 封存）+ 协议约定
   （§21sexies / §21septies）；**不改裁定、不重跑实验**。
 - **P17** = `MEMORY.md` 职责重定位 + 按字节裁剪脚本 + 协议 §21octies（记忆文件分工）。
+- **P18** = 横截面 PIT 轮 + Step 2 收口（期次表单源 / run_tests 三态 + temproot /
+  哈希守卫链登记表派生；见 §「哈希守卫链」与 `2026-10-03.md`）。
+- **P5**（= *Phase 2 组件 5：Monte Carlo*，2026-10-05）= **已实现**（任务书
+  `reports/phase2-p5-monte-carlo-order.md` = 授权文书）。**属性**：不是 trial
+  （不写台账、`dsr_n` 不变）、**不碰 OOS**（只用 IS_Train + 合成数据、相位恒
+  `RESEARCH`）、**只做诊断不设通过门槛**。落点：`evaluation/monte_carlo.py`
+  + `run_monte_carlo_p5.py` + `tests/unit/test_monte_carlo_p5.py` + 诊断报告。
+  首跑全量触发 3 护栏 → 见「**Phase 2 组件实现 = §11 授权修订流程**」。
 
 ### 测试基线（passed / failed / skipped）
+- **当前（P5 后）= 1154 cases / 1151p / 0f / 3s**（`run_tests.py --full` EXIT=0 /
+  0 guard / XML `tests=1154 failures=0 errors=0`）。
 - **P17 = 1102 cases / 1099p / 0f / 3s**（与 P16 同量）。
 - 历史序列：P16=1099p、P15=1099、P14=1056、P13=1004、P12=959、P11=942、
   P10=895、P9=871、P8=868、P7=855、P6=833、P4=634、P1=555。
+
+### P5 Monte Carlo 诊断数值（照实记录，不设门槛）
+- 对象：`EXP-20261001-01-cs-is-iter-pit::is-train::momentum-w720-q8-r720-equal_weight`
+  的 **IS_Train** 逐 bar 收益（10920 bar；fees=0.001/slip=0.0005；AF=8760）。
+  原始：年化 Sharpe **1.5664**、总收益 **+71.17%**、MDD **-18.11%**。
+- stationary bootstrap，块长 = 调仓间隔 720 × {0.5, 1, 2} = {360, 720, 1440}，
+  10000 次 × 5 种子（`2026100401..05`）。**Sharpe q05/q50/q95**：
+  360 → 0.167/1.560/2.923（P(≤0)=3.24%）；**720 → 0.325/1.560/2.773（2.11%）**；
+  1440 → 0.539/1.556/2.578（0.80%）。MC 误差（跨种子）：q50 极差 ≤0.035、
+  P(≤0) 极差 ≤0.0031。正式运行 **63.2 s**。
+- 验收四条全 PASS（iid 覆盖率 0.933–1.00；AR(1)+GARCH 块长单调
+  sharpe 宽度 2.89→59.3→69.7→73.3；同种子逐位相同；台账字节与 `dsr_n=542` 不变）。
+  **照实记录**：`max_drawdown` 为极值统计量，实测对块长**非单调**
+  （0.085→0.101→0.106→0.094），未纳入单调断言。
+
 
 ### P15 运行数值（照实记录）
 - 网格 **270 格**；`run_cross_sectional_iteration.py` 是**唯一** `record_trial` 点、
