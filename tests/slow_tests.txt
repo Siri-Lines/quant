@@ -26,3 +26,5 @@ tests/regression/test_wfo_regression.py::test_verify_isolation_still_all_pass  #
 tests/acceptance/test_phase15_behavioral_acceptance.py::test_A31_canonical_engine_is_the_metric_authority_for_wfo  # 3.54s
 tests/unit/test_p15_cross_sectional_iteration.py::test_all_registered_versions_count_toward_dsr_n  # 3.08s
 tests/regression/test_wfo_regression.py::test_wfo_self_tests_still_pass  # 2.78s
+tests/unit/test_monte_carlo_p5.py::test_ar_garch_block_bootstrap_wider_than_iid_and_monotone_in_block  # 7.22s
+tests/unit/test_monte_carlo_p5.py::test_iid_bootstrap_covers_known_truth_at_nominal_rate  # 5.15s

@@ -479,14 +479,19 @@ def test_no_phase2_features_were_implemented():
 
     修订登记（2026-09-23）：《Phase 2 DSR Prerequisite Authorization》显式授权
     **自研 DSR** 作为 ``DSR_PREREQUISITE`` ⇒ ``dsr`` 从禁止文件名清单移除
-    （产出 ``evaluation/dsr.py``）；其余组件（Monte Carlo / 参数稳定性 /
-    Regime / Stress / Concentration / Risk of Ruin）**仍然禁止**。
+    （产出 ``evaluation/dsr.py``）。
+
+    修订登记（2026-10-04）：任务书 ``reports/phase2-p5-monte-carlo-order.md``
+    显式授权 **Monte Carlo 基础设施**（稳健性诊断；不是 trial、不写台账、
+    不碰 OOS、不设通过门槛）⇒ ``monte_carlo`` 从禁止文件名清单移除
+    （产出 ``evaluation/monte_carlo.py``）；其余组件（参数稳定性 / Regime /
+    Stress / Concentration / Risk of Ruin）**仍然禁止**。
 
     import 检查同步改为 **AST 扫描**：子串扫描会被 docstring 中的禁令陈述
     （如 dsr.py 的「不 import deflated_sharpe」）误判 —— Phase 1.5 教训
     （「静态断言源码不含 X 必须剥离 docstring/注释」）的再次验证。
     """
-    for f in ("monte_carlo", "parameter_stability", "deflated_sharpe",
+    for f in ("parameter_stability", "deflated_sharpe",
               "regime", "stress", "concentration", "risk_of_ruin"):
         hits = list(PKG.glob(f"*{f}*.py"))
         assert hits == [], f"发现 Phase 2 模块 {hits}"

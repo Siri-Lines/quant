@@ -105,6 +105,12 @@
       "sha256_after": "a38daee776f3bf66f6d0075cdebcd04521241400b7b34f8e863ad530f9a2e59b",
       "change": "MODIFIED",
       "reason": "Step 2 收口：修复**自我追加**缺陷（实测暴露）。首版 CLI **没有**指定目标的旗标，只有语义为「读内容」的 --file；用 --file <目标日志> 表达「写这个日志」时，脚本把该日志自身内容当输入反复写回（实测：一条开始行被写 4 遍）。现新增 --target（显式目标）+ --source（--file 保留为别名）；append_segment 支持 target 形参；越界 target 抛 PermissionError。"
+    },
+    "tests/acceptance/test_acceptance_criteria.py": {
+      "sha256_before": "2e9d3575197013b80b8f75bed82908d709adc63aaa17664ba40bc3014b3528da",
+      "sha256_after": "c49c3d50962331d320dd06ed547eb92d153981f26be9039c2195a31b62f95f15",
+      "change": "MODIFIED",
+      "reason": "P5 授权修订（任务书 reports/phase2-p5-monte-carlo-order.md）：§11 禁止清单移除 monte_carlo（显式授权 Monte Carlo 基础设施 —— 稳健性诊断，不是 trial、不写台账、不碰 OOS、不设通过门槛），与 2026-09-23 DSR 先例同构。其余 Phase 2 组件仍然禁止。"
     }
   },
   "added": {
@@ -172,6 +178,31 @@
       "sha256": "e5f2dbbd58cca69d9cc4b4ff7d17944c3163b2dbe26018619d9598a298b44140",
       "change": "ADDED",
       "reason": "Step 2 收口新增：把「append_log 目标≠来源」与「run_tests 三态退出码以 XML 为准」钉死。二者均由实测缺陷驱动，非「已知问题加测试」。含负向对照：模拟旧实现必红。"
+    },
+    "scripts/quantlab/evaluation/monte_carlo.py": {
+      "sha256": "cae83d6af3e9d4861ddf51a553bffe80110f2d52a858f0681f9e1bc6deca36bc",
+      "covered_by_hash_guard": false,
+      "reason": "P5 新增：stationary bootstrap 核心（纯函数、固定种子、无 IO、无台账接触面）。"
+    },
+    "scripts/run_monte_carlo_p5.py": {
+      "sha256": "6cc2bde2b68c9677fac408c9220a08632aca2b9b69c002bd5eb5f2696945ab69",
+      "covered_by_hash_guard": false,
+      "reason": "P5 新增：诊断 runner（IS_Train 序列重算 + 3 块长×5 种子×10000 次；写盘只经已接线原语）。"
+    },
+    "tests/unit/test_monte_carlo_p5.py": {
+      "sha256": "b26b42bdd5dd799cb0c550c3254f199d5628361b35712ca866c9bfde5dbfa839",
+      "covered_by_hash_guard": false,
+      "reason": "P5 新增：验收测试（任务书 §5 四条 + metrics.py 对账 + 静态边界）。"
+    },
+    "reports/phase2-p5-monte-carlo-order.md": {
+      "sha256": "f40d23941e75afae15863dfc0f5bfaa73591b7f1932a08976fa60a80313a52f1",
+      "covered_by_hash_guard": false,
+      "reason": "P5 新增：任务书（本文件为实现与验收的依据）。"
+    },
+    "reports/phase2-p5-monte-carlo-diagnosis.md": {
+      "sha256": "48d8b6b8aa19608a6ae20719747efa2910ef17616019a381810ea638fd30c443",
+      "covered_by_hash_guard": false,
+      "reason": "P5 新增：诊断报告（验收四条 + 分位数表 + MC 误差量化 + 治理记录；含局限声明）。"
     }
   },
   "protocol_version_bump": {
