@@ -19,17 +19,44 @@
 ------------
 1. **只刷已列条目**：遍历**指定期**清单 ``changed`` / ``added`` 块中**已经存在**的
    条目，把其 ``sha256_after``（或 ``sha256``）更新为当前磁盘哈希。
-   **绝不新增条目** —— 清单里没有的文件，脚本不会替你加（§0.4）。
+   **刷新动作绝不新增条目** —— 清单里没有的文件，刷新不会替你加（§0.4）。
+   新增条目是**另一个显式命令** ``--add``（见下），必须点名路径 + 理由，
+   **不可能是刷新的副作用**。
 2. **默认只动最新一期**：``--phase P18`` 或 ``--latest``（默认）。
    处理历史期必须**显式** ``--phase P4 --allow-historical`` —— 双开关，
    防误刷。
 3. **自指文件豁免**：``test_wfo_regression.py`` 等自描述文件按既有模式
    ``sha256_after=null``，不刷（不动点问题，见守卫的 ``_is_self_referential``）。
-4. **保持 LF**：写盘**先过 frozen-path 门**（``assert_writable``），
-   再**自己用 ``newline="\\n"`` 写** —— **不能**直接用 ``guarded_write_text``，
-   因为它底层是裸 ``write_text``，Windows 下会把 ``\\n`` 转 ``\\r\\n``，
-   **改变字节** ⇒ 反而破坏它想维护的哈希。（本脚本首版即踩此坑，实测 CRLF=14。）
+4. **字节稳定（沿用原行尾）**：写盘**先过 frozen-path 门**（``assert_writable``），
+   再**沿用该文件既有行尾**自己写（``newline=""`` + 手工落 EOL）。
+   **必须沿用既有行尾** —— 既不得强制改成 LF，也不得让 Windows 把 ``\\n`` 翻成
+   ``\\r\\n``：本项目 ``.gitattributes`` 明令「**一律不做换行转换**」，且磁盘行尾
+   本就**混用**（实测：P6 / P11 / P14 / P15 清单为 CRLF，其余为 LF）。
+   把「统一 EOL」夹带进一次哈希刷新 = 该项目禁止的「顺手重塑现状」
+   （统一 EOL 属**独立的哈希迁移轮**）。
+   ⚠️ 本脚本**首版**强制 LF，实测把一份 CRLF 清单**整体改写**（285 行 = 285 字节），
+   即此类副作用 —— 已改为**保留原行尾**。
 5. **dry-run 默认**：不加 ``--apply`` 只报告将改动什么（不写盘）。
+
+``--add``（**显式新增条目**：把「已登记文件的当期权改动」写进本期清单）
+------------------------------------------------------------------
+``--add PATH --reason TEXT`` 在**当期**（最新一期）清单的 ``changed`` 块**新增**
+一条：``sha256_before`` = **上期端点**（程序化解析，见下）、``sha256_after`` = 磁盘
+当前哈希、``change`` = ``MODIFIED``、``reason`` = 调用方给出的理由。
+
+* **``--reason`` 必填**：理由不得为空（否则退出码 1）。理由就是「为什么这个已登记
+  文件在本轮被改」的可审计记录；不写理由 = 无授权证据。
+* **``sha256_before`` 程序化解析**：取该文件在**早于本期**的最近一期清单中声明的
+  「变更后」值（``changed`` 的 ``sha256_after``，或 ``added`` 的
+  ``sha256_after``/``sha256``），语义与守卫 ``_prev_endpoint_hash`` **一致**；
+  均无 ⇒ **拒绝**（该文件属「首次纳入守卫」§17，应登记到 ``added`` 块，
+  **不适用** ``--add``）。**禁止手抄 before** —— 手抄错一个字符就断链。
+* **已在清单中的路径** ⇒ **拒绝**（幂等保护；已列条目的哈希刷新请走 ``--refresh``
+  的 ``--apply``，不要重复新增）。
+* **打印新增条目**（before/after 摘要 + 理由），``--apply`` 才写盘；写盘经
+  ``assert_writable(intent="AUTHORIZED_CURRENT_ROUND")`` 且**强制 LF**。
+* 同样受「只动最新一期」保护：对历史期 ``--add`` 需显式 ``--allow-historical``。
+* **此后禁止用一次性脚本或手工编辑清单来新增条目** —— 唯一通道是本命令。
 
 模式
 ----
@@ -40,17 +67,20 @@
 
 安全
 ----
-* 只改 ``sha256_after`` / ``sha256`` 两个键；其余字段（``reason`` / ``change`` /
-  ``baseline_note`` …）**逐字节不动**。
-* 不新增、不删除条目；不改块结构。
+* **刷新**（``--apply``）只改 ``sha256_after`` / ``sha256`` 两个键；其余字段
+  （``reason`` / ``change`` / ``baseline_note`` …）**逐字节不动**。
+* **刷新不新增、不删除条目、不改块结构**；新增条目只能由 ``--add`` **显式**完成
+  （点名路径 + 理由，before 取上期端点）。
 * **禁止**在未显式 ``--allow-historical`` 时刷历史期。
-* 写盘经 ``frozen_preflight.guarded_write_text``（intent=AUTHORIZED_CURRENT_ROUND）。
+* 写盘经 ``assert_writable(intent=AUTHORIZED_CURRENT_ROUND)`` 过门后**沿用原文件
+  行尾**写（``newline=""`` + 手工落 EOL）—— **既不**强制 LF，**也不**让 Windows
+  把 ``\\n`` 翻成 ``\\r\\n``（两者都会改动未预期行的字节）。
 
 退出码
 ------
-``0``   一致（或 --apply 成功）
-``1``   错误（清单缺失/解析失败/参数非法）
-``2``   拒绝危险操作（未确认刷历史期 / 对 --all 做 apply）
+``0``   一致（或 --apply 成功 / --add 成功）
+``1``   错误（清单缺失/解析失败/参数非法/--add 缺理由/--add 无上期端点）
+``2``   拒绝危险操作（未确认刷历史期 / 对 --all 做 apply / --add 与 --all 同用）
 ``3``   --check 发现陈旧条目
 """
 
@@ -67,9 +97,151 @@ ROOT = Path(__file__).resolve().parents[2]
 #: 变更后哈希的候选键（P4–P8 用 sha256_after；P9/P10 的 added 用 sha256）。
 AFTER_KEYS: tuple[str, ...] = ("sha256_after", "sha256")
 
+#: 变更前哈希的候选键（本脚本 ``--add`` 写入 ``sha256_before``）。
+BEFORE_KEY = "sha256_before"
+
+#: Phase 1.5 清单文件名（**独立链尾**，早于 P4；不在期次登记表内）。
+PHASE_1_5_MANIFEST = "phase15_changed_files.json"
+
+#: 链条终点兜底一：P4 开工前快照（``phase2-p4-baseline.json`` 的 ``production_code``）。
+P4_BASELINE_MANIFEST = "phase2-p4-baseline.json"
+
+#: 链条终点兜底二：Phase 1 基线。
+PHASE1_BASELINE_MANIFEST = "evaluation/phase1_baseline.json"
+
 
 def _sha256_of(rel: str) -> str:
     return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+
+def _read_manifest(filename: str) -> dict:
+    """读 ``ROOT/reports/<filename>``；缺失/解析失败返回 ``{}``。"""
+    p = ROOT / "reports" / filename
+    if not p.is_file():
+        return {}
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _phase_registry() -> list[tuple[str, str]]:
+    """期次登记表（旧→新）：``[(phase_name, manifest_filename), ...]``。
+
+    **单一来源**是 ``quantlab.frozen_preflight._PHASE_REGISTRY``（见 REGISTERS
+    「哈希守卫链（规则）」）—— 本脚本**不另抄一份**，避免「同一事实两处维护」。
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from quantlab.frozen_preflight import _PHASE_REGISTRY  # type: ignore
+
+    return [(name, fn) for name, fn, _p2 in _PHASE_REGISTRY]
+
+
+def _phase_of_manifest(filename: str) -> str | None:
+    """由清单文件名反查期名（如 ``phase2-p18-changed-files.json`` → ``PHASE_2_P18``）。"""
+    for name, fn in _phase_registry():
+        if fn == filename:
+            return name
+    if filename == PHASE_1_5_MANIFEST:
+        return "PHASE_1_5"
+    return None
+
+
+def _endpoint_in(doc: dict, rel: str) -> tuple[str | None, str]:
+    """从单份清单取 ``rel`` 的「变更后」端点值，返回 ``(hash, 来源标签)``。"""
+    rec = (doc.get("changed") or {}).get(rel)
+    if isinstance(rec, dict):
+        h = str(rec.get("sha256_after", "") or "").strip()
+        if h:
+            return h, "changed"
+    a = (doc.get("added") or {}).get(rel)
+    if isinstance(a, dict):
+        for key in AFTER_KEYS:
+            h = str(a.get(key, "") or "").strip()
+            if h:
+                return h, f"added:{key}"
+    return None, ""
+
+
+def prev_endpoint(rel: str, *, before_filename: str) -> tuple[str | None, str]:
+    """``rel`` 在 ``before_filename`` **之前**最近一期的「变更后」端点（上期端点）。
+
+    **语义与守卫** ``test_wfo_regression._prev_endpoint_hash`` **一致**（P14-D2 的
+    教训：必须把 ``before`` 及其**之后**的期全部排除，否则「上期端点」会误取到
+    **更晚**的期）：
+
+    1. 沿期次登记表**从新到旧**遍历，仅取**严格早于** ``before_filename`` 的期；
+    2. ``changed`` 取 ``sha256_after``，``added`` 取 ``sha256_after``/``sha256``；
+    3. 均无 ⇒ Phase 1.5 链尾 ⇒ P4 开工前快照 ⇒ Phase 1 基线；
+    4. 仍无 ⇒ ``(None, "MISS")``（调用方据此判定「首次纳入」并拒绝）。
+
+    返回 ``(hash, 来源标签)``；来源标签形如 ``PHASE_2_P17:changed``，便于打印。
+    """
+    reg = _phase_registry()
+    idx = next((i for i, (_n, fn) in enumerate(reg) if fn == before_filename), None)
+    # reg 是旧→新；取严格早于 before 的部分再逆序（新→旧）。
+    older = list(reversed(reg[:idx])) if idx is not None else list(reversed(reg))
+    # 明确早于 before 的候选（含 Phase 1.5 链尾，它最早）。
+    older.append(("PHASE_1_5", PHASE_1_5_MANIFEST))
+    for name, fn in older:
+        h, src = _endpoint_in(_read_manifest(fn), rel)
+        if h:
+            return h, f"{name}:{src}"
+    # 兜底一：P4 开工前快照（production_code 区块）。
+    snap = (_read_manifest(P4_BASELINE_MANIFEST).get("production_code") or {}).get(rel)
+    if isinstance(snap, dict):
+        h = str(snap.get("sha256", "") or "").strip()
+        if h:
+            return h, "P4_PRECHECK"
+    # 兜底二：Phase 1 基线。
+    ent = _read_manifest(PHASE1_BASELINE_MANIFEST).get(rel)
+    if isinstance(ent, dict) and not ent.get("missing"):
+        h = str(ent.get("sha256", "") or "").strip()
+        if h:
+            return h, "PHASE1_BASELINE"
+    return None, "MISS"
+
+
+def add_entry(path: Path, doc: dict, rel: str, reason: str) -> dict:
+    """在 ``doc``（目标清单）的 ``changed`` 块**新增**一条 ``rel`` 的改动登记。
+
+    ``sha256_before`` = 上期端点（:func:`prev_endpoint`，程序化解析、不手抄）；
+    ``sha256_after`` = 磁盘当前哈希。**只改内存中的 ``doc``，不写盘**；
+    返回新增条目（供打印/测试）。
+
+    失败抛异常（调用方转退出码）：
+      * ``FileNotFoundError``：``rel`` 不在磁盘上；
+      * ``ValueError``：``rel`` 已在 ``changed``/``added`` 中（幂等保护），
+        或 ``rel`` 无任何上期端点（属「首次纳入」§17，不适用 ``--add``）。
+    """
+    if not reason or not reason.strip():
+        raise ValueError("--reason 理由不得为空")
+    f = ROOT / rel
+    if not f.is_file():
+        raise FileNotFoundError(f"待登记文件不存在：{rel}")
+    for block in ("changed", "added"):
+        if rel in (doc.get(block) or {}):
+            raise ValueError(
+                f"{rel} 已在该清单的 {block} 块中（幂等保护）—— "
+                f"已列条目的哈希刷新请用 --apply（不要重复新增）"
+            )
+    before, src = prev_endpoint(rel, before_filename=path.name)
+    if not before:
+        raise ValueError(
+            f"{rel} 在任何更早清单中都没有「变更后」端点 —— "
+            f"属「首次纳入守卫」（§17：added + covered_by_hash_guard:false），"
+            f"**不适用 --add**（本命令只登记「已登记文件的当期权改动」）"
+        )
+    rec = {
+        BEFORE_KEY: before,
+        "sha256_after": _sha256_of(rel),
+        "change": "MODIFIED",
+        "reason": reason.strip(),
+    }
+    doc.setdefault("changed", {})[rel] = rec
+    return rec
+
 
 
 def _is_self_referential(rel: str) -> bool:
@@ -138,6 +310,38 @@ def scan(path: Path) -> tuple[dict, list[dict]]:
     return doc, stale
 
 
+def _detect_eol(raw: bytes) -> str:
+    """检测原文件的主流行尾（CRLF 占多 ⇒ CRLF，否则 LF）；空文件用 LF。"""
+    crlf = raw.count(b"\r\n")
+    lf = raw.count(b"\n") - crlf
+    return "\r\n" if crlf > lf else "\n"
+
+
+def _write_manifest(path: Path, doc: dict) -> None:
+    """把清单 ``doc`` 写回磁盘：**先过 frozen-path 门**，再**按原文件行尾**写。
+
+    ⚠️ **必须沿用该文件既有行尾** —— 既**不得**强制改成 LF，也**不得**让 Windows
+    把 ``\\n`` 翻成 ``\\r\\n``：两者都会改动**未预期行**的字节。
+
+    本项目 ``.gitattributes`` 明令「**一律不做换行转换**」，且磁盘行尾本就是**混用**的
+    （实测：P6 / P11 / P14 / P15 清单为 CRLF，其余为 LF）。把「统一到 LF」夹带进一次
+    哈希刷新，就是该项目明令禁止的那种「顺手重塑现状」（统一 EOL 属**独立的哈希迁移轮**）。
+    正确做法 = 以 ``newline=""`` 关闭平台转换、手工落该文件的 EOL，
+    使「除被刷新的 sha 值外**逐字节不变**」。
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from quantlab.frozen_preflight import assert_writable  # type: ignore
+
+    rel = path.relative_to(ROOT).as_posix()
+    target = assert_writable(rel, intent="AUTHORIZED_CURRENT_ROUND", root=ROOT)
+    eol = _detect_eol(path.read_bytes()) if path.is_file() else "\n"
+    body = json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+    data = body.replace("\n", eol).encode("utf-8")
+    # ``newline=""`` ⇒ 不做任何平台转换，字节完全由我们决定。
+    with open(target, "wb") as fh:
+        fh.write(data)
+
+
 def apply_refresh(path: Path, doc: dict) -> int:
     """把陈旧条目的哈希就地刷新为磁盘值。**只动 AFTER_KEYS 的键**。"""
     n = 0
@@ -159,17 +363,7 @@ def apply_refresh(path: Path, doc: dict) -> int:
                 rec[key] = disk
                 n += 1
     if n:
-        # **先过 frozen-path 门**（未命中冻结清单即允许），再**自己写盘并强制 LF**。
-        # 注意：不能直接用 ``guarded_write_text`` —— 它底层是裸 ``write_text``，
-        # Windows 下会把 ``\n`` 转 ``\r\n``，**改变字节** ⇒ 反而破坏它要维护的哈希。
-        sys.path.insert(0, str(ROOT / "scripts"))
-        from quantlab.frozen_preflight import assert_writable  # type: ignore
-
-        rel = path.relative_to(ROOT).as_posix()
-        target = assert_writable(rel, intent="AUTHORIZED_CURRENT_ROUND", root=ROOT)
-        body = json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
-        with open(target, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(body)
+        _write_manifest(path, doc)
     return n
 
 
@@ -189,6 +383,12 @@ def main(argv: list[str] | None = None) -> int:
                     help="显式确认刷新**历史期**（危险：抹掉历史快照）")
     ap.add_argument("--manifest", action="append", default=[],
                     help="直接指定清单路径（可重复；覆盖 --phase）")
+    ap.add_argument("--add", action="append", default=[], metavar="PATH",
+                    help="在**当期权**清单的 changed 块**新增**条目（可重复）。"
+                         "before=上期端点（程序化解析）、after=磁盘哈希；"
+                         "必须同时给出 --reason。默认 dry-run，--apply 才写盘。")
+    ap.add_argument("--reason", default=None,
+                    help="--add 的**理由**（必填，写入条目；缺则拒绝）。")
     args = ap.parse_args(argv)
 
     # ---- 安全检查：--all + --apply = 拒绝 ----
@@ -199,6 +399,22 @@ def main(argv: list[str] | None = None) -> int:
             "  如需体检，用 --all --check；如需刷新，用 --phase <P> --apply。\n"
         )
         return 2
+
+    # ---- --add / --reason 的接口约束（先于任何 IO 校验）----
+    if args.add:
+        if args.all:
+            sys.stderr.write("[refresh] 拒绝：--add 与 --all 不能同用（--add 只针对单期）\n")
+            return 2
+        if not (args.reason and args.reason.strip()):
+            sys.stderr.write(
+                "[refresh] 拒绝：--add 必须同时给出 --reason（理由必填）。\n"
+                "  理由 = 「这个已登记文件为什么在本轮被改」的可审计记录；"
+                "空理由 = 无授权证据。\n"
+            )
+            return 1
+    elif args.reason is not None:
+        sys.stderr.write("[refresh] 拒绝：--reason 只在配合 --add 时使用\n")
+        return 1
 
     # ---- 安全检查：刷历史期需显式确认 ----
     if args.manifest:
@@ -216,13 +432,50 @@ def main(argv: list[str] | None = None) -> int:
         phase_label = phase
 
     latest = _latest_phase()
+    # 期名大小写不敏感比较（--phase P18 vs 磁盘推断的 "p18"）—— 否则
+    # 「显式指定最新期」会被误判为「历史期」而拒绝（P5-D 实测暴露）。
+    is_latest = str(phase_label).lower() == str(latest).lower()
     if (args.apply and phase_label not in ("ALL", "DIRECT")
-            and phase_label != latest and not args.allow_historical):
+            and not is_latest and not args.allow_historical):
         sys.stderr.write(
             f"[refresh] 拒绝：{phase_label} 不是最新期（最新 = {latest}）。\n"
             f"  刷新历史期会抹掉其字节快照。若确需，请加 --allow-historical。\n"
         )
         return 2
+
+    # ---- --add：在当期清单新增条目（before=上期端点、after=磁盘）----
+    if args.add:
+        if len(paths) != 1:
+            sys.stderr.write("[refresh] 拒绝：--add 需恰好一个目标清单（用 --phase 指定）\n")
+            return 2
+        p = paths[0]
+        if not p.is_file():
+            sys.stderr.write(f"[refresh] 清单不存在：{p}\n")
+            return 1
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            sys.stderr.write(f"[refresh] 解析失败 {p}: {exc}\n")
+            return 1
+        try:
+            added = [(rel.replace("\\", "/"),
+                      add_entry(p, doc, rel.replace("\\", "/"), args.reason))
+                     for rel in args.add]
+        except (ValueError, FileNotFoundError) as exc:
+            sys.stderr.write(f"[refresh] --add 失败：{exc}\n")
+            return 1
+        tag = "已新增" if args.apply else "将新增"
+        for rel_norm, rec in added:
+            print(f"[refresh] {tag} [changed] {rel_norm}")
+            print(f"        sha256_before: {rec[BEFORE_KEY][:16]}…  (上期端点)")
+            print(f"        sha256_after : {rec['sha256_after'][:16]}…  (磁盘)")
+            print(f"        reason: {rec['reason']}")
+        if not args.apply:
+            print("[refresh] dry-run：未写盘（加 --apply 生效）")
+            return 0
+        _write_manifest(p, doc)
+        print(f"[refresh] 已写盘 -> {p.relative_to(ROOT).as_posix()}")
+        return 0
 
     total_stale = 0
     missing_manifests: list[str] = []
@@ -248,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"[refresh] {rel_manifest}: 陈旧 {len(stale)} 条"
                   + ("（历史期 —— 陈旧属**预期**，守卫只认最新期）"
-                     if args.all or (phase_label != latest and phase_label != "DIRECT")
+                     if args.all or (not is_latest and phase_label != "DIRECT")
                      else ""))
             for s in stale:
                 old = (s["old"] or "")[:16]

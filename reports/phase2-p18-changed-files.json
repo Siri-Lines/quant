@@ -102,7 +102,7 @@
     },
     "scripts/quantlab/append_log.py": {
       "sha256_before": null,
-      "sha256_after": "a38daee776f3bf66f6d0075cdebcd04521241400b7b34f8e863ad530f9a2e59b",
+      "sha256_after": "485c331c859fd0b7276ab33d9cc217d43db35c6b870be344284b896f59f2037d",
       "change": "MODIFIED",
       "reason": "Step 2 收口：修复**自我追加**缺陷（实测暴露）。首版 CLI **没有**指定目标的旗标，只有语义为「读内容」的 --file；用 --file <目标日志> 表达「写这个日志」时，脚本把该日志自身内容当输入反复写回（实测：一条开始行被写 4 遍）。现新增 --target（显式目标）+ --source（--file 保留为别名）；append_segment 支持 target 形参；越界 target 抛 PermissionError。"
     },
@@ -175,7 +175,7 @@
       "baseline_note": "首次纳入守卫：P18 收尾补充。evidence_status 修订（amended_at/revisions）+ OOS PSR(0)=0.7185 + 守卫 diff（5 处全为新增功能）+ MEMORY 下沉候选 + LLM Agent OOS 开关待办 + +18.29% 事后子集标注。不新增实验。"
     },
     "tests/unit/test_step2_closure_scripts.py": {
-      "sha256": "e5f2dbbd58cca69d9cc4b4ff7d17944c3163b2dbe26018619d9598a298b44140",
+      "sha256": "32ce8089cc20ac1c14681e6cc4b63976dd0b551fe1afb85216404244ee091cad",
       "change": "ADDED",
       "reason": "Step 2 收口新增：把「append_log 目标≠来源」与「run_tests 三态退出码以 XML 为准」钉死。二者均由实测缺陷驱动，非「已知问题加测试」。含负向对照：模拟旧实现必红。"
     },
@@ -200,7 +200,7 @@
       "reason": "P5 新增：任务书（本文件为实现与验收的依据）。"
     },
     "reports/phase2-p5-monte-carlo-diagnosis.md": {
-      "sha256": "48d8b6b8aa19608a6ae20719747efa2910ef17616019a381810ea638fd30c443",
+      "sha256": "6899cc1cc7938c879142f348d6b03fdc223accd10002913f8e1dc1f50a98e4dc",
       "covered_by_hash_guard": false,
       "reason": "P5 新增：诊断报告（验收四条 + 分位数表 + MC 误差量化 + 治理记录；含局限声明）。"
     }

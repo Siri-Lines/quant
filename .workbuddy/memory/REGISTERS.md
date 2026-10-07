@@ -192,6 +192,14 @@ test_no_phase2_features_were_implemented`）：Phase 2 组件名（`monte_carlo`
 **修订 = 改禁止清单 + 在测试 docstring 写「修订登记」**（日期 + 授权来源 + 剩余仍禁止项），
 **不是**偷改测试；**不得靠改名绕开**（如把模块叫 `bootstrap_diag.py`）。
 
+> ⛔ **红线（2026-10-07 起，最高优先）**：**修改护栏本身须在「指令文件」里有
+> 人类的明确授权 —— Agent 不得自行判定为「授权修订」**。唯一有效凭据 = 人类在
+> **指令文件 / 指令消息中的显式文字**，且须**点名**「改哪条护栏 + 怎么改 + 为什么」。
+> 「任务书里出现了新组件名」「先例同构」「测试报红」**都不构成**授权（推断 ≠ 授权）；
+> 拿不到明文 ⇒ **停机请求授权**。**任务书预写的裁定 = 虚假批准**（自证式 RATIFIED 无效）。
+> 全文与判例见技能 `governance-guard-driven-implementation`（**已入仓**：
+> `.workbuddy/skills/governance-guard-driven-implementation/SKILL.md`）。
+
 **② §21ter 写盘接线**（`test_phase2_p14_write_script_coverage_is_complete`）：
 有写盘能力的 `scripts/*.py` 要么在**各期清单 `wired_scripts` 并集**、
 要么**只经已接线原语**（AST 白名单：`write_json` / `write_json_strict` /
@@ -215,12 +223,26 @@ test_no_phase2_features_were_implemented`）：Phase 2 组件名（`monte_carlo`
 **显式参数化列表** —— 新文件不在列表即**不受守卫、无需登记**（§17：`added` +
 `covered_by_hash_guard:false` 下一轮才正式纳入）。**但当期改动了已登记文件
 （如 §11 修订改 `test_acceptance_criteria.py`）⇒ 必须当期权登**。
-⚠️ **`refresh_manifest_hashes.py` 只刷已列条目、不能新增条目**（这是它刻意的
-安全设计）⇒ 授权修订带来的**新条目**只能**程序化创建**：`sha256` 由磁盘实时
-计算（**不手抄**）、`sha256_before` 取**紧邻上期端点**、写前过
-`assert_writable(intent="AUTHORIZED_CURRENT_ROUND")`。已列条目的哈希刷新**一律走
-refresh 脚本**（`--check` 须报「一致」）。**动态产物（每次运行都会变的 JSON）不登记**
-（登记即刻陈旧）。
+⚠️ **`refresh_manifest_hashes.py` 的刷新动作只刷已列条目、不能新增条目**（刻意的
+安全设计）。**新增条目 = 同一脚本的显式命令 `--add PATH --reason TEXT`**
+（2026-10-07 起）：**理由必填**；`sha256_before` = **上期端点**（**程序化解析**，
+语义同守卫 `_prev_endpoint_hash`：取「严格早于本期」的最近一期声明值，**禁手抄**）；
+`sha256_after` = 磁盘实时；默认 dry-run、`--apply` 才写盘（过
+`assert_writable(AUTHORIZED_CURRENT_ROUND)` + **强制 LF**）；**打印新增条目**。
+无任何上期端点 ⇒ **拒绝**（属 §17「首次纳入」，应走 `added` +
+`covered_by_hash_guard:false`，**不适用 `--add`**）。**此后禁止一次性脚本或手工
+编辑清单新增条目**。已列条目的哈希刷新**一律走 refresh 脚本**（`--check` 须报「一致」）。
+**动态产物（每次运行都会变的 JSON）不登记**（登记即刻陈旧）。
+⚠️ **写盘必须沿用原文件行尾**（**2026-10-07 修复**）：本项目 `.gitattributes`
+明令「**一律不做换行转换**」，磁盘行尾**混用**（实测：P6/P11/P14/P15 清单为 CRLF，
+其余 LF）。refresh **首版强制 LF** ⇒ 实测把一份 CRLF 清单**整体改写 285 行**
+（285 字节，仅行尾）—— 属「把统一 EOL 夹带进哈希刷新」的**违规重塑**（统一 EOL
+应是**独立迁移轮**）。修正：`_write_manifest` 用 `_detect_eol` **检测并沿用**原行尾
+（`newline=""` + 手工落 EOL），**既不强制 LF、也不引入 CRLF** ⇒ 刷新后 diff
+**只剩被刷的 sha 值**（P18 实测：6 行 / 3 changed）。
+⚠️ **边界**：**行尾沿用**只适用于「**本无 LF 强制**的清单」(JSON 期次清单)。
+**MEMORY.md / REGISTERS.md 与 TSV 台账仍须 LF**（`test_memory_files_discipline`
+与 P15-D3 守卫明令；这些文件的 CRLF 会破坏表头/守卫）。
 
 
 
@@ -388,10 +410,21 @@ refresh 脚本**（`--check` 须报「一致」）。**动态产物（每次运�
   `RESEARCH`）、**只做诊断不设通过门槛**。落点：`evaluation/monte_carlo.py`
   + `run_monte_carlo_p5.py` + `tests/unit/test_monte_carlo_p5.py` + 诊断报告。
   首跑全量触发 3 护栏 → 见「**Phase 2 组件实现 = §11 授权修订流程**」。
+- **P5 收口补充**（2026-10-07，**不新增功能**，5 项）：① 贴 §11 修订 git diff
+  （**只移出 `monte_carlo` 一项**）；② `append_log.py --stamp LABEL`（时间**只由
+  脚本读系统时钟**产生，CLI 无任何时间参数、文本自带时间戳被拒）；③
+  `refresh_manifest_hashes.py --add PATH --reason TEXT`（**新增条目的唯一通道**，
+  理由必填、`sha256_before` 程序化取上期端点）；④ 技能
+  `governance-guard-driven-implementation` **入仓**（`.workbuddy/skills/`）并补
+  **护栏修改红线**；⑤ P5 报告补「IS_Train P(≤0) 不含选择偏差、不得引用为业绩；
+  对外取三块长最不利」。**另**：修 `refresh_manifest_hashes._write_manifest`
+  行尾缺陷（首版**强制 LF** ⇒ 把 CRLF 清单**整体改写 285 行**；改**沿用原行尾**，
+  P18 刷新后 diff 只剩 3 个 sha 值）。
 
 ### 测试基线（passed / failed / skipped）
-- **当前（P5 后）= 1154 cases / 1151p / 0f / 3s**（`run_tests.py --full` EXIT=0 /
-  0 guard / XML `tests=1154 failures=0 errors=0`）。
+- **当前（P5 收口补充后）= 1174 cases / 1171p / 0f / 3s**（`run_tests.py --full`
+  EXIT=0 / 0 guard / XML `tests=1174 failures=0 errors=0`；146.45s，2026-10-07）。
+- **P5（初版）= 1154 cases / 1151p / 0f / 3s**。
 - **P17 = 1102 cases / 1099p / 0f / 3s**（与 P16 同量）。
 - 历史序列：P16=1099p、P15=1099、P14=1056、P13=1004、P12=959、P11=942、
   P10=895、P9=871、P8=868、P7=855、P6=833、P4=634、P1=555。

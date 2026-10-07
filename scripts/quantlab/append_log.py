@@ -25,7 +25,7 @@
 退出码
 ------
 ``0``   成功
-``1``   参数错误 / 目标不可写
+``1``   参数错误 / 目标不可写 / ``--stamp`` 文本自带时间戳或标签为空
 ``2``   目标文件不存在且未加 --create
 ``4``   追加后校验失败（已回滚）
 
@@ -35,6 +35,19 @@
     python scripts/quantlab/append_log.py --target .workbuddy/memory/2026-10-03.md "内容"
     python scripts/quantlab/append_log.py --source 片段.md "…"     # 从文件读**内容**
     python scripts/quantlab/append_log.py --date 2026-10-02 "内容"  # 按日期选目标
+    python scripts/quantlab/append_log.py --stamp 指令开始 "内容"   # 时间由脚本盖，见下
+
+``--stamp``（**时间戳只由脚本产生**）
+----------------------------------
+``--stamp LABEL`` 生成一行 ``### [LABEL] <系统时钟> — <内容>``。
+
+* **调用方无法传入时间**：CLI **没有**任何时间参数（没有 ``--time`` / ``--at``），
+  文本**自带时间戳前缀**会被**拒绝**（退出码 1）—— 时间恒取自脚本执行时的
+  系统时钟（本地时区，含 UTC 偏移，如 ``+0800``）。
+* 目的：日志时间**不可伪造、不可回填**；「什么时候写的」由写入动作本身确定，
+  而不是由调用方声明（同「可声明的状态不是状态」）。
+* 测试注入：内部函数 :func:`stamp_line` 保留 ``now`` 形参**仅供测试**固定时钟；
+  CLI 路径恒不传它。
 
 ⚠️ 目标与来源是两个不同的东西，**不得混用**：
 ``--target`` 选**写入哪个日志**；``--source`` 选**追加什么内容**。
@@ -47,6 +60,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import re as _re
 import sys
 from pathlib import Path
 
@@ -55,6 +69,34 @@ MEMORY_DIR = Path(__file__).resolve().parents[2] / ".workbuddy" / "memory"
 
 #: 备份子目录名。
 BACKUP_DIRNAME = ".backup-log"
+
+#: 「文本自带时间戳前缀」的检测式（``YYYY-MM-DD HH:MM`` 出现在开头）。
+#: 命中 ⇒ 拒绝：时间只能由本脚本产生（见模块 docstring ``--stamp`` 节）。
+_STAMP_PREFIX_RE = _re.compile(r"^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}")
+
+
+def stamp_line(label: str, text: str, *, now: _dt.datetime | None = None) -> str:
+    """生成带**系统时钟**的日志行：``### [LABEL] YYYY-MM-DD HH:MM:SS +ZZZZ — 内容``。
+
+    **时间恒由本函数读取**；``now`` 形参**仅供测试**注入固定时钟，
+    CLI 路径（:func:`main`）**从不**传它 —— 因此命令行用户无法传入时间。
+
+    拒绝条件（均抛 ``ValueError``）：
+    * ``label`` 为空；
+    * ``text`` 以时间戳开头（防调用方「自带时间」冒充脚本盖章）。
+    """
+    if not label or not label.strip():
+        raise ValueError("--stamp 的标签不得为空")
+    if _STAMP_PREFIX_RE.match(text or ""):
+        raise ValueError(
+            "文本不得以时间戳开头 —— 时间由本脚本读取系统时钟产生，"
+            "调用方不传时间（见 --stamp 说明）"
+        )
+    if now is None:
+        now = _dt.datetime.now().astimezone()
+    ts = now.strftime("%Y-%m-%d %H:%M:%S %z")
+    body = (text or "").strip()
+    return f"### [{label.strip()}] {ts} — {body}"
 
 
 def _native_copy(src, dst) -> None:
@@ -214,6 +256,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--date", default=None, help="目标日期（默认今天）")
     ap.add_argument("--create", action="store_true",
                     help="目标 <date>.md 不存在时新建")
+    ap.add_argument("--stamp", default=None, metavar="LABEL",
+                    help="生成带**系统时钟**的日志行：'### [LABEL] <时钟> — <内容>'。"
+                         "时间由脚本读取，**不接受调用方传入**；文本自带时间戳前缀会被拒绝。")
     args = ap.parse_args(argv)
 
     if args.source is not None:
@@ -224,6 +269,13 @@ def main(argv: list[str] | None = None) -> int:
     else:
         ap.print_help()
         return 1
+
+    if args.stamp is not None:
+        try:
+            text = stamp_line(args.stamp, text)
+        except ValueError as exc:
+            sys.stderr.write(f"[append_log] {exc}\n")
+            return 1
 
     if not text.strip():
         sys.stderr.write("[append_log] 追加内容为空，拒绝\n")
