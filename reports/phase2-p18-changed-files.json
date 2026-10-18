@@ -175,7 +175,7 @@
       "baseline_note": "首次纳入守卫：P18 收尾补充。evidence_status 修订（amended_at/revisions）+ OOS PSR(0)=0.7185 + 守卫 diff（5 处全为新增功能）+ MEMORY 下沉候选 + LLM Agent OOS 开关待办 + +18.29% 事后子集标注。不新增实验。"
     },
     "tests/unit/test_step2_closure_scripts.py": {
-      "sha256": "32ce8089cc20ac1c14681e6cc4b63976dd0b551fe1afb85216404244ee091cad",
+      "sha256": "bf31348b982c27048e9be199a6ba7678d38eed3637f4f8393f278fe1473a67e1",
       "change": "ADDED",
       "reason": "Step 2 收口新增：把「append_log 目标≠来源」与「run_tests 三态退出码以 XML 为准」钉死。二者均由实测缺陷驱动，非「已知问题加测试」。含负向对照：模拟旧实现必红。"
     },
@@ -203,6 +203,18 @@
       "sha256": "6899cc1cc7938c879142f348d6b03fdc223accd10002913f8e1dc1f50a98e4dc",
       "covered_by_hash_guard": false,
       "reason": "P5 新增：诊断报告（验收四条 + 分位数表 + MC 误差量化 + 治理记录；含局限声明）。"
+    },
+    ".workbuddy/skills/governance-guard-driven-implementation/SKILL.md": {
+      "sha256": "1d0caa10f65c4baea3e824907f9a12d798c6b4c4db0795f8bc766e263555d996",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P19 首次纳入守卫（§17：added + covered_by_hash_guard:false，下一轮才正式纳入哈希守卫）。治理技能文档：护栏驱动的实现流程（三分类 / 红线=修改护栏须指令文件中人类明文授权、Agent 不得自行判定 / 登记通道 --add）；2026-10-07 自用户级技能目录移入本仓库路径。"
+    },
+    "scripts/quantlab/refresh_manifest_hashes.py": {
+      "sha256": "3fb86bde5f9ef17d0ba5e8216f15509551d5ff5c9d9bf6e87f766dd72f5b83ea",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P19 首次纳入守卫（§17：added + covered_by_hash_guard:false）。期次清单哈希治理工具：刷新已列条目（--apply，沿用原行尾）+ 显式新增条目（--add，changed/added 双路线：有上期端点=changed、无=added；before 程序化解析；reason 必填）。此前仅见于 §21ter reviewed_exclusions（无哈希），不受哈希守卫监控。"
     }
   },
   "protocol_version_bump": {

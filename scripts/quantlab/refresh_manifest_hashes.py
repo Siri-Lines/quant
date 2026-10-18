@@ -38,23 +38,30 @@
    即此类副作用 —— 已改为**保留原行尾**。
 5. **dry-run 默认**：不加 ``--apply`` 只报告将改动什么（不写盘）。
 
-``--add``（**显式新增条目**：把「已登记文件的当期权改动」写进本期清单）
-------------------------------------------------------------------
-``--add PATH --reason TEXT`` 在**当期**（最新一期）清单的 ``changed`` 块**新增**
-一条：``sha256_before`` = **上期端点**（程序化解析，见下）、``sha256_after`` = 磁盘
-当前哈希、``change`` = ``MODIFIED``、``reason`` = 调用方给出的理由。
+``--add``（**显式新增条目**：`changed` / `added` 两条路线）
+------------------------------------------------------------
+``--add PATH --reason TEXT`` 在**当期**（最新一期）清单**新增**一条 ``PATH`` 的登记。
+**路线由该文件是否存在「上期端点」自动决定**（不新增任何开关）：
 
-* **``--reason`` 必填**：理由不得为空（否则退出码 1）。理由就是「为什么这个已登记
-  文件在本轮被改」的可审计记录；不写理由 = 无授权证据。
-* **``sha256_before`` 程序化解析**：取该文件在**早于本期**的最近一期清单中声明的
-  「变更后」值（``changed`` 的 ``sha256_after``，或 ``added`` 的
-  ``sha256_after``/``sha256``），语义与守卫 ``_prev_endpoint_hash`` **一致**；
-  均无 ⇒ **拒绝**（该文件属「首次纳入守卫」§17，应登记到 ``added`` 块，
-  **不适用** ``--add``）。**禁止手抄 before** —— 手抄错一个字符就断链。
-* **已在清单中的路径** ⇒ **拒绝**（幂等保护；已列条目的哈希刷新请走 ``--refresh``
-  的 ``--apply``，不要重复新增）。
-* **打印新增条目**（before/after 摘要 + 理由），``--apply`` 才写盘；写盘经
-  ``assert_writable(intent="AUTHORIZED_CURRENT_ROUND")`` 且**强制 LF**。
+* **有上期端点** ⇒ ``changed`` 块：``sha256_before`` = **上期端点**（程序化解析，
+  见下）、``sha256_after`` = 磁盘当前哈希、``change = MODIFIED``。
+  **语义与引入 ``added`` 路线之前逐项一致**。
+* **无上期端点**（**首次纳入守卫**，§17）⇒ ``added`` 块：``sha256`` = 磁盘当前哈希、
+  ``covered_by_hash_guard = false``、``change = ADDED`` —— 只是「登记在案」，
+  **下一轮**才正式纳入哈希守卫的参数化列表。
+
+两条路线共同约束：
+
+* **``--reason`` 必填**：理由不得为空（否则退出码 1）。理由就是「这个文件为什么在
+  本轮被改 / 被纳入」的可审计记录；不写理由 = 无授权证据。
+* **``sha256_before`` 程序化解析**（仅 ``changed`` 路线）：取该文件在**早于本期**的
+  最近一期清单中声明的「变更后」值（``changed`` 的 ``sha256_after``，或 ``added`` 的
+  ``sha256_after``/``sha256``），语义与守卫 ``_prev_endpoint_hash`` **一致**。
+  **禁止手抄 before** —— 手抄错一个字符就断链。
+* **已在清单中的路径** ⇒ **拒绝**（幂等保护；已列条目的哈希刷新请走
+  ``--apply``，不要重复新增）。
+* **打印新增条目**（区块标签 + 哈希摘要 + 理由），``--apply`` 才写盘；写盘经
+  ``assert_writable(intent="AUTHORIZED_CURRENT_ROUND")`` 且**沿用原文件行尾**。
 * 同样受「只动最新一期」保护：对历史期 ``--add`` 需显式 ``--allow-historical``。
 * **此后禁止用一次性脚本或手工编辑清单来新增条目** —— 唯一通道是本命令。
 
@@ -70,7 +77,7 @@
 * **刷新**（``--apply``）只改 ``sha256_after`` / ``sha256`` 两个键；其余字段
   （``reason`` / ``change`` / ``baseline_note`` …）**逐字节不动**。
 * **刷新不新增、不删除条目、不改块结构**；新增条目只能由 ``--add`` **显式**完成
-  （点名路径 + 理由，before 取上期端点）。
+  （点名路径 + 理由；有上期端点 ⇒ ``changed``，无 ⇒ ``added`` + `covered_by_hash_guard:false`）。
 * **禁止**在未显式 ``--allow-historical`` 时刷历史期。
 * 写盘经 ``assert_writable(intent=AUTHORIZED_CURRENT_ROUND)`` 过门后**沿用原文件
   行尾**写（``newline=""`` + 手工落 EOL）—— **既不**强制 LF，**也不**让 Windows
@@ -79,7 +86,7 @@
 退出码
 ------
 ``0``   一致（或 --apply 成功 / --add 成功）
-``1``   错误（清单缺失/解析失败/参数非法/--add 缺理由/--add 无上期端点）
+``1``   错误（清单缺失/解析失败/参数非法/--add 缺理由/--add 目标文件不存在）
 ``2``   拒绝危险操作（未确认刷历史期 / 对 --all 做 apply / --add 与 --all 同用）
 ``3``   --check 发现陈旧条目
 """
@@ -203,17 +210,25 @@ def prev_endpoint(rel: str, *, before_filename: str) -> tuple[str | None, str]:
     return None, "MISS"
 
 
-def add_entry(path: Path, doc: dict, rel: str, reason: str) -> dict:
-    """在 ``doc``（目标清单）的 ``changed`` 块**新增**一条 ``rel`` 的改动登记。
+def add_entry(path: Path, doc: dict, rel: str, reason: str) -> tuple[str, dict]:
+    """在 ``doc``（目标清单）**新增**一条 ``rel`` 的登记，返回 ``(区块名, 条目)``。
 
-    ``sha256_before`` = 上期端点（:func:`prev_endpoint`，程序化解析、不手抄）；
-    ``sha256_after`` = 磁盘当前哈希。**只改内存中的 ``doc``，不写盘**；
-    返回新增条目（供打印/测试）。
+    路线由**是否存在上期端点**自动决定（不新增任何开关）：
+
+    * **有上期端点** ⇒ ``changed`` 块：
+      ``sha256_before`` = 上期端点（:func:`prev_endpoint`，程序化解析、不手抄）、
+      ``sha256_after`` = 磁盘当前哈希、``change = "MODIFIED"``。
+      **与引入 ``added`` 路线之前的语义逐项一致。**
+    * **无上期端点**（**首次纳入守卫**，§17）⇒ ``added`` 块：
+      ``sha256`` = 磁盘当前哈希、``covered_by_hash_guard = False``、
+      ``change = "ADDED"`` —— 「登记在案」，**下一轮**才正式纳入守卫的参数化列表。
+
+    两条路线都要求 ``reason`` 非空。**只改内存中的 ``doc``，不写盘**。
 
     失败抛异常（调用方转退出码）：
       * ``FileNotFoundError``：``rel`` 不在磁盘上；
-      * ``ValueError``：``rel`` 已在 ``changed``/``added`` 中（幂等保护），
-        或 ``rel`` 无任何上期端点（属「首次纳入」§17，不适用 ``--add``）。
+      * ``ValueError``：``reason`` 为空，或 ``rel`` 已在 ``changed``/``added`` 中
+        （幂等保护）。
     """
     if not reason or not reason.strip():
         raise ValueError("--reason 理由不得为空")
@@ -226,21 +241,26 @@ def add_entry(path: Path, doc: dict, rel: str, reason: str) -> dict:
                 f"{rel} 已在该清单的 {block} 块中（幂等保护）—— "
                 f"已列条目的哈希刷新请用 --apply（不要重复新增）"
             )
-    before, src = prev_endpoint(rel, before_filename=path.name)
-    if not before:
-        raise ValueError(
-            f"{rel} 在任何更早清单中都没有「变更后」端点 —— "
-            f"属「首次纳入守卫」（§17：added + covered_by_hash_guard:false），"
-            f"**不适用 --add**（本命令只登记「已登记文件的当期权改动」）"
-        )
+    disk = _sha256_of(rel)
+    before, _src = prev_endpoint(rel, before_filename=path.name)
+    if before:
+        rec = {
+            BEFORE_KEY: before,
+            "sha256_after": disk,
+            "change": "MODIFIED",
+            "reason": reason.strip(),
+        }
+        doc.setdefault("changed", {})[rel] = rec
+        return "changed", rec
+    # 无上期端点 ⇒ 首次纳入（§17）：只登记，不当轮纳入守卫参数化列表。
     rec = {
-        BEFORE_KEY: before,
-        "sha256_after": _sha256_of(rel),
-        "change": "MODIFIED",
+        "sha256": disk,
+        "covered_by_hash_guard": False,
+        "change": "ADDED",
         "reason": reason.strip(),
     }
-    doc.setdefault("changed", {})[rel] = rec
-    return rec
+    doc.setdefault("added", {})[rel] = rec
+    return "added", rec
 
 
 
@@ -384,8 +404,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", action="append", default=[],
                     help="直接指定清单路径（可重复；覆盖 --phase）")
     ap.add_argument("--add", action="append", default=[], metavar="PATH",
-                    help="在**当期权**清单的 changed 块**新增**条目（可重复）。"
-                         "before=上期端点（程序化解析）、after=磁盘哈希；"
+                    help="在**当期权**清单**新增**条目（可重复）。路线自动：有上期端点 ⇒ "
+                         "changed（before=上期端点、after=磁盘）；无 ⇒ added"
+                         "（sha256=磁盘、covered_by_hash_guard=false）。"
                          "必须同时给出 --reason。默认 dry-run，--apply 才写盘。")
     ap.add_argument("--reason", default=None,
                     help="--add 的**理由**（必填，写入条目；缺则拒绝）。")
@@ -443,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    # ---- --add：在当期清单新增条目（before=上期端点、after=磁盘）----
+    # ---- --add：在当期清单新增条目（路线由「有无上期端点」自动决定）----
     if args.add:
         if len(paths) != 1:
             sys.stderr.write("[refresh] 拒绝：--add 需恰好一个目标清单（用 --phase 指定）\n")
@@ -458,17 +479,23 @@ def main(argv: list[str] | None = None) -> int:
             sys.stderr.write(f"[refresh] 解析失败 {p}: {exc}\n")
             return 1
         try:
-            added = [(rel.replace("\\", "/"),
-                      add_entry(p, doc, rel.replace("\\", "/"), args.reason))
-                     for rel in args.add]
+            entries = []
+            for rel in args.add:
+                rel_norm = rel.replace("\\", "/")
+                block, rec = add_entry(p, doc, rel_norm, args.reason)
+                entries.append((block, rel_norm, rec))
         except (ValueError, FileNotFoundError) as exc:
             sys.stderr.write(f"[refresh] --add 失败：{exc}\n")
             return 1
         tag = "已新增" if args.apply else "将新增"
-        for rel_norm, rec in added:
-            print(f"[refresh] {tag} [changed] {rel_norm}")
-            print(f"        sha256_before: {rec[BEFORE_KEY][:16]}…  (上期端点)")
-            print(f"        sha256_after : {rec['sha256_after'][:16]}…  (磁盘)")
+        for block, rel_norm, rec in entries:
+            print(f"[refresh] {tag} [{block}] {rel_norm}")
+            if block == "changed":
+                print(f"        sha256_before: {rec[BEFORE_KEY][:16]}…  (上期端点)")
+                print(f"        sha256_after : {rec['sha256_after'][:16]}…  (磁盘)")
+            else:
+                print(f"        sha256       : {rec['sha256'][:16]}…  (磁盘)")
+                print("        covered_by_hash_guard: false  (首次纳入；下一轮才正式纳入守卫)")
             print(f"        reason: {rec['reason']}")
         if not args.apply:
             print("[refresh] dry-run：未写盘（加 --apply 生效）")

@@ -467,3 +467,52 @@ test_no_phase2_features_were_implemented`）：Phase 2 组件名（`monte_carlo`
 ### 协议版本现状
 - `1.0.11` → **`1.0.12`**（P16，新增 §21sexies / §21septies）；
   当前见协议文件头 `protocol_version`。
+
+---
+
+## P19 — 登记通道补洞 + 资金费率设计（2026-10-18，只读设计轮）
+
+### C1 `--add` 的 `added` 路线（已实现）
+- 路线由「有无上期端点」**自动**决定，**零新增 CLI 选项**：
+  有 ⇒ `changed{sha256_before,sha256_after,change:MODIFIED,reason}`；
+  无 ⇒ `added{sha256,covered_by_hash_guard:false,change:ADDED,reason}`。
+- `add_entry()` 返回 `(block, rec)`；`changed` 路线 before 解析逻辑**一行未动**。
+- 测试 `tests/unit/test_step2_closure_scripts.py` **36 passed / 0 fail**。
+
+### C2 登记结果（`--add` 2 条 + `--apply` 刷新 1 条）
+- `SKILL.md`（治理技能）`sha256=1d0caa10…` → `added`，`covered_by_hash_guard:false`。
+- `refresh_manifest_hashes.py` `sha256=3fb86bde…` → `added`，`covered_by_hash_guard:false`。
+- `tests/unit/test_step2_closure_scripts.py` `32ce8089… → bf31348b…`：**`--add` 被幂等保护拒绝**
+  （已在 P18 `added` 中、且 `prev_endpoint` 排除目标期 ⇒ 无上期端点）⇒ 走 **`--apply` 刷新**。
+  ⇒ **刷新通道无 `reason` 字段**，该条「为什么改」只能靠报告/日志代偿（缺口，见下）。
+- 写盘影响：`13 insertions / 1 deletion`，`297 CRLF / 0 裸 LF`（行尾沿用）。
+- 收尾 `--check` = **一致，陈旧 0 条**；`--all --check` 历史期合计 77 条陈旧（属预期）。
+
+### C3 `monte_carlo` 移出 §11 禁止清单 — 授权追认（2026-10-18）
+- 仓库内**无**用户明文授权：任务书 `phase2-p5-monte-carlo-order.md` 通篇无
+  「移除 monte_carlo / 改禁止清单 / §11」；`2026-10-04.md` 指令开始行无相关内容；
+  `2026-10-05.md` 的「§11授权修订」是 **Agent 自写日志**，不构成授权证据；
+  历史会话检索 0 条。
+- ⇒ 用户于 P19 会话内**追认**：「当时确实授权过」。
+- **具体理由用户未提供，留空待补；Agent 不代拟**（否则又成「自证式 RATIFIED」）。
+
+### D2 资金费率量级（**IS_Train only，探针数据未入 RAW，不可复现**）
+- 回归验证：`total_return = 0.7116643`（P18 记录 0.7117）✅；`cost = 0.0345000`。
+- 多头付 `+0.0707344` / 空头收 `+0.0741569` / **净 `−0.0034224`（净收入）**；
+  含 funding `total_return = 0.7175790`，**Δ = +0.83%**。
+- 毛资金流 `0.1448913` = **fees+slippage 的 4.20 倍**；净/毛 = **−2.36%**。
+- 季度：`+0.0043 / +0.0002 / −0.0033 / +0.0015 / +0.0007`（4/5 正），**t=0.56（n=5）**。
+- **净额是两条 ~0.072 腿的残差**（多空名义各 1274.50，完全对称）⇒ 压力测试下从
+  `−5.64%` 摆到 `+9.46%`（多头侧费率回归均值 ⇒ 净成本 `+0.0367` = 总收益 +5.15%）。
+  ⇒ **「净额≈0 ⇒ 资金费率可忽略」是错误推论。**
+- 40 符号：**34 个 8h（00/08/16）+ 6 个 4h（六点全有：1000BONK/BIGTIME/MEME/ORDI/TIA/TRB）**，
+  覆盖率各 100%、无缺口；`fundingTime` 有 **437 条带 +1ms 偏移**，须 `floor("h")` 归一。
+
+### 本轮发现的守卫缺口（**未修**）
+1. P18 清单里 `configs/universe-pit.yaml` **同时在 `changed` 与 `added`**，`changed`
+   条目 `before==after`、`change:"无"`（P14-D2 指纹），`--check` **静默**。
+2. `configs/wf_config.yaml`（唯一成本配置来源）、`scripts/quantlab/walk_forward.py`、
+   `scripts/split_engine.py`、`data/config.yaml` **均不在任何清单** ⇒ 零守卫报警。
+3. **`--apply` 刷新通道无 `reason`**：已登记文件的哈希可被无理由改动、不留痕。
+4. `--check` 不检测「磁盘存在但完全未登记」的文件 ⇒ 新文件可永久游离。
+5. 根目录 `_*.xml` 实际 **26 个**（用户口径 24），全部 gitignore，本轮未动未删。

@@ -152,7 +152,9 @@ def test_stamp_cli_rejects_self_supplied_timestamp(memdir):
 
 
 # ----------------------------------------------------------------------
-# refresh_manifest_hashes --add：显式新增条目（before=上期端点，程序化解析）
+# refresh_manifest_hashes --add：显式新增条目
+#   有上期端点 ⇒ changed（before=上期端点，程序化解析）
+#   无上期端点 ⇒ added（首次纳入 §17：sha256=磁盘、covered_by_hash_guard=false）
 # ----------------------------------------------------------------------
 
 _P17 = "phase2-p17-changed-files.json"
@@ -194,15 +196,18 @@ def _load(root: Path, name: str) -> dict:
     return json.loads((root / "reports" / name).read_text(encoding="utf-8"))
 
 
-def test_add_entry_uses_prev_endpoint_and_disk_hash(manifest_ws):
-    """``sha256_before`` = **上期端点**（程序化解析，不手抄）；after = 磁盘哈希。"""
+def test_add_entry_changed_route_uses_prev_endpoint_and_disk_hash(manifest_ws):
+    """**changed 路线回归**：``sha256_before`` = 上期端点（程序化、不手抄）；after = 磁盘。"""
     root, rel, p17_endpoint = manifest_ws
     doc = _load(root, _P18)
-    rec = rmh.add_entry(root / "reports" / _P18, doc, rel, "本轮因 X 改了它")
+    block, rec = rmh.add_entry(root / "reports" / _P18, doc, rel, "本轮因 X 改了它")
+    assert block == "changed", "有上期端点 ⇒ 必须仍走 changed 路线（语义不得变）"
+    assert set(rec) == {"sha256_before", "sha256_after", "change", "reason"}
     assert rec["sha256_before"] == p17_endpoint            # 来自 P17，而非手抄
     assert rec["sha256_after"] == rmh._sha256_of(rel)      # 磁盘实时
     assert rec["change"] == "MODIFIED" and rec["reason"] == "本轮因 X 改了它"
     assert doc["changed"][rel] == rec                      # 已写入内存 doc
+    assert "added" not in doc or rel not in doc["added"]
 
 
 def test_add_entry_is_pure_and_rejects_empty_reason(manifest_ws):
@@ -223,13 +228,44 @@ def test_add_entry_rejects_already_listed(manifest_ws):
         rmh.add_entry(root / "reports" / _P18, doc, rel, "r")
 
 
-def test_add_entry_rejects_file_without_prev_endpoint(manifest_ws):
-    """无任何上期端点 ⇒ 属「首次纳入」（§17），``--add`` 必须拒绝（不猜 before）。"""
+def test_add_entry_added_route_format(manifest_ws):
+    """**added 路线（首次纳入，§17）**：无上期端点 ⇒ 写 added，标 covered_by_hash_guard:false。
+
+    条目形状必须恰好是 ``{sha256, covered_by_hash_guard, change, reason}``：
+    **没有** ``sha256_before``（不猜端点），``sha256`` = 磁盘实时值。
+    """
     root, _rel, _ = manifest_ws
     new_rel = "scripts/pkg/brand_new.py"
     (root / new_rel).write_text("y = 2\n", encoding="utf-8")
+    doc = _load(root, _P18)
+    block, rec = rmh.add_entry(root / "reports" / _P18, doc, new_rel, "首次纳入")
+    assert block == "added"
+    assert set(rec) == {"sha256", "covered_by_hash_guard", "change", "reason"}
+    assert rec["covered_by_hash_guard"] is False, "必须显式为 False（下一轮才纳入守卫）"
+    assert rec["sha256"] == rmh._sha256_of(new_rel)
+    assert rec["change"] == "ADDED" and rec["reason"] == "首次纳入"
+    assert doc["added"][new_rel] == rec
+    assert new_rel not in (doc.get("changed") or {}), "首次纳入不得混进 changed"
+
+
+def test_add_entry_added_route_still_requires_reason(manifest_ws):
+    """added 路线同样**理由必填**（不因路线不同而放宽）。"""
+    root, _rel, _ = manifest_ws
+    new_rel = "scripts/pkg/brand_new2.py"
+    (root / new_rel).write_text("y = 2\n", encoding="utf-8")
     with pytest.raises(ValueError):
-        rmh.add_entry(root / "reports" / _P18, _load(root, _P18), new_rel, "r")
+        rmh.add_entry(root / "reports" / _P18, _load(root, _P18), new_rel, "  ")
+
+
+def test_add_entry_added_route_rejects_already_listed(manifest_ws):
+    """added 路线同样受幂等保护。"""
+    root, _rel, _ = manifest_ws
+    new_rel = "scripts/pkg/brand_new3.py"
+    (root / new_rel).write_text("y = 2\n", encoding="utf-8")
+    doc = _load(root, _P18)
+    doc["added"][new_rel] = {"sha256": "d" * 64}
+    with pytest.raises(ValueError):
+        rmh.add_entry(root / "reports" / _P18, doc, new_rel, "r")
 
 
 def test_add_entry_rejects_missing_file(manifest_ws):
@@ -288,6 +324,37 @@ def test_add_cli_dry_run_does_not_write(manifest_ws, capsys):
     assert rc == 0 and "将新增" in out
     assert "上期端点" in out and p17_endpoint[:16] in out
     assert (root / "reports" / _P18).read_bytes() == before_bytes, "dry-run 不得写盘"
+
+
+def test_add_cli_added_route_dry_run_does_not_write(manifest_ws, capsys):
+    """**added 路线 dry-run**：打印 ``[added]`` + ``covered_by_hash_guard: false``，不写盘。"""
+    root, _rel, _ = manifest_ws
+    new_rel = "scripts/pkg/fresh.py"
+    (root / new_rel).write_text("v = 1\n", encoding="utf-8")
+    before_bytes = (root / "reports" / _P18).read_bytes()
+    rc = rmh.main(["--add", new_rel, "--reason", "首次纳入", "--phase", "P18"])
+    out = capsys.readouterr().out
+    assert rc == 0 and "将新增 [added]" in out
+    assert "covered_by_hash_guard: false" in out
+    assert new_rel in out
+    assert (root / "reports" / _P18).read_bytes() == before_bytes, "dry-run 不得写盘"
+
+
+def test_add_cli_added_route_apply_writes_entry_and_preserves_eol(manifest_ws, capsys):
+    """**added 路线 --apply**：条目落进 ``added`` 块，行尾沿用原文件（CRLF 保留）。"""
+    root, _rel, _ = manifest_ws
+    new_rel = "scripts/pkg/fresh2.py"
+    (root / new_rel).write_text("v = 2\n", encoding="utf-8")
+    rc = rmh.main(["--add", new_rel, "--reason", "首次纳入",
+                   "--phase", "P18", "--apply"])
+    assert rc == 0 and "已新增 [added]" in capsys.readouterr().out
+    raw = (root / "reports" / _P18).read_bytes()
+    assert raw.count(b"\n") == raw.count(b"\r\n") > 0, "CRLF 未被保留（出现裸 LF）"
+    doc = _load(root, _P18)
+    rec = doc["added"][new_rel]
+    assert rec["covered_by_hash_guard"] is False
+    assert rec["sha256"] == rmh._sha256_of(new_rel)
+    assert new_rel not in (doc.get("changed") or {})
 
 
 def test_add_cli_apply_writes_entry_and_preserves_eol(manifest_ws, capsys):
