@@ -111,6 +111,12 @@
       "sha256_after": "c49c3d50962331d320dd06ed547eb92d153981f26be9039c2195a31b62f95f15",
       "change": "MODIFIED",
       "reason": "P5 授权修订（任务书 reports/phase2-p5-monte-carlo-order.md）：§11 禁止清单移除 monte_carlo（显式授权 Monte Carlo 基础设施 —— 稳健性诊断，不是 trial、不写台账、不碰 OOS、不设通过门槛），与 2026-09-23 DSR 先例同构。其余 Phase 2 组件仍然禁止。"
+    },
+    "scripts/quantlab/strategies/cross_sectional.py": {
+      "sha256_before": "8bb23bedf05aceaedd19e955a4278a56eeb87b1f5304fc404b7a07f88434ab81",
+      "sha256_after": "dc5c4228a0f5fe2f9fd37d8174f7b5149739c01c8bd77c3ddb5438370ea05333",
+      "change": "MODIFIED",
+      "reason": "P20 资金费率成本项实现：事件式对齐 + 有符号权重 w·rate；funding=None 时不参与运算（逐位复现 P18 口径 0.7116643）；不 ffill、不 /8；索引一致性守卫先于 reindex"
     }
   },
   "added": {
@@ -205,7 +211,7 @@
       "reason": "P5 新增：诊断报告（验收四条 + 分位数表 + MC 误差量化 + 治理记录；含局限声明）。"
     },
     ".workbuddy/skills/governance-guard-driven-implementation/SKILL.md": {
-      "sha256": "1d0caa10f65c4baea3e824907f9a12d798c6b4c4db0795f8bc766e263555d996",
+      "sha256": "e10d08787604d917380fd9e342e4cd7d5fc2053b94ec971799736ec5f7aecfb1",
       "covered_by_hash_guard": false,
       "change": "ADDED",
       "reason": "P19 首次纳入守卫（§17：added + covered_by_hash_guard:false，下一轮才正式纳入哈希守卫）。治理技能文档：护栏驱动的实现流程（三分类 / 红线=修改护栏须指令文件中人类明文授权、Agent 不得自行判定 / 登记通道 --add）；2026-10-07 自用户级技能目录移入本仓库路径。"
@@ -215,6 +221,36 @@
       "covered_by_hash_guard": false,
       "change": "ADDED",
       "reason": "P19 首次纳入守卫（§17：added + covered_by_hash_guard:false）。期次清单哈希治理工具：刷新已列条目（--apply，沿用原行尾）+ 显式新增条目（--add，changed/added 双路线：有上期端点=changed、无=added；before 程序化解析；reason 必填）。此前仅见于 §21ter reviewed_exclusions（无哈希），不受哈希守卫监控。"
+    },
+    "data/config.yaml": {
+      "sha256": "3280edd4cbba71475e5b6958b1916c976965496bc625a680119c709d88d39d84",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "成本/切分配置首次纳入守卫,资金费率实现的前置"
+    },
+    "scripts/quantlab/funding.py": {
+      "sha256": "177457fe1376145c816fde3cf904a0b029cb57bd27e6d074ea9cfe29f28b4cf9",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P20 资金费率成本项新增：对齐/下载/只读网格/验收测试（§17 首次纳入，下一轮正式纳入守卫）"
+    },
+    "scripts/download_funding.py": {
+      "sha256": "bfa36ef22feeecac3d1378d91a1730c5ed45f26c21d0a4338a3f2f39e9283706",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P20 资金费率成本项新增：对齐/下载/只读网格/验收测试（§17 首次纳入，下一轮正式纳入守卫）"
+    },
+    "scripts/run_funding_regression_grid.py": {
+      "sha256": "6421a7ff752eaebd17938b7ca3c88b4da41c69f1502f7fb96f07f8b1f622f9cd",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P20 资金费率成本项新增：对齐/下载/只读网格/验收测试（§17 首次纳入，下一轮正式纳入守卫）"
+    },
+    "tests/unit/test_p20_funding.py": {
+      "sha256": "9bb940e563cb80efadee81aad753410bbbb13e894e5d3ac035b59aec8aa20a29",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P20 资金费率成本项新增：对齐/下载/只读网格/验收测试（§17 首次纳入，下一轮正式纳入守卫）"
     }
   },
   "protocol_version_bump": {

@@ -51,7 +51,12 @@
 --------
 按既有 ``costs``（``fees=0.001`` / ``slippage=0.0005``），在**权重发生变化**的
 bar 上按 ``Σ_i |Δw_i|`` 扣单边成本（双换手 = 多空各换一半时成本正确翻倍）。
-**不含 funding**（P15 明确不做）。
+
+**funding（P20 新增，可选、默认关闭）**：传 ``funding_rates=None`` 时**完全不计算**
+资金费率，逐位复现 P18 口径；传入已对齐矩阵时按
+``funding_cost_t = Σ_i w_{i,t} * rate_{i,t}`` 计入（``w`` 有符号 ⇒ 多头付、空头收）。
+事件式对齐、``floor("h")`` 归一、4h/8h 混排、缺口硬失败均由
+:mod:`quantlab.funding` 负责；**本模块不做 ffill、不做 /8**。
 """
 
 from __future__ import annotations
@@ -301,6 +306,26 @@ def _group_weights(
 # ======================================================================
 
 
+def _as_aligned_funding(
+    funding_rates: pd.DataFrame,
+    index: pd.Index,
+    columns: pd.Index,
+) -> pd.DataFrame:
+    """把调用方给的费率矩阵**校验**成与 bar 栅格逐位一致（不做任何重排）。
+
+    ``reindex`` 会**静默重排/补 NaN**，所以索引一致性守卫必须在它之前 ——
+    这里干脆**不 reindex**：形状不符就报错，让上游（``funding.align_to_bars``）负责对齐。
+    """
+    fr = pd.DataFrame(funding_rates, dtype="float64")
+    if not fr.index.equals(pd.Index(index)):
+        raise ValueError("funding_rates 与 bar 索引不一致 —— 拒绝静默重排（先经 align_to_bars）")
+    if list(fr.columns) != list(columns):
+        raise ValueError("funding_rates 的列（标的）与 close_wide 不一致")
+    if bool(fr.isna().to_numpy().any()):
+        raise ValueError("funding_rates 含缺失值 —— 须先经 align_to_bars 填补结构性 0")
+    return fr
+
+
 def signals_to_equity(
     close_wide: pd.DataFrame,
     target_weights: pd.DataFrame,
@@ -308,6 +333,7 @@ def signals_to_equity(
     starting_capital: float,
     fees: float = 0.0,
     slippage: float = 0.0,
+    funding_rates: pd.DataFrame | None = None,
 ) -> tuple[pd.Series, pd.DataFrame, dict[str, Any]]:
     """把**目标权重矩阵**转成**组合权益曲线**（多空组合坍缩成一条曲线）。
 
@@ -317,8 +343,18 @@ def signals_to_equity(
     - ``r_{i,t} = close_{i,t}/close_{i,t-1} - 1``；
     - ``gross_pnl_t = Σ_i weights_held_{i,t} * r_{i,t}``；
     - ``cost_t = Σ_i |weights_held_{i,t} - weights_held_{i,t-1}| * (fees + slippage)``；
-    - ``pnl_t = gross_pnl_t - cost_t``；``equity_t = equity_{t-1} * (1 + pnl_t)``，
+    - ``funding_cost_t = Σ_i weights_held_{i,t} * funding_rate_{i,t}``（**仅当**传入
+      ``funding_rates``；``w`` 有符号 ⇒ 正 = 付出、负 = 收入）；
+    - ``pnl_t = gross_pnl_t - cost_t - funding_cost_t``；``equity_t = equity_{t-1} * (1 + pnl_t)``，
       ``equity_0 = starting_capital``。
+
+    ``funding_rates``
+    -----------------
+    已对齐到**本 bar 栅格**的费率矩阵（index/columns 必须与 ``close_wide`` 逐位一致，
+    ``0.0`` 表示该小时结构性无结算）。对齐与缺口校验在
+    :func:`quantlab.funding.align_to_bars` 完成 —— **本函数不做 ffill、不做 /8**。
+
+    ``None`` ⇒ **完全不计算 funding**（不写 ``- 0.0``），保证关闭时逐位复现旧口径。
 
     首 bar：``weights_held_0 = 0``、``r_0 = 0`` ⇒ 权益 = 初始资金（保守，无未来函数）。
     """
@@ -339,6 +375,9 @@ def signals_to_equity(
     cost = turnover * (float(fees) + float(slippage))
 
     pnl = gross_pnl - cost
+    if funding_rates is not None:
+        fr = _as_aligned_funding(funding_rates, c.index, c.columns)
+        pnl = pnl - (w * fr).sum(axis=1)
     gross = (1.0 + pnl).cumprod()
     equity = (gross * float(starting_capital)).rename("equity")
 
@@ -365,11 +404,13 @@ def bar_returns(
     *,
     fees: float = 0.0,
     slippage: float = 0.0,
+    funding_rates: pd.DataFrame | None = None,
 ) -> pd.Series:
     """组合**逐 bar 收益**序列（DSR 的输入序列）。
 
     与 :func:`signals_to_equity` 用**同一套**权重 / 成本口径，保证
     「Sharpe / 收益序列 / 样本量」三者同源（DSR 输入可信的前提）。
+    ``funding_rates`` 语义与 :func:`signals_to_equity` 完全一致（``None`` = 不计）。
     """
     c = pd.DataFrame(close_wide, dtype="float64")
     tw = pd.DataFrame(target_weights, dtype="float64").reindex(
@@ -380,6 +421,9 @@ def bar_returns(
     gross_pnl = (w * rets).sum(axis=1)
     turnover = (w - w.shift(1).fillna(0.0)).abs().sum(axis=1)
     pnl = gross_pnl - turnover * (float(fees) + float(slippage))
+    if funding_rates is not None:
+        fr = _as_aligned_funding(funding_rates, c.index, c.columns)
+        pnl = pnl - (w * fr).sum(axis=1)
     return pnl.rename("strategy_bar_return")
 
 
@@ -390,8 +434,9 @@ def build_equity_for_segment(
     starting_capital: float,
     fees: float = 0.0,
     slippage: float = 0.0,
+    funding_rates: pd.DataFrame | None = None,
 ) -> tuple[pd.Series, pd.DataFrame, dict[str, Any]]:
-    """便捷组合：``close_wide`` -> 目标权重 -> 真实权益（含 warm-up）。"""
+    """便捷组合：``close_wide`` -> 目标权重 -> 真实权益（含 warm-up + 可选 funding）。"""
     tw = build_target_weights(close_wide, params)
     return signals_to_equity(
         close_wide,
@@ -399,4 +444,5 @@ def build_equity_for_segment(
         starting_capital=starting_capital,
         fees=fees,
         slippage=slippage,
+        funding_rates=funding_rates,
     )

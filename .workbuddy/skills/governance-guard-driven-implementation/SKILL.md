@@ -84,14 +84,17 @@ PYTHONPATH=scripts ./vbt/.venv/Scripts/python.exe scripts/quantlab/run_tests.py 
   **哈希由脚本计算，绝不手抄字符。**
 - **新条目**（refresh 的刷新动作**不会**替你加，这是它的安全设计）：用**同一个脚本**的
   显式命令 **`--add PATH --reason TEXT`** —— 禁止一次性脚本、禁止手工编辑清单。
-  - `sha256_before` = **上期端点**（脚本**程序化解析**：取该文件在**早于本期**的最近一期清单
-    中声明的「变更后」值，语义同守卫 `_prev_endpoint_hash`；无 ⇒ 拒绝）；
-  - `sha256_after` = 磁盘**实时**计算；
+  - **走哪条路线由脚本自动判定，调用方不需要指定**：
+    - 该文件**有**「早于本期」的上期端点 ⇒ 记 **`changed`**：
+      `sha256_before` = **上期端点**（脚本**程序化解析**：取该文件在**早于本期**的最近一期
+      清单中声明的「变更后」值，语义同守卫 `_prev_endpoint_hash`），
+      `sha256_after` = 磁盘**实时**计算；
+    - 该文件**无**任何上期端点（真·首次纳入）⇒ 记 **`added`**：
+      `sha256` = 磁盘实时值、`covered_by_hash_guard: false`，
+      **下一轮**才正式纳入守卫。**没有端点也照样走 `--add`，不存在「无端点 ⇒ 拒绝」。**
   - `--reason` **必填**（写明授权来源 / 改动性质）；
   - 默认 dry-run（打印「将新增」），`--apply` 才写盘；写盘过
     `assert_writable(<清单路径>, intent="AUTHORIZED_CURRENT_ROUND")` 且**强制 LF**；
-  - 属「首次纳入守卫」的新文件（无任何上期端点）**不适用** `--add` ⇒ 走 §17：
-    在 `added` 块记 `covered_by_hash_guard: false`，**下一轮**才正式纳入。
 - **动态产物不登记**（每次运行都会变的 JSON/报告 ⇒ 登记即刻陈旧）。
 - **静态报告**可登记（内容确定后才登记）。
 
