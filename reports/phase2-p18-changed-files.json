@@ -251,6 +251,18 @@
       "covered_by_hash_guard": false,
       "change": "ADDED",
       "reason": "P20 资金费率成本项新增：对齐/下载/只读网格/验收测试（§17 首次纳入，下一轮正式纳入守卫）"
+    },
+    "scripts/quantlab/calibration.py": {
+      "sha256": "75e72b7616c423a6d76a859e52a9e120e74d967377286cd55214f5b3c7ce7907",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P21 标定引擎与驱动脚本（新增，无上期端点 => added；仅标定用途，不注册 trial、不改门槛）"
+    },
+    "scripts/run_p21_calibration.py": {
+      "sha256": "ca87f7564c517c9308311bb79705d0ccd0d026bf69c40d48b5074cc577b13368",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P21 标定引擎与驱动脚本（新增，无上期端点 => added；仅标定用途，不注册 trial、不改门槛）"
     }
   },
   "protocol_version_bump": {

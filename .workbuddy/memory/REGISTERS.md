@@ -501,6 +501,11 @@ test_no_phase2_features_were_implemented`）：Phase 2 组件名（`monte_carlo`
   ⇒ 本追认目前**只有「有授权」这一事实，没有「为什么」**；待用户补填后追加一行
   （只追加，不改本条）。
 - **具体理由未提供；Agent 不代拟**（否则又成「自证式 RATIFIED」）。
+- **理由（用户原话，P21 A2 原样写入，未改写、未补充）**：
+  > 【我忘记了】
+- ⇒ 该行是用户对上述「为什么移除 `monte_carlo`、依据什么」的**正式回答**；
+  上方占位符行（本小节第 3 条）按要求**保持原样、未改动**。
+  Agent 未代拟、未展开、未评价。
 
 ### C2 第 3 条补记（经 `--apply` 刷新、未带 reason）
 - **刷新对象**：`tests/unit/test_step2_closure_scripts.py`（P18 `added` 块中的已列条目）。
