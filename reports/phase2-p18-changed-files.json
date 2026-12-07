@@ -263,6 +263,36 @@
       "covered_by_hash_guard": false,
       "change": "ADDED",
       "reason": "P21 标定引擎与驱动脚本（新增，无上期端点 => added；仅标定用途，不注册 trial、不改门槛）"
+    },
+    "scripts/quantlab/power.py": {
+      "sha256": "40ec75e2856487e62241d59f710a8f0f39176a18be5b258fc9c3c724dd82c80b",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P22：新增 A 节只读调查脚本、B 节功效引擎与驱动、以及两份产出（报告 + exchangeInfo 快照）。全部为新增文件，无既有条目改动。"
+    },
+    "scripts/run_p22_power.py": {
+      "sha256": "52c11a70a9a4088a21946fac9f619d5a77b3dca293ce1cd9eab383ebb9610cc8",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P22：新增 A 节只读调查脚本、B 节功效引擎与驱动、以及两份产出（报告 + exchangeInfo 快照）。全部为新增文件，无既有条目改动。"
+    },
+    "scripts/run_p22_universe_survey.py": {
+      "sha256": "8c2d6c1eef7a6e484ff1275422454341496c01bea1ae3fdb3a3281745d2027f0",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P22：新增 A 节只读调查脚本、B 节功效引擎与驱动、以及两份产出（报告 + exchangeInfo 快照）。全部为新增文件，无既有条目改动。"
+    },
+    "reports/phase2-p22-power-feasibility.md": {
+      "sha256": "9617b0c5f91ea6de6f3af77bf4ae37f284c8dea1fb767387c954cd1927f4abdf",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P22：新增 A 节只读调查脚本、B 节功效引擎与驱动、以及两份产出（报告 + exchangeInfo 快照）。全部为新增文件，无既有条目改动。"
+    },
+    "reports/phase2-p22-exchangeinfo-snapshot.json": {
+      "sha256": "806aaf5eb5b06def5f6c6e23b750f005b719855580090ab7fc94cf305bf4cd12",
+      "covered_by_hash_guard": false,
+      "change": "ADDED",
+      "reason": "P22：新增 A 节只读调查脚本、B 节功效引擎与驱动、以及两份产出（报告 + exchangeInfo 快照）。全部为新增文件，无既有条目改动。"
     }
   },
   "protocol_version_bump": {

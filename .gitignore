@@ -76,3 +76,5 @@ desktop.ini
 *.bak
 *.orig
 *.rej
+.workbuddy/tmp/
+.p22_state/
